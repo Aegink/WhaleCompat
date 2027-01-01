@@ -1,0 +1,85 @@
+name: Apply Patcher Test Patch
+on:
+  push:
+    branches:
+      - upload/patcher-fix
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Patch and verify blob
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess
+          p = Path("Tests/patcher/run_tests.py")
+          s = p.read_text()
+          old = '''def main() -> int:
+              upstream = Path(os.environ.get("REF", str(DEFAULT_REF)))
+              if not (upstream / "tweak/patcher/main.mm").is_file():
+                  print(f"FATAL: upstream not found at {upstream}", file=sys.stderr)
+                  return 2
+
+              work = Path(tempfile.mkdtemp(prefix="wc-patcher-test-"))
+              print(f"work dir: {work}")
+              try:'''
+          new = '''def fetch_pinned_upstream(dest_parent: Path) -> Path:
+              """Download the pinned Encore-Lite commit archive on clean hosts (e.g. CI)."""
+              archive_url = (
+                  "https://codeload.github.com/px86-dev/Encore-Lite/tar.gz/" + UPSTREAM_COMMIT
+              )
+              tarball = dest_parent / "encore-lite.tar.gz"
+              subprocess.run(["curl", "-fsSL", "--retry", "3", archive_url, "-o", str(tarball)],
+                             check=True)
+              subprocess.run(["tar", "-xzf", str(tarball), "-C", str(dest_parent)], check=True)
+              for entry in sorted(dest_parent.iterdir()):
+                  if entry.is_dir() and (entry / "tweak/patcher/main.mm").is_file():
+                      return entry
+              raise RuntimeError("pinned Encore-Lite archive missing tweak/patcher/main.mm")
+
+
+          def main() -> int:
+              default_candidate = Path(os.environ.get("REF", str(DEFAULT_REF)))
+              fetch_tmp = None
+              upstream = default_candidate
+              if not (upstream / "tweak/patcher/main.mm").is_file():
+                  if os.environ.get("REF"):
+                      print(f"FATAL: upstream not found at {upstream}", file=sys.stderr)
+                      return 2
+                  fetch_tmp = Path(tempfile.mkdtemp(prefix="wc-encore-ref-"))
+                  upstream = fetch_pinned_upstream(fetch_tmp)
+                  print(f"using fetched pinned upstream: {upstream}")
+
+              work = Path(tempfile.mkdtemp(prefix="wc-patcher-test-"))
+              print(f"work dir: {work}")
+              try:'''
+          # Re-indent with exact 4-space offsets (above strings indented by 14 leading spaces inside YAML heredoc)
+          import textwrap
+          old = textwrap.dedent(old)
+          new = textwrap.dedent(new)
+          # textwrap.dedent treats triple-quote docstring lines fine since all lines share base indent except blank lines
+          assert old in s, "old block not found"
+          s = s.replace(old, new, 1)
+          old_fin = textwrap.dedent('''    finally:
+              shutil.rmtree(work, ignore_errors=True)''')
+          new_fin = textwrap.dedent('''    finally:
+              shutil.rmtree(work, ignore_errors=True)
+              if fetch_tmp is not None:
+                  shutil.rmtree(fetch_tmp, ignore_errors=True)''')
+          assert old_fin in s, "finally block not found"
+          s = s.replace(old_fin, new_fin, 1)
+          p.write_text(s)
+          blob = subprocess.check_output(["git", "hash-object", str(p)], text=True).strip()
+          print("computed blob:", blob)
+          assert blob == "b578481633b0bd4f296a0a1aaaeadec310ff4ee2", blob
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -am "Fetch pinned Encore-Lite archive for patcher tests on clean hosts"
+          git push origin HEAD:main
