@@ -19,7 +19,7 @@ uint32_t encode_version(const string& x_y_z) {
     uint32_t y=p.size()>1?strtoul(p[1].c_str(),nullptr,10):0; uint32_t z=p.size()>2?strtoul(p[2].c_str(),nullptr,10):0;
     return (x<<16)|(y<<8)|z;
 }
-string decode_version(uint32_t v){ return std::to_string((v>>16)&0xffff)+" ."+std::to_string((v>>8)&0xff)+"."+std::to_string(v&0xff); }
+string decode_version(uint32_t v){ return std::to_string((v>>16)&0xffff)+"."+std::to_string((v>>8)&0xff)+"."+std::to_string(v&0xff); }
 string arch_name(uint32_t cputype,uint32_t subtype){
     if((cputype&0x00ffffff)==12){ if(subtype==2)return "arm64e"; return "arm64"; }
     if((cputype&0x00ffffff)==7) return "x86_64";
