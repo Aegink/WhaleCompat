@@ -77,7 +77,7 @@ ios_dylib() {
   local out="$1"; shift
   if [[ "$IS_DARWIN" == "1" ]]; then
     xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=15.0 \
-      -dynamiclib -undefined dynamic_lookup "$@" -o "$out"
+      -dynamiclib -undefined dynamic_lookup -Wl,-not_for_dyld_shared_cache "$@" -o "$out"
   else
     "$LLD" -flavor darwin -arch arm64 -platform_version ios 15.0 17.0 \
       -dylib -undefined dynamic_lookup "$@" -o "$out"
