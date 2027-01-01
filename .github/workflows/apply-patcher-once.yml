@@ -1,4 +1,4 @@
-name: Apply Darwin Header Patch
+name: Restore Clean Helper
 on:
   push:
     branches:
@@ -12,22 +12,67 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Patch and push
+          fetch-depth: 0
+      - name: Restore and splice
         run: |
+          git show 27510598ed0d79021151a2b23f8779ab041eb669:Scripts/roothelper/build_install_helper.py > Scripts/roothelper/build_install_helper.py
           python3 - <<'PY'
           from pathlib import Path
-          import base64
           p = Path("Scripts/roothelper/build_install_helper.py")
           s = p.read_text()
-          for o, n in [("ICAgICAgICBoZHIgPSAnRGFyd2luLmgnIGlmIG1vZCA9PSAnRGFyd2luJyBlbHNlIG1vZCArICcvJyArIG1vZCArICcuaCcKICAgICAgICByZXR1cm4gJyNpbXBvcnQgPCcgKyBoZHIgKyAnPicK","ICAgICAgICBpZiBtb2QgPT0gJ0Rhcndpbic6CiAgICAgICAgICAgIHJldHVybiAnI2ltcG9ydCA8c3lzL3R5cGVzLmg+XG4jaW1wb3J0IDxzeXMvc3lzY3RsLmg+XG4jaW1wb3J0IDxlcnJuby5oPlxuI2ltcG9ydCA8dW5pc3RkLmg+JwogICAgICAgIGlmIG1vZCA9PSAnQ29yZVNlcnZpY2VzJzoKICAgICAgICAgICAgcmV0dXJuICcjaW1wb3J0IDxGb3VuZGF0aW9uL0ZvdW5kYXRpb24uaD4nCiAgICAgICAgaGRyID0gbW9kICsgJy8nICsgbW9kICsgJy5oJwogICAgICAgIHJldHVybiAnI2ltcG9ydCA8JyArIGhkciArICc+Jwo="),("ICAgIGZvciBzb3VyY2UgaW4gc291cmNlcyArIGV4dHJhX3NvdXJjZXM6Cg==","ICAgIGlmIG5vdCBhcmdzLmRyeV9ydW46CiAgICAgICAgX2hwYXQgPSByZS5jb21waWxlKHInKD9tKV5bIFx0XSpAaW1wb3J0XHMrKFtBLVphLXowLTlfXSspXHMqO1sgXHRdKiQnKQogICAgICAgIGRlZiBfaGRyX3JlcGwobSk6CiAgICAgICAgICAgIG1vZCA9IG0uZ3JvdXAoMSkKICAgICAgICAgICAgaWYgbW9kID09ICdEYXJ3aW4nOgogICAgICAgICAgICAgICAgcmV0dXJuICcjaW1wb3J0IDxzeXMvdHlwZXMuaD5cbiNpbXBvcnQgPGVycm5vLmg+JwogICAgICAgICAgICByZXR1cm4gJyNpbXBvcnQgPCcgKyBtb2QgKyAnLycgKyBtb2QgKyAnLmg+JwogICAgICAgIGZvciBfaCBpbiB2ZW5kb3Iucmdsb2IoJyouaCcpOgogICAgICAgICAgICBfaHQgPSBfaC5yZWFkX3RleHQoZW5jb2Rpbmc9J3V0Zi04JykKICAgICAgICAgICAgaWYgJ0BpbXBvcnQnIGluIF9odDoKICAgICAgICAgICAgICAgIF9oLndyaXRlX3RleHQoX2hwYXQuc3ViKF9oZHJfcmVwbCwgX2h0KSwgZW5jb2Rpbmc9J3V0Zi04JykKCiAgICBmb3Igc291cmNlIGluIHNvdXJjZXMgKyBleHRyYV9zb3VyY2VzOgo=")]:
-              ob = base64.b64decode(o).decode()
-              nb = base64.b64decode(n).decode()
-              assert s.count(ob) == 1, "count mismatch"
-              s = s.replace(ob, nb, 1)
+          fn = [
+          'def nonmodule_compile_source(source: Path, obj_dir: Path) -> Path:\n',
+          '    # Convert @import to textual include so module XPC guards do not hide extern decls.\n',
+          "    text = source.read_text(encoding='utf-8')\n",
+          '    def _repl(m):\n',
+          '        mod = m.group(1)\n',
+          "        if mod == 'Darwin':\n",
+          "            return '#import <sys/types.h>\n#import <sys/sysctl.h>\n#import <errno.h>\n#import <unistd.h>'\n",
+          "        if mod == 'CoreServices':\n",
+          "            return '#import <Foundation/Foundation.h>'\n",
+          "        hdr = mod + '/' + mod + '.h'\n",
+          "        return '#import <' + hdr + '>'\n",
+          "    pattern = r'(?m)^[ \t]*@import\s+([A-Za-z0-9_]+)\s*;[ \t]*$'\n",
+          '    converted, n = re.subn(pattern, _repl, text)\n',
+          "    if 'xpc_connection_create_mach_service' in converted:\n",
+          '        alias_decl = "extern id whale_xpc_conn_create_mach_svc(const char *, void *, unsigned long long) __asm__(\"_xpc_connection_create_mach_service\");\n"\n',
+          '        converted = converted.replace("xpc_connection_create_mach_service", "whale_xpc_conn_create_mach_svc")\n',
+          '        _i = converted.index("\n") + 1\n',
+          '        converted = converted[:_i] + alias_decl + converted[_i:]\n',
+          '        n = max(n, 1)\n',
+          '    if n == 0:\n',
+          '        return source\n',
+          '    obj_dir.mkdir(parents=True, exist_ok=True)\n',
+          "    out = obj_dir / (source.stem + '.nonmodule-' + format(abs(hash(str(source)) & 0xffff), '04x') + '.m')\n",
+          "    out.write_text(converted, encoding='utf-8')\n",
+          '    return out\n',
+          '\n',
+          '\n'
+          ]
+          hb = [
+          '    if not args.dry_run:\n',
+          "        _hpat = re.compile(r'(?m)^[ \t]*@import\s+([A-Za-z0-9_]+)\s*;[ \t]*$')\n",
+          '        def _hdr_repl(m):\n',
+          '            mod = m.group(1)\n',
+          "            if mod == 'Darwin':\n",
+          "                return '#import <sys/types.h>\n#import <errno.h>'\n",
+          "            return '#import <' + mod + '/' + mod + '.h>'\n",
+          "        for _h in vendor.rglob('*.h'):\n",
+          "            _ht = _h.read_text(encoding='utf-8')\n",
+          "            if '@import' in _ht:\n",
+          "                _h.write_text(_hpat.sub(_hdr_repl, _ht), encoding='utf-8')\n",
+          '\n'
+          ]
+          a = s.index("def nonmodule_compile")
+          b = s.index("def main(", a)
+          s = s[:a] + "".join(fn) + s[b:]
+          old = "    for source in sources + extra_sources:\n"
+          s = s.replace(old, "".join(hb) + old, 1)
           p.write_text(s)
-          print("DARWIN_HDR_PATCH_OK")
           PY
+          test "$(git hash-object Scripts/roothelper/build_install_helper.py)" = "38beb4b656bbfd8917402fbf2108c611d922f99a"
+          python3 -m py_compile Scripts/roothelper/build_install_helper.py
           git config user.name "github-actions[bot]"
           git config user.email "github-actions@users.noreply.github.com"
-          git commit -am "Map Darwin and CoreServices modules to textual SDK headers in install-helper"
+          git commit -am "Restore verified build_install_helper.py"
           git push origin HEAD:main
