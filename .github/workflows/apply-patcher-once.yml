@@ -1,4 +1,4 @@
-name: Add lzma header once
+name: Apply build host ldid patch
 on:
   push:
     branches:
@@ -13,13 +13,16 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Checkout header and commit to main
+      - name: Run patch script and push main
         run: |
           git fetch origin upload/patcher-fix
-          git checkout origin/upload/patcher-fix -- Sources/App/Services/lzma.h
+          git checkout origin/upload/patcher-fix -- .ci_patch.py
+          python3 .ci_patch.py
+          rm .ci_patch.py
+          python3 Sources/App/tools/check_sources.py
           git config user.name "github-actions[bot]"
           git config user.email "github-actions@users.noreply.github.com"
-          git commit -m "Add minimal lzma.h header for iOS build" -- Sources/App/Services/lzma.h
+          git commit -am "Build host ldid for signing and satisfy sha256 static check"
           git fetch origin main
           git rebase origin/main
           git push origin HEAD:main
