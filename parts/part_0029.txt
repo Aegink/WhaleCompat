@@ -1,0 +1,43 @@
+    parser.add_argument("--report", help="write build report JSON")
+    parser.add_argument("--require-all-sources", action="store_true")
+    args = parser.parse_args(argv)
+
+    vendor = Path(args.vendor).resolve()
+    output = Path(args.output).resolve()
+    entitlements = Path(args.entitlements).resolve()
+    helper_dir = root / "Sources" / "Helper"
+
+    if not (vendor / "RootHelper" / "main.m").exists():
+        raise SystemExit(
+            f"vendor directory invalid: {vendor}\n"
+            "Run Scripts/roothelper/vendor_roothelper.py --src <TrollStore>"
+        )
+
+    sources, warnings = parse_makefile_sources(vendor)
+    for required in REQUIRED_ROOTHELPER:
+        if not (vendor / "RootHelper" / required).exists():
+            warnings.append(f"missing RootHelper/{required}")
+
+    extra_sources = [
+        helper_dir / "WCInstallHelperExtra.m",
+        helper_dir / "WCZipWriter.m",
+    ]
+    extra_sources.extend(Path(p).resolve() for p in args.extra_source)
+    for path in extra_sources:
+        if not path.exists():
+            warnings.append(f"missing extra source: {path}")
+
+    if args.require_all_sources and warnings:
+        for warning in warnings:
+            print(f"error: {warning}", file=sys.stderr)
+        return 2
+
+    sdk_path: Path | None = None
+    sdk_name = args.sdk
+    if Path(args.sdk).exists():
+        sdk_path = Path(args.sdk).resolve()
+        sdk_name = "iphoneos"
+    else:
+        # Resolve the SDK path for -F/-I.  xcrun is still used for clang.
+        try:
+            resolved = subprocess.check_output(

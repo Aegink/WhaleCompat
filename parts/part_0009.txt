@@ -1,0 +1,40 @@
+        ds = lib.ZSTD_createDStream()
+        if not ds:
+            raise OSError("ZSTD_createDStream returned NULL")
+        try:
+            lib.ZSTD_initDStream(ds)
+            src_buf = ctypes.create_string_buffer(raw)
+            inp = InBuffer()
+            inp.src = ctypes.cast(src_buf, ctypes.c_void_p).value
+            inp.size = len(raw)
+            inp.pos = 0
+            out = bytearray()
+            chunk = 1 << 20
+            while inp.pos < inp.size:
+                dst_buf = ctypes.create_string_buffer(chunk)
+                ob = OutBuffer()
+                ob.dst = ctypes.cast(dst_buf, ctypes.c_void_p).value
+                ob.size = chunk
+                ob.pos = 0
+                ret = lib.ZSTD_decompressStream(ds, ctypes.byref(ob),
+                                               ctypes.byref(inp))
+                if lib.ZSTD_isError(ret):
+                    raise FetchError(
+                        f"libzstd decompress error code {ret}", code=5)
+                out.extend(dst_buf.raw[:ob.pos])
+                if ret == 0 and ob.pos == 0:
+                    break
+            return bytes(out)
+        finally:
+            lib.ZSTD_freeDStream(ds)
+    except (OSError, FetchError):
+        raise
+    except Exception as e:  # pragma: no cover - defensive
+        raise FetchError(
+            f"zstd unavailable (no zstandard module, zstd CLI or libzstd): {e}",
+            code=5,
+        ) from e
+
+
+def extract_data_tar(deb_path: Path, work: Path) -> Path:
+    members = parse_ar_members(deb_path)

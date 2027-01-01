@@ -1,0 +1,42 @@
+                raise FetchError(
+                    f"dangling symlink in deb: {deb_rel} -> {os.readlink(src)}",
+                    code=5,
+                )
+            dst = out / target_rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dst)
+            mode = src.stat().st_mode
+            dst.chmod(0o755 if (mode & 0o111) or target_rel.endswith(".dylib")
+                      else 0o644)
+            files[target_rel] = sha256_file(dst)
+    return files
+
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+
+def resolve_filename(repo_base: str, filename: str) -> str:
+    if filename.startswith(("http://", "https://")):
+        return filename
+    base = repo_base if repo_base.endswith("/") else repo_base + "/"
+    if filename.startswith("/"):
+        parts = urllib.parse.urlsplit(base)
+        return f"{parts.scheme}://{parts.netloc}{filename}"
+    return urllib.parse.urljoin(base, filename)
+
+
+def build_pack(args: argparse.Namespace) -> Path:
+    out = Path(args.out).resolve()
+    if out.exists() and any(out.iterdir()) and not args.force:
+        raise FetchError(
+            f"output directory not empty: {out} (pass --force to overwrite)",
+            code=2,
+        )
+    out.mkdir(parents=True, exist_ok=True)
+
+    packages_text: str | None = None
+    if args.packages_file:
+        packages_text = Path(args.packages_file).read_text(encoding="utf-8")
+    elif not args.deb_file:
+        try:

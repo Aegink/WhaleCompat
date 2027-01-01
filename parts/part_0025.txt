@@ -1,0 +1,41 @@
+        out = subprocess.check_output(
+            [brew, "--prefix", package], text=True, stderr=subprocess.DEVNULL
+        ).strip()
+        p = Path(out)
+        return p if p.is_dir() else None
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def build_include_dirs(vendor: Path, helper_dir: Path) -> list[Path]:
+    """Header-only search paths.
+
+    Homebrew openssl/libarchive prefixes are acceptable for -I because headers
+    are platform independent; their shared libraries MUST NOT be linked into
+    the iOS binary.
+    """
+    dirs = [
+        vendor / "RootHelper",
+        vendor / "Shared",
+        vendor / "ChOma" / "src",
+        vendor / "Exploits" / "fastPathSign" / "src",
+        helper_dir,
+        helper_dir / "Shims",
+    ]
+    for pkg, fallback in [
+        ("openssl@3", Path("/opt/homebrew/opt/openssl@3")),
+        ("openssl@3", Path("/usr/local/opt/openssl@3")),
+        ("libarchive", Path("/opt/homebrew/opt/libarchive")),
+        ("libarchive", Path("/usr/local/opt/libarchive")),
+    ]:
+        prefix = brew_prefix(pkg)
+        if prefix is not None:
+            dirs.append(prefix / "include")
+        if fallback.exists():
+            dirs.append(fallback / "include")
+    dirs.extend([Path("/opt/homebrew/include"), Path("/usr/local/include")])
+    # Honor CFLAGS/CPPFLAGS exported by CI (e.g. the OpenSSL include prefix).
+    for env_name in ("CPPFLAGS", "CFLAGS"):
+        for token in os.environ.get(env_name, "").split():
+            if token.startswith("-I") and len(token) > 2:
+                dirs.append(Path(token[2:]))

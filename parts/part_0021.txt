@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Build WhaleCompat's install-helper from pinned TrollStore RootHelper sources.
+
+The official RootHelper main() is compiled with:
+
+    -Dmain=trollstore_root_main
+
+and WCInstallHelperExtra.m provides a new `main` that handles:
+    version / selftest / list-installed / extract
+then forwards every other command to trollstore_root_main().
+
+Source groups are checked against RootHelper/Makefile at commit
+88424f683b2a08f34a3f88985f790f97d84ce1df:
+    $(wildcard *.m)
+    $(wildcard ../Shared/*.m)
+    $(wildcard ../ChOma/src/*.c)
+    ../Exploits/fastPathSign/src/coretrust_bug.c
+    ../Exploits/fastPathSign/src/codesign.m
+
+Example:
+  python3 build_install_helper.py \
+    --vendor Vendor/TrollStore \
+    --output build/install-helper \
+    --sdk iphoneos \
+    --ldid /path/to/ldid
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import struct
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+PINNED_COMMIT = "88424f683b2a08f34a3f88985f790f97d84ce1df"
+DEFAULT_MINOS = "15.0"
+DEFAULT_ARCH = "arm64"
+
+PUBLIC_FRAMEWORKS = ["CoreTelephony"]
+PRIVATE_FRAMEWORKS = [
+    "SpringBoardServices",
+    "BackBoardServices",
+    "MobileContainerManager",
+    "FrontBoardServices",
+    "RunningBoardServices",
+]
+
+REQUIRED_ROOTHELPER = [
+    "main.m", "Makefile", "entitlements.plist", "devmode.m", "jit.m",
+    "uicache.m", "unarchive.m",
+]
+
+
+def project_root() -> Path:
+    return Path(__file__).resolve().parents[2]
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
