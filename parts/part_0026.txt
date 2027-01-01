@@ -1,0 +1,45 @@
+    # De-duplicate while preserving order.
+    unique: list[Path] = []
+    seen: set[str] = set()
+    for d in dirs:
+        key = str(d)
+        if key not in seen:
+            seen.add(key)
+            unique.append(d)
+    return unique
+
+
+def build_link_lib_dirs(vendor: Path) -> list[Path]:
+    """Library search paths for the iOS link.
+
+    Only the ChOma iOS static-archive directory is allowed.  Homebrew
+    lib/ directories (openssl@3, libarchive, generic /opt/homebrew/lib and
+    /usr/local/lib) are intentionally excluded: linking macOS .dylibs into an
+    -miphoneos-version-min binary fails and would embed non-iOS code.
+    libarchive is resolved from the iPhoneOS SDK (system libarchive.tbd).
+    """
+    return [vendor / "ChOma" / "external" / "ios"]
+
+
+def pkg_config_cflags() -> list[str]:
+    """Compile-only pkg-config flags for OpenSSL headers.
+
+    `--libs` is deliberately dropped: it would emit Homebrew -L/-l flags that
+    must not be used for the iOS link (libcrypto is the ChOma static archive).
+    """
+    flags: list[str] = []
+    for pkg in ("libcrypto",):
+        try:
+            out = subprocess.check_output(
+                ["pkg-config", "--cflags", pkg], text=True
+            ).split()
+            flags.extend(out)
+        except (OSError, subprocess.CalledProcessError):
+            pass
+    return flags
+
+
+def verify_static_crypto(crypto_a: Path, dry_run: bool) -> None:
+    if dry_run:
+        # `make test` runs before `fetch_deps.py`; a missing archive must not
+        # fail a link-command dry run. The real build still errors below.

@@ -1,0 +1,41 @@
+            with urllib.request.urlopen(args.packages_url, timeout=60) as r:
+                packages_text = r.read().decode("utf-8", "replace")
+        except urllib.error.URLError as e:
+            raise FetchError(f"cannot fetch Packages index: {e}", code=2) from e
+
+    stanza: dict[str, str] | None = None
+    if packages_text is not None:
+        stanzas = parse_packages(packages_text)
+        stanza = select_stanza(stanzas, args.package, args.version, args.arch)
+
+    deb_path: Path
+    downloaded = False
+    if args.deb_file:
+        deb_path = Path(args.deb_file).resolve()
+        if not deb_path.is_file():
+            raise FetchError(f"--deb-file not found: {deb_path}", code=2)
+    else:
+        if stanza is None:
+            raise FetchError(
+                "no Packages index and no --deb-file; cannot locate the deb",
+                code=2,
+            )
+        url = resolve_filename(args.repo_base, stanza["filename"])
+        deb_path = out / Path(stanza["filename"]).name
+        print(f"downloading {url}")
+        download_resume(url, deb_path)
+        downloaded = True
+
+    expected_sha = (stanza or {}).get("sha256")
+    expected_size = None
+    if (stanza or {}).get("size"):
+        try:
+            expected_size = int(stanza["size"])
+        except ValueError:
+            expected_size = None
+    deb_sha = verify_deb(deb_path, expected_sha, expected_size,
+                         downloaded=downloaded)
+    print(f"deb SHA-256: {deb_sha}")
+
+    with tempfile.TemporaryDirectory(prefix="encore-pack-") as td:
+        work = Path(td)

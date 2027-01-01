@@ -1,0 +1,43 @@
+                ["xcrun", "--sdk", args.sdk, "--show-sdk-path"],
+                text=True,
+            ).strip()
+            if Path(resolved).exists():
+                sdk_path = Path(resolved)
+        except (OSError, subprocess.CalledProcessError):
+            pass
+
+    include_dirs = build_include_dirs(vendor, helper_dir)
+    include_dirs.extend(Path(p) for p in args.extra_include)
+
+    # Only the ChOma iOS archive dir is a link search path; Homebrew lib dirs
+    # are intentionally not added (see build_link_lib_dirs).
+    lib_dirs = build_link_lib_dirs(vendor)
+    lib_dirs.extend(Path(p) for p in args.extra_lib)
+
+    crypto_static = vendor / "ChOma" / "external" / "ios" / "libcrypto.a"
+    verify_static_crypto(crypto_static, args.dry_run)
+
+    # Header/compile flags only (no -L/-l from pkg-config).
+    pkg_config_flags = pkg_config_cflags()
+
+    compile_commands: list[list[str]] = []
+    object_files: list[Path] = []
+    obj_dir = output.parent / "obj"
+    if not args.dry_run:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        obj_dir.mkdir(parents=True, exist_ok=True)
+
+    for source in sources + extra_sources:
+        if not source.exists():
+            continue
+        obj = obj_dir / (source.stem + f".{abs(hash(str(source)) & 0xffffffff):08x}.o")
+        object_files.append(obj)
+
+        cmd = [
+            "xcrun", "--sdk", sdk_name, "clang",
+            "-arch", args.arch,
+            f"-miphoneos-version-min={args.minos}",
+        ]
+        if source.suffix == ".m":
+            cmd.append("-fobjc-arc")
+        cmd.extend(["-fvisibility=default"])

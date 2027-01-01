@@ -1,0 +1,51 @@
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def parse_makefile_sources(vendor: Path) -> tuple[list[Path], list[str]]:
+    """Return source files using the wildcard groups in RootHelper/Makefile.
+
+    The explicit fastPathSign files are appended because the Makefile adds
+    them only outside the wildcard expression.
+    """
+    warnings: list[str] = []
+    sources: list[Path] = []
+
+    roothelper = vendor / "RootHelper"
+    shared = vendor / "Shared"
+    choma = vendor / "ChOma" / "src"
+    fastpath = vendor / "Exploits" / "fastPathSign" / "src"
+
+    for directory, pattern in [
+        (roothelper, "*.m"),
+        (shared, "*.m"),
+        (choma, "*.c"),
+    ]:
+        if directory.exists():
+            sources.extend(sorted(directory.glob(pattern)))
+        else:
+            warnings.append(f"missing source directory: {directory}")
+
+    for name in ["coretrust_bug.c", "codesign.m"]:
+        path = fastpath / name
+        if path.exists():
+            sources.append(path)
+        else:
+            warnings.append(f"missing fastPathSign source: {path}")
+
+    # Deduplicate while preserving order.
+    unique: list[Path] = []
+    seen: set[str] = set()
+    for path in sources:
+        key = str(path.resolve())
+        if key not in seen:
+            seen.add(key)
+            unique.append(path)
+
+    if not any(p.name == "main.m" and p.parent == roothelper for p in unique):
+        warnings.append("RootHelper/main.m was not found")
+
+    return unique, warnings
+
+

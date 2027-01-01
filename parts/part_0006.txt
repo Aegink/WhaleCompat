@@ -1,0 +1,45 @@
+    os.replace(part, dest)
+
+
+def verify_deb(path: Path, expected_sha: str | None, expected_size: int | None,
+               *, downloaded: bool) -> str:
+    actual = sha256_file(path)
+    if expected_sha and actual.lower() != expected_sha.lower():
+        if downloaded:
+            try:
+                path.unlink()
+            except OSError:
+                pass
+        raise FetchError(
+            f"SHA-256 mismatch for {path.name}:\n  expected {expected_sha}\n"
+            f"  actual   {actual}\n"
+            + ("downloaded file removed." if downloaded else
+               "local --deb-file was NOT deleted; please verify the file."),
+            code=4,
+        )
+    if expected_size is not None and path.stat().st_size != expected_size:
+        if downloaded:
+            try:
+                path.unlink()
+            except OSError:
+                pass
+        raise FetchError(
+            f"size mismatch for {path.name}: expected {expected_size}, "
+            f"actual {path.stat().st_size}", code=4,
+        )
+    return actual
+
+
+# ---------------------------------------------------------------------------
+# ar + tar extraction (data.tar.* only)
+# ---------------------------------------------------------------------------
+
+def parse_ar_members(deb_path: Path) -> dict[str, bytes]:
+    data = deb_path.read_bytes()
+    if data[:8] != b"!<arch>\n":
+        raise FetchError("not a valid ar/deb: missing !<arch> magic", code=5)
+    members: dict[str, bytes] = {}
+    long_names = b""
+    pos = 8
+    while pos + 60 <= len(data):
+        header = data[pos:pos + 60]

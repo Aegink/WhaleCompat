@@ -1,0 +1,42 @@
+        report["errors"].append("manifest.json is missing")
+        return report
+
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as e:
+        report["errors"].append(f"manifest.json cannot be parsed: {e}")
+        return report
+
+    report["schemaVersion"] = manifest.get("schemaVersion")
+    report["engineId"] = manifest.get("engineId")
+    report["version"] = manifest.get("version")
+
+    if manifest.get("schemaVersion") != 1:
+        report["errors"].append(
+            f"unsupported schemaVersion {manifest.get('schemaVersion')!r} (expected 1)"
+        )
+
+    api_min = manifest.get("helperApiMin")
+    api_max = manifest.get("helperApiMax")
+    if not isinstance(api_min, int) or not isinstance(api_max, int):
+        report["errors"].append("helperApiMin/helperApiMax must be integers")
+    elif not (api_min <= 1 <= api_max):
+        report["errors"].append(
+            f"helper API 1 outside supported range [{api_min},{api_max}]"
+        )
+
+    files = manifest.get("files")
+    if not isinstance(files, dict) or not files:
+        report["errors"].append("manifest.files must be a non-empty object")
+        files = {}
+
+    listed: set[str] = set()
+    for rel, expected in files.items():
+        listed.add(rel)
+        p = pack_dir / rel
+        if not p.is_file():
+            report["missing"].append(rel)
+            report["errors"].append(f"listed file missing: {rel}")
+            continue
+        actual = sha256_file(p)
+        report["checkedFiles"] += 1
