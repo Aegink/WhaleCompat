@@ -526,7 +526,9 @@ def ensure_icon_and_version(app_bundle: Path, build_number: str) -> List[str]:
     source_png = (
         ROOT / "Sources" / "App" / "Assets.xcassets" / "AppIcon.appiconset" / "icon-1024.png"
     )
-    if source_png.is_file() and not info.get("CFBundleIcons"):
+    icon_pngs = ("AppIcon60x60@2x.png", "AppIcon60x60@3x.png")
+    need_pngs = any(not (app_bundle / name).is_file() for name in icon_pngs)
+    if source_png.is_file() and need_pngs:
         raw = source_png.read_bytes()
         pos, idat = 8, bytearray()
         width = height = 0
@@ -550,12 +552,40 @@ def ensure_icon_and_version(app_bundle: Path, build_number: str) -> List[str]:
             for size, name in ((120, "AppIcon60x60@2x.png"), (180, "AppIcon60x60@3x.png")):
                 (app_bundle / name).write_bytes(_png_bytes_from_rgba(_downscale_rgba(pixels, width, size), size))
                 written.append(name)
-            icon_entry = {
-                "CFBundleIconFiles": ["AppIcon60x60"],
-                "CFBundleIconName": "AppIcon",
-            }
-            info["CFBundleIcons"] = {"CFBundlePrimaryIcon": icon_entry}
-            info["CFBundleIconFiles"] = ["AppIcon60x60"]
+
+    # Assets.car built by this project contains AccentColor only (no AppIcon
+    # rendition). Advertising CFBundleIconName="AppIcon" makes icon lookup ask
+    # CoreUI for a nonexistent asset-catalog icon, so stick to CFBundleIconFiles
+    # backed by the standalone PNGs (same layout as TrollStore's own bundle).
+    if all((app_bundle / name).is_file() for name in icon_pngs):
+        icon_entry = {"CFBundleIconFiles": ["AppIcon60x60"]}
+        info["CFBundleIcons"] = {"CFBundlePrimaryIcon": icon_entry}
+        info["CFBundleIconFiles"] = ["AppIcon60x60"]
+
+
+    # Keep UTI / document declarations minimal and non-overlapping: duplicate
+    # claims on com.apple.itunes.ipa or generic extensions like json can make
+    # LaunchServices reject bundle registration (TrollStore error 181).
+    info["CFBundleDocumentTypes"] = [
+        {
+            "CFBundleTypeName": "iOS App Package",
+            "CFBundleTypeRole": "Viewer",
+            "LSHandlerRank": "Alternate",
+            "LSItemContentTypes": ["com.apple.itunes.ipa"],
+        }
+    ]
+    info.pop("UTExportedTypeDeclarations", None)
+    info["UTImportedTypeDeclarations"] = [
+        {
+            "UTTypeIdentifier": "com.apple.itunes.ipa",
+            "UTTypeDescription": "iOS App Package",
+            "UTTypeConformsTo": ["public.data", "public.archive"],
+            "UTTypeTagSpecification": {
+                "public.filename-extension": ["ipa"],
+                "public.mime-type": ["application/octet-stream"],
+            },
+        }
+    ]
 
     if build_number:
         info["CFBundleVersion"] = str(build_number)
