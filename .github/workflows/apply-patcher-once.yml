@@ -1,4 +1,4 @@
-name: Apply Swift build fix 3
+name: Add lzma header once
 on:
   push:
     branches:
@@ -13,15 +13,13 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Run patch script and push main
+      - name: Checkout header and commit to main
         run: |
           git fetch origin upload/patcher-fix
-          git checkout origin/upload/patcher-fix -- .ci_patch.py
-          python3 .ci_patch.py
-          rm .ci_patch.py
+          git checkout origin/upload/patcher-fix -- Sources/App/Services/lzma.h
           git config user.name "github-actions[bot]"
           git config user.email "github-actions@users.noreply.github.com"
-          git commit -am "Fix last WCCommandResult stdout/stderr usage"
+          git commit -m "Add minimal lzma.h header for iOS build" -- Sources/App/Services/lzma.h
           git fetch origin main
           git rebase origin/main
           git push origin HEAD:main
