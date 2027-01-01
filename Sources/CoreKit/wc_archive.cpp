@@ -473,10 +473,10 @@ static string pax_field(const uint8_t* d,size_t n,const char* key){
         if(sp!=string::npos){
             string body=rec.substr(sp+1);
             string k=key;
-            if(body.size()>k.size() && body.compare(0,k.size(),k)==0)
+            if(body.size()>=k.size() && body.compare(0,k.size(),k)==0)
                 return body.substr(k.size());
         }
-        if(nl==s.size()) break;
+        if(nl>=s.size()) break;
         pos=nl+1;
     }
     return "";
