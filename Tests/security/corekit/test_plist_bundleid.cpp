@@ -77,7 +77,7 @@ int main(int argc, char** argv) {
        "bplist00 binary Info.plist (incl UTF-16 string) parses to dict");
 
     // 2. Protected bundle gate with real XML and binary Info.plist.
-    string basePlan = R"({\"mode\":\"directInject\",\"targetMinOS\":\"15.0\",\"modifyMachOMinOS\":false,\"allowLowDiskReserveForTests\":true,\"bundleIdStrategy\":{\"mode\":\"keep\"},\"injections\":[],\"plugins\":[],\"rpathAdds\":[]})";
+    string basePlan = R"({"mode":"directInject","targetMinOS":"15.0","modifyMachOMinOS":false,"allowLowDiskReserveForTests":true,"bundleIdStrategy":{"mode":"keep"},"injections":[],"plugins":[],"rpathAdds":[]})";
     string pXml = makeApp("prot-xml", "com.apple.mobilesafari", gRoot + "/fixtures/safari_info.xml.plist", macho, gRoot + "/fixtures/clean_ent.plist", false);
     Json rXml = runPlan(pXml, "prot-xml", basePlan);
     ck(!rXml.boolean("ok", true) && rXml.integer("code") == 29, "protected XML Info.plist rejected with code 29");
@@ -90,9 +90,10 @@ int main(int argc, char** argv) {
 
     // 3. Missing bundleId Info.plist fails closed (code 31).
     string noBidDir = gRoot + "/nobid";
+    mkdirs(noBidDir + "/Payload");
     mkdirs(noBidDir + "/Payload/N.app");
     cpBin(macho, noBidDir + "/Payload/N.app/TestApp");
-    Plist np; np.root = *Json::parse(R"({\"CFBundleExecutable\":\"TestApp\",\"MinimumOSVersion\":\"15.0\"})");
+    Plist np; np.root = *Json::parse(R"({"CFBundleExecutable":"TestApp","MinimumOSVersion":"15.0"})");
     np.write_file(noBidDir + "/Payload/N.app/Info.plist");
     sign_macho_file(noBidDir + "/Payload/N.app/TestApp", readEntXml(gRoot + "/fixtures/clean_ent.plist"), "TestApp", "");
     create_zip(noBidDir + "/Payload", gRoot + "/nobid.ipa");
@@ -101,7 +102,7 @@ int main(int argc, char** argv) {
 
     // 4. Full sibling conversion pipeline: bundle IDs + application-identifier + cleaning + no sidecars.
     string sibIpa = makeApp("sibling-app", "com.example.app", gRoot + "/fixtures/normal_info.xml.plist", macho, gRoot + "/fixtures/main_ent.plist", true);
-    string sibPlanStr = R"({\"mode\":\"directInject\",\"targetMinOS\":\"15.0\",\"modifyMachOMinOS\":false,\"allowLowDiskReserveForTests\":true,\"bundleIdStrategy\":{\"mode\":\"sibling\",\"newBundleId\":\"com.example.app.whale\"},\"extensionPolicy\":{\"unknownExtension\":\"keep\"},\"entitlements\":{\"stripGetTaskAllow\":true,\"stripPlatformApplication\":true,\"stripRunUnsignedCode\":true},\"injections\":[],\"plugins\":[],\"rpathAdds\":[]})";
+    string sibPlanStr = R"({"mode":"directInject","targetMinOS":"15.0","modifyMachOMinOS":false,"allowLowDiskReserveForTests":true,"bundleIdStrategy":{"mode":"sibling","newBundleId":"com.example.app.whale"},"extensionPolicy":{"unknownExtension":"keep"},"entitlements":{"stripGetTaskAllow":true,"stripPlatformApplication":true,"stripRunUnsignedCode":true},"injections":[],"plugins":[],"rpathAdds":[]})";
     Json sibRes = runPlan(sibIpa, "sib", sibPlanStr);
     if (!sibRes.boolean("ok", false)) std::cerr << sibRes.dump(0).substr(0, 500) << "\n";
     ck(sibRes.boolean("ok", false), "sibling run_conversion succeeds");
@@ -142,7 +143,7 @@ int main(int argc, char** argv) {
     string ndBin = ndDir + "/TestApp";
     cpBin(macho, ndBin);
     sign_macho_file(ndBin, "<?xml version=\"1.0\"?><plist version=\"1.0\"><string></string></plist>", "TestApp", "");
-    Plist crp; crp.root = *Json::parse(R"({\"CFBundleIdentifier\":\"com.example.app\",\"CFBundleExecutable\":\"TestApp\"})");
+    Plist crp; crp.root = *Json::parse(R"({"CFBundleIdentifier":"com.example.app","CFBundleExecutable":"TestApp"})");
     crp.write_file(ndDir + "/Info.plist");
     generate_code_resources(ndDir);
     auto vrBad = validate_app_bundle(ndDir);
