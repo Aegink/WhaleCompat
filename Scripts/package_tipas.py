@@ -581,7 +581,7 @@ def ensure_icon_and_version(app_bundle: Path, build_number: str) -> List[str]:
             "UTTypeDescription": "iOS App Package",
             "UTTypeConformsTo": ["public.data", "public.archive"],
             "UTTypeTagSpecification": {
-                "public.filename-extension": ["ipa"],
+                "public.filename-extension": ["ipa", "tipa"],
                 "public.mime-type": ["application/octet-stream"],
             },
         }
