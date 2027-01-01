@@ -587,6 +587,12 @@ def ensure_icon_and_version(app_bundle: Path, build_number: str) -> List[str]:
         }
     ]
 
+    # Fresh bundle identity for TrollStore registration: repeated 181 failures
+    # under dev.whalecompat.app left an orphaned MCM data container that custom
+    # installs keep reusing, plus per-bundle-id cached state (such as the fork's
+    # JIT flag file). Keeping the rest of the bundle identical isolates that state.
+    info["CFBundleIdentifier"] = "dev.whalecompat.app.v2"
+
     if build_number:
         info["CFBundleVersion"] = str(build_number)
     info_path.write_bytes(plistlib.dumps(info, fmt=plistlib.FMT_XML, sort_keys=False))
