@@ -1,4 +1,4 @@
-name: Apply XZ Brew Patch
+name: Apply XZ Brew Patch Debug
 on:
   push:
     branches:
@@ -13,22 +13,28 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Patch build.yml and verify blob
+      - name: Patch build.yml with debug log
         run: |
           python3 - <<'PY'
+          import traceback, subprocess
           from pathlib import Path
-          import subprocess
-          p = Path('.github/workflows/build.yml')
-          s = p.read_text()
-          old = 'for pkg in openssl@3 libarchive pkg-config; do'
-          new = 'for pkg in openssl@3 libarchive pkg-config xz; do'
-          assert s.count(old) == 1
-          p.write_text(s.replace(old, new, 1))
-          b = subprocess.check_output(['git', 'hash-object', str(p)], text=True).strip()
-          print('computed blob:', b)
-          assert b == '1b6b0c85e123b1f9cd8bdbae684e522ed44b3b16', b
+          try:
+              p = Path('.github/workflows/build.yml')
+              s = p.read_text()
+              print('HEAD:', subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip())
+              print('file sha in repo:', subprocess.check_output(['git', 'hash-object', str(p)], text=True).strip())
+              old = 'for pkg in openssl@3 libarchive pkg-config; do'
+              new = 'for pkg in openssl@3 libarchive pkg-config xz; do'
+              print('count old:', s.count(old))
+              assert s.count(old) == 1
+              p.write_text(s.replace(old, new, 1))
+              b = subprocess.check_output(['git', 'hash-object', str(p)], text=True).strip()
+              print('computed blob:', b)
+              Path('patch-result.txt').write_text('BLOB=' + b + '\n')
+          except Exception:
+              Path('patch-result.txt').write_text(traceback.format_exc())
           PY
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git commit -am "Install xz via Homebrew for macOS lzma tests"
-          git push origin HEAD:main
+          git checkout -- .github/workflows/build.yml
+          git add patch-result.txt
+          git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" commit -qm "Add patch debug result"
+          git push -f origin HEAD:refs/heads/upload/patch-debug
