@@ -21,13 +21,15 @@ fi
 # Host C/C++ toolchain.  On macOS use the Xcode clang; on Linux keep the
 # pinned LLVM 17 / g++ setup.
 if [[ "$IS_DARWIN" == "1" ]]; then
-  CXX="${CXX:-$(xcrun --find clang++)}"
-  CC="${CC:-$(xcrun --find clang)}"
+  CXX="${CXX:-clang++}"
+  CC="${CC:-clang}"
   HOST_LIBS=(-lz)
+  HOST_FLAGS=(-isysroot "$(xcrun --sdk macosx --show-sdk-path)")
 else
   CXX="${CXX:-g++}"
   CC="${CC:-gcc}"
   HOST_LIBS=(-lz -ldl)
+  HOST_FLAGS=()
 fi
 
 LLVM_BIN="${LLVM17_BIN:-/home/user/toolchains/llvm17/bin}"
@@ -181,7 +183,7 @@ ios_dylib "$FIX/libHookedSubstrate.dylib" "$FIX/hook_substrate.o" \
   -L"$FIX" -lsubstrate
 
 echo "== C++ unit tests =="
-"$CXX" -std=c++17 -O2 -DWC_HOST_TESTS_ENABLED=1 -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable \
+"$CXX" "${HOST_FLAGS[@]}" -std=c++17 -O2 -DWC_HOST_TESTS_ENABLED=1 -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable \
     -I"$ROOT/Sources/CoreKit" \
     "$ROOT/Sources/CoreKit"/wc_*.cpp \
     "$SCRIPT_DIR/test_core.cpp" \
@@ -189,7 +191,7 @@ echo "== C++ unit tests =="
 "$BUILD/test_core" "$FIX/Example" "$FIX/libInjected.dylib"
 
 echo "== WhaleSim pure-C parser tests =="
-"$CC" -std=c11 -Wall -Wextra \
+"$CC" "${HOST_FLAGS[@]}" -std=c11 -Wall -Wextra \
     -I"$ROOT/Sources/Plugins/WhaleSim" \
     "$ROOT/Sources/Plugins/WhaleSim/WhaleSimConfig.c" \
     "$SCRIPT_DIR/test_whalesim_config.c" \
@@ -197,13 +199,13 @@ echo "== WhaleSim pure-C parser tests =="
 "$BUILD/test_whalesim_config" "$ROOT/Sources/Plugins/WhaleSim/WhaleSimConfig.plist"
 
 echo "== CLI and cancellation test binaries =="
-"$CXX" -std=c++17 -O2 -DWC_HOST_TESTS_ENABLED=1 -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable \
+"$CXX" "${HOST_FLAGS[@]}" -std=c++17 -O2 -DWC_HOST_TESTS_ENABLED=1 -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable \
     -I"$ROOT/Sources/CoreKit" \
     "$ROOT/Sources/CoreKit"/wc_*.cpp \
     "$ROOT/Sources/CoreKit/cli/whale_core_cli.cpp" \
     "${HOST_LIBS[@]}" -o "$BUILD/whale_core_cli"
 
-"$CXX" -std=c++17 -O2 -DWC_HOST_TESTS_ENABLED=1 -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable \
+"$CXX" "${HOST_FLAGS[@]}" -std=c++17 -O2 -DWC_HOST_TESTS_ENABLED=1 -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable \
     -I"$ROOT/Sources/CoreKit" \
     "$ROOT/Sources/CoreKit"/wc_*.cpp \
     "$SCRIPT_DIR/test_cancel.cpp" \
