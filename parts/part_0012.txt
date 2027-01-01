@@ -1,0 +1,35 @@
+    if rel.startswith("usr/lib/encore-lite/"):
+        rest = rel[len("usr/lib/encore-lite/"):]
+        parts = rest.split("/")
+        if parts and VERSION_DIR_RE.match(parts[0]):
+            ver, tail = parts[0], "/".join(parts[1:])
+            return f"{ver}/libraries/{tail}" if tail else None
+        return f"libraries/{rest}" if rest else None
+
+    # UIKit helper lives in the tweak's MobileSubstrate directory, not under
+    # usr/lib/encore-lite.  Upstream main.mm reads libraries/EncoreUIKit16.dylib.
+    if rel.endswith("EncoreUIKit16.dylib") and "/DynamicLibraries/" in rel:
+        return "libraries/EncoreUIKit16.dylib"
+
+    return None
+
+
+def materialize_and_copy(root: Path, out: Path) -> dict[str, str]:
+    """Walk extracted root, copy every mapped file as a REAL regular file.
+
+    Symlinks (including symlinks to directories) are followed and
+    materialized so the packaged resources contain no dangling links inside
+    an iOS app bundle.  ``os.walk(followlinks=True)`` descends into linked
+    directories, unlike ``Path.rglob``.
+    """
+    files: dict[str, str] = {}
+    for dirpath, _dirnames, filenames in os.walk(root, followlinks=True):
+        for name in sorted(filenames):
+            src = Path(dirpath) / name
+            deb_rel = src.relative_to(root).as_posix()
+            target_rel = map_member(deb_rel)
+            if target_rel is None:
+                continue
+            # copyfile follows symlinks and fails on a dangling link, which we
+            # surface instead of shipping a broken resource.
+            if src.is_symlink() and not src.exists():

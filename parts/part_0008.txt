@@ -1,0 +1,46 @@
+    try:
+        import zstandard  # type: ignore
+
+        dctx = zstandard.ZstdDecompressor()
+        return dctx.decompress(raw)
+    except ImportError:
+        pass
+
+    zstd = shutil.which("zstd")
+    if zstd:
+        proc = subprocess.run(
+            [zstd, "-d", "-c"], input=raw, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        if proc.returncode == 0:
+            return proc.stdout
+        raise FetchError(
+            "zstd decompression failed: " + proc.stderr.decode(errors="replace"),
+            code=5,
+        )
+
+    try:
+        import ctypes
+        import ctypes.util
+
+        libname = ctypes.util.find_library("zstd") or "libzstd.so.1"
+        lib = ctypes.CDLL(libname)
+
+        class InBuffer(ctypes.Structure):
+            _fields_ = [("src", ctypes.c_void_p), ("size", ctypes.c_size_t),
+                        ("pos", ctypes.c_size_t)]
+
+        class OutBuffer(ctypes.Structure):
+            _fields_ = [("dst", ctypes.c_void_p), ("size", ctypes.c_size_t),
+                        ("pos", ctypes.c_size_t)]
+
+        lib.ZSTD_createDStream.restype = ctypes.c_void_p
+        lib.ZSTD_initDStream.argtypes = [ctypes.c_void_p]
+        lib.ZSTD_initDStream.restype = ctypes.c_size_t
+        lib.ZSTD_decompressStream.argtypes = [
+            ctypes.c_void_p, ctypes.POINTER(OutBuffer), ctypes.POINTER(InBuffer)]
+        lib.ZSTD_decompressStream.restype = ctypes.c_size_t
+        lib.ZSTD_isError.argtypes = [ctypes.c_size_t]
+        lib.ZSTD_isError.restype = ctypes.c_uint
+        lib.ZSTD_freeDStream.argtypes = [ctypes.c_void_p]
+

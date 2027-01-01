@@ -1,0 +1,25 @@
+            raise SystemExit(
+                f"ChOma libcrypto.a has no arm64 slice: {result.stdout.strip()}"
+            )
+
+
+def main(argv: list[str] | None = None) -> int:
+    root = project_root()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--vendor", default=str(root / "Vendor" / "TrollStore"),
+                        help="vendor_roothelper.py output directory")
+    parser.add_argument("--output", default=str(root / "build" / "install-helper"))
+    parser.add_argument("--sdk", default="iphoneos",
+                        help="iphoneos or absolute path to iPhoneOS.sdk")
+    parser.add_argument("--minos", default=DEFAULT_MINOS)
+    parser.add_argument("--arch", default=DEFAULT_ARCH)
+    parser.add_argument("--ldid", default=os.environ.get("LDID", "ldid"))
+    parser.add_argument("--signer", choices=["auto", "ldid", "codesign", "none"],
+                        default="auto")
+    parser.add_argument("--entitlements",
+                        default=str(root / "Sources" / "Helper" / "install-helper.entitlements"))
+    parser.add_argument("--extra-include", action="append", default=[])
+    parser.add_argument("--extra-lib", action="append", default=[])
+    parser.add_argument("--extra-ldflag", action="append", default=[])
+    parser.add_argument("--extra-source", action="append", default=[])
+    parser.add_argument("--dry-run", action="store_true")

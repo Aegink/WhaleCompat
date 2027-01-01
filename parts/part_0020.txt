@@ -1,0 +1,31 @@
+        rel = p.relative_to(pack_dir).as_posix()
+        if rel == "manifest.json":
+            continue
+        if rel not in listed:
+            report["unlistedFiles"].append(rel)
+            report["warnings"].append(f"file on disk not in manifest: {rel}")
+
+    report["ok"] = not report["errors"]
+    return report
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("pack_dir", help="Engine Pack directory")
+    ap.add_argument("--quiet", action="store_true", help="only print on failure")
+    args = ap.parse_args(argv)
+
+    pack_dir = Path(args.pack_dir).resolve()
+    if not pack_dir.is_dir():
+        print(json.dumps({"ok": False, "errors": [f"not a directory: {pack_dir}"]},
+                         ensure_ascii=False))
+        return 2
+
+    report = verify(pack_dir)
+    if not args.quiet or not report["ok"]:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0 if report["ok"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

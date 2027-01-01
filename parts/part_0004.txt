@@ -1,0 +1,48 @@
+                current = {}
+                last_key = None
+            continue
+        if raw[0] in " \t":
+            if last_key is not None:
+                current[last_key] += "\n" + raw.strip()
+            continue
+        if ":" not in raw:
+            continue
+        key, value = raw.split(":", 1)
+        key = key.strip().lower()
+        value = value.strip()
+        current[key] = value
+        last_key = key
+    if current:
+        stanzas.append(current)
+    return stanzas
+
+
+def select_stanza(stanzas: list[dict[str, str]], package: str,
+                  version: str, arch: str) -> dict[str, str]:
+    exact = [
+        s for s in stanzas
+        if s.get("package") == package
+        and s.get("version") == version
+        and s.get("architecture") == arch
+    ]
+    if len(exact) == 1:
+        return exact[0]
+    if len(exact) > 1:
+        # Prefer the first; duplicates of the same version/arch should not
+        # happen, but never silently take "the last" as newest.
+        return exact[0]
+
+    available = sorted({
+        (s.get("version", "?"), s.get("architecture", "?"), s.get("filename", "?"))
+        for s in stanzas if s.get("package") == package
+    })
+    lines = [f"no exact match for {package} {version} {arch}."]
+    if available:
+        lines.append("available versions (version, arch, filename):")
+        for v, a, f in available:
+            lines.append(f"  {v}  {a}  {f}")
+    else:
+        lines.append(f"no stanzas for package {package!r} at all.")
+    raise FetchError("\n".join(lines), code=3)
+
+

@@ -1,0 +1,52 @@
+        big = magic == 0xCAFEBABE
+        count = u32(4, big)
+        highest = 0
+        arch_offset = 8
+        for _ in range(count):
+            if arch_offset + 20 > len(data):
+                break
+            slice_offset = u32(arch_offset + 8, big)
+            slice_size = u32(arch_offset + 12, big)
+            highest = max(highest, parse_slice(slice_offset, slice_size))
+            arch_offset += 20
+        version = highest
+    else:
+        version = parse_slice(0, len(data))
+
+    if version == 0:
+        return None
+    major = (version >> 16) & 0xFFFF
+    minor = (version >> 8) & 0xFF
+    patch = version & 0xFF
+    return f"{major}.{minor}" if patch == 0 else f"{major}.{minor}.{patch}"
+
+
+def version_tuple(value: str) -> tuple[int, ...]:
+    parts = []
+    for part in value.split("."):
+        try:
+            parts.append(int(part))
+        except ValueError:
+            parts.append(0)
+    return tuple(parts)
+
+
+def run_command(cmd: list[str], dry_run: bool) -> None:
+    printable = " ".join(f"'{x}'" if " " in x else x for x in cmd)
+    print(f"$ {printable}")
+    if dry_run:
+        return
+    result = subprocess.run(cmd, text=True)
+    if result.returncode != 0:
+        raise SystemExit(f"command failed ({result.returncode}): {printable}")
+
+
+def brew_prefix(package: str) -> Path | None:
+    """Return a Homebrew prefix for `package` without requiring brew to be on
+    PATH in a minimal CI image.  Used for HEADER search paths only."""
+    import shutil
+
+    brew = shutil.which("brew")
+    if not brew:
+        return None
+    try:
