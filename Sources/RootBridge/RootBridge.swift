@@ -456,8 +456,8 @@ public final class RootBridge {
                     raw["urlSchemeOpened"] = true
                     let fallback = WCCommandResult(
                         exitCode: result.exitCode,
-                        stdout: wcSubprocessStream(result, false),
-                        stderr: wcSubprocessStream(result, true),
+                        stdout: result.stdout,
+                        stderr: result.stderr,
                         humanMessage: result.humanMessage + "\n已尝试改用 TrollStore URL Scheme。",
                         rawJSON: raw
                     )
