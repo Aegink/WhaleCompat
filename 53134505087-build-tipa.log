@@ -1,0 +1,606 @@
+
+===== build.log (tail 300) =====
+
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_limits-3FSC7EX4S74AXLC4LF585ND4P.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_limits-3FSC7EX4S74AXLC4LF585ND4P.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/netinet_in-E58W3W2DFVF9WICP0Z91RON78.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/netinet_in-E58W3W2DFVF9WICP0Z91RON78.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/__wctype-827JFHF617AXOFPPN4M6CCLYS.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/__wctype-827JFHF617AXOFPPN4M6CCLYS.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_time-5ZDMVIC9KXWGBZ2LAKRM7OBH6.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_time-5ZDMVIC9KXWGBZ2LAKRM7OBH6.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_sys_select-APMZ8OIFCY7Z16Y769ZKHGF1.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_sys_select-APMZ8OIFCY7Z16Y769ZKHGF1.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_wctype-CYSMLMWXELT1GRY4IA1GUVYY.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_wctype-CYSMLMWXELT1GRY4IA1GUVYY.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_math-8MI9SF4FE7Z76ZCXD08R4TR9V.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_math-8MI9SF4FE7Z76ZCXD08R4TR9V.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_complex-46FO42TU2O6VZ6IYEVDN9Z5OE.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_complex-46FO42TU2O6VZ6IYEVDN9Z5OE.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_assert-1BGPK1OEWDDII5MZPR9QPD38C.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_assert-1BGPK1OEWDDII5MZPR9QPD38C.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_strings-64NZK3NECMXE7AKYOTZ7RC4FY.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_strings-64NZK3NECMXE7AKYOTZ7RC4FY.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/alloca-512X7CW5UD2U6U2QKM0N13QJT.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/alloca-512X7CW5UD2U6U2QKM0N13QJT.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_tgmath-ELMOL16PT6JOTZKCFKSL9YA7U.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_tgmath-ELMOL16PT6JOTZKCFKSL9YA7U.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_useconds_t-CWWBGNCKS84S72XBD2C6OJ1C5.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_useconds_t-CWWBGNCKS84S72XBD2C6OJ1C5.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_locale-C0NCDWLV2A3QS9O6CTN72RSES.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_locale-C0NCDWLV2A3QS9O6CTN72RSES.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_errno-5Z2IOCTR8ZWVYUTFK3VK8G4Z4.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_errno-5Z2IOCTR8ZWVYUTFK3VK8G4Z4.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_tgmath-51TDFFGCDXWCNM1LO6BFDIWVH.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_tgmath-51TDFFGCDXWCNM1LO6BFDIWVH.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdint-UURDW1NY5VUV9ERA8UQIYT8K.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdint-UURDW1NY5VUV9ERA8UQIYT8K.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/xlocale-7XNTGKPD54UJ3IL369T614W0F.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/xlocale-7XNTGKPD54UJ3IL369T614W0F.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_types-9JY31285NFZK3QLF2AITDPMMN.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_types-9JY31285NFZK3QLF2AITDPMMN.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdint-98CPNOS1MIAWVZHBU6TBGQHKB.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdint-98CPNOS1MIAWVZHBU6TBGQHKB.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_signal-92TJ0W1315BTHQMB02B1Y9T2P.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_signal-92TJ0W1315BTHQMB02B1Y9T2P.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_string-EYI2GMOSFT8JKEPSGD05WUJCR.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_string-EYI2GMOSFT8JKEPSGD05WUJCR.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdio-AGMKBP5238CDN047ZCAYFMLYF.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdio-AGMKBP5238CDN047ZCAYFMLYF.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_time-60B15Q2IKQNYMUY6DJUP8NBI8.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_time-60B15Q2IKQNYMUY6DJUP8NBI8.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_resource-AAW909KPU4582QHYDETYM7GWU.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_resource-AAW909KPU4582QHYDETYM7GWU.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_inttypes-82RGJEDRS6KF70JYS6XPOX6AZ.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_inttypes-82RGJEDRS6KF70JYS6XPOX6AZ.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/nl_types-159WJAA2967TFDGYKJTY8B0GX.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/nl_types-159WJAA2967TFDGYKJTY8B0GX.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_wchar-DZRX7CPQ46PK9IETTEHFR995I.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_wchar-DZRX7CPQ46PK9IETTEHFR995I.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/gethostuuid-ANQMJG268TZSF4LI6F2U2RTDR.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/gethostuuid-ANQMJG268TZSF4LI6F2U2RTDR.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_inttypes-2Z5IMUWBWADUJ8CXRQA8XUY9T.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_inttypes-2Z5IMUWBWADUJ8CXRQA8XUY9T.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_select-C3C93PQXV8IY8F33JQS0M3568.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_select-C3C93PQXV8IY8F33JQS0M3568.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdatomic-CRZ0FH9XKVKQCM1HFZAMGLU5E.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdatomic-CRZ0FH9XKVKQCM1HFZAMGLU5E.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_wait-E9G0KHBQTCASCA8F6ZZFKFQMV.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_wait-E9G0KHBQTCASCA8F6ZZFKFQMV.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/unistd-EHJ93AVCUJEP8M1II3JRDGQ.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/unistd-EHJ93AVCUJEP8M1II3JRDGQ.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/pthread-65IMYXTOWVE8P6OHG6OKNXCDN.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/pthread-65IMYXTOWVE8P6OHG6OKNXCDN.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdlib-B1HUSU6Y6ATT3B2L24XWY7WPD.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdlib-B1HUSU6Y6ATT3B2L24XWY7WPD.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/Darwin-C5KJHLYV14NLPY9AC46DMDBNN.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/Darwin-C5KJHLYV14NLPY9AC46DMDBNN.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/ObjectiveC-986422TU9KKJPBNGVFI0MZ1L0.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/ObjectiveC-986422TU9KKJPBNGVFI0MZ1L0.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/MachO-6F5YUKS1E99OWLJ8WSU476EOU.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/MachO-6F5YUKS1E99OWLJ8WSU476EOU.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_object-4CLKSZC48OAG6WAO80M0MSJOT.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_object-4CLKSZC48OAG6WAO80M0MSJOT.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_workgroup-BWV6MYW2W29VAJP9C3MOL5ZP4.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_workgroup-BWV6MYW2W29VAJP9C3MOL5ZP4.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/Dispatch-4YJHGRNXD8OK72TZYDGTK9VWG.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/Dispatch-4YJHGRNXD8OK72TZYDGTK9VWG.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreFoundation-4YKOE7FH7QQDJYOPVGWHF3BSQ.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreFoundation-4YKOE7FH7QQDJYOPVGWHF3BSQ.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/XPC-ELP2T1YUHV4BBV7NJNBOKJ9NN.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/XPC-ELP2T1YUHV4BBV7NJNBOKJ9NN.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/Security-1RNUUWMDKXNONA8A1PK3RKFXF.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/Security-1RNUUWMDKXNONA8A1PK3RKFXF.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/CFNetwork-6CRAMP5CRGF9OP57LLMAVKR9F.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/CFNetwork-6CRAMP5CRGF9OP57LLMAVKR9F.scan
+
+PrecompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/Foundation-4FKROH2NZM91SN4J6QKIWF1FH.scan
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-precompileModule /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/Foundation-4FKROH2NZM91SN4J6QKIWF1FH.scan
+
+CompileC /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WCSubprocess.o /Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/WCSubprocess.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.compiler (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    
+    Using response file: /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+    
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -fmodules-prune-interval\=86400 -fmodules-prune-after\=345600 -fbuild-session-file\=/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -fmodules-validate-once-per-build-session -Wnon-modular-include-in-framework-module -Werror\=non-modular-include-in-framework-module -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Wno-return-type -Wno-implicit-atomic-properties -Wno-objc-interface-ivars -Wno-arc-repeated-use-of-weak -Wno-missing-braces -Wparentheses -Wswitch -Wno-unused-function -Wno-unused-label -Wno-unused-parameter -Wno-unused-variable -Wunused-value -Wno-empty-body -Wno-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wno-constant-conversion -Wno-int-conversion -Wno-bool-conversion -Wno-enum-conversion -Wno-float-conversion -Wno-non-literal-null-conversion -Wno-objc-literal-conversion -Wshorten-64-to-32 -Wpointer-sign -Wno-newline-eof -Wno-selector -Wno-strict-selector-match -Wno-undeclared-selector -Wno-deprecated-implementations -Wno-implicit-fallthrough -fstrict-aliasing -Wprotocol -Wdeprecated-declarations -Wno-sign-conversion -Wno-infinite-recursion -Wno-comma -Wno-block-capture-autoreleasing -Wno-strict-prototypes -Wno-semicolon-before-method-body @/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp -MMD -MT dependencies -MF /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WCSubprocess.d --serialize-diagnostics /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WCSubprocess.dia -c /Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/WCSubprocess.m -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WCSubprocess.o
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/WCSubprocess.m:89:9: error: use of undeclared identifier '_stdout'; did you mean '__stdoutp'?
+   89 |         _stdout = [stdout copy] ?: @"";
+      |         ^~~~~~~
+      |         __stdoutp
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/WCSubprocess.m:81:46: note: '__stdoutp' declared here
+   81 |                           stdout:(NSString *)stdout
+      |                                              ^
+In module 'Foundation' imported from /Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/WCSubprocess.h:13:
+In module 'CoreFoundation' imported from /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/Foundation.framework/Headers/Foundation.h:6:
+In module '_stdio' imported from /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk/usr/include/stdio.h:61:
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/usr/include/_stdio.h:218:16: note: expanded from macro 'stdout'
+  218 | #define stdout  __stdoutp
+      |                 ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/WCSubprocess.m:90:9: error: use of undeclared identifier '_stderr'; did you mean '__stderrp'?
+   90 |         _stderr = [stderr copy] ?: @"";
+      |         ^~~~~~~
+      |         __stderrp
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/WCSubprocess.m:82:47: note: '__stderrp' declared here
+   82 |                            stderr:(NSString *)stderr
+      |                                               ^
+In module 'Foundation' imported from /Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/WCSubprocess.h:13:
+In module 'CoreFoundation' imported from /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/Foundation.framework/Headers/Foundation.h:6:
+In module '_stdio' imported from /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk/usr/include/stdio.h:61:
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/usr/include/_stdio.h:219:16: note: expanded from macro 'stderr'
+  219 | #define stderr  __stderrp
+      |                 ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/WCSubprocess.m:236:29: error: incompatible types casting 'dispatch_data_t' (aka 'NSObject<OS_dispatch_data> *') to 'NSData *' with a __bridge cast
+  236 |             NSData *chunk = (__bridge NSData *)data;
+      |                             ^         ~~~~~~~~ ~~~~
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/WCSubprocess.m:282:19: error: cannot refer to declaration with an array type inside block
+  282 |             close(outPipe[0]);
+      |                   ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/WCSubprocess.m:173:9: note: 'outPipe' declared here
+  173 |     int outPipe[2] = {-1, -1};
+      |         ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/WCSubprocess.m:287:39: error: use of undeclared identifier 'DISPATCH_IO_STRICT'
+  287 |                 dispatch_io_close(io, DISPATCH_IO_STRICT);
+      |                                       ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/WCSubprocess.m:289:10: error: too few arguments to function call, expected 5, have 4
+  284 |         dispatch_io_read(io, 0, SIZE_MAX, ^(bool done, dispatch_data_t data, int error) {
+      |         ~~~~~~~~~~~~~~~~
+  285 |             consume(stdoutData, stdoutLineBuffer, data, stdoutDone);
+  286 |             if (done) {
+  287 |                 dispatch_io_close(io, DISPATCH_IO_STRICT);
+  288 |             }
+  289 |         });
+      |          ^
+In module 'Foundation' imported from /Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/WCSubprocess.h:13:
+In module 'CoreFoundation' imported from /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/Foundation.framework/Headers/Foundation.h:6:
+In module 'Dispatch' imported from /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk/System/Library/Frameworks/CoreFoundation.framework/Headers/CFStream.h:20:
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk/usr/include/dispatch/io.h:370:1: note: 'dispatch_io_read' declared here
+  370 | dispatch_io_read(dispatch_io_t channel,
+      | ^                ~~~~~~~~~~~~~~~~~~~~~~
+  371 |         off_t offset,
+      |         ~~~~~~~~~~~~~
+  372 |         size_t length,
+      |         ~~~~~~~~~~~~~~
+  373 |         dispatch_queue_t queue,
+      |         ~~~~~~~~~~~~~~~~~~~~~~~
+  374 |         dispatch_io_handler_t io_handler);
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/WCSubprocess.m:296:19: error: cannot refer to declaration with an array type inside block
+  296 |             close(errPipe[0]);
+      |                   ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/WCSubprocess.m:174:9: note: 'errPipe' declared here
+  174 |     int errPipe[2] = {-1, -1};
+      |         ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/WCSubprocess.m:301:39: error: use of undeclared identifier 'DISPATCH_IO_STRICT'
+  301 |                 dispatch_io_close(io, DISPATCH_IO_STRICT);
+      |                                       ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/WCSubprocess.m:303:10: error: too few arguments to function call, expected 5, have 4
+  298 |         dispatch_io_read(io, 0, SIZE_MAX, ^(bool done, dispatch_data_t data, int error) {
+      |         ~~~~~~~~~~~~~~~~
+  299 |             consume(stderrData, stderrLineBuffer, data, stderrDone);
+  300 |             if (done) {
+  301 |                 dispatch_io_close(io, DISPATCH_IO_STRICT);
+  302 |             }
+  303 |         });
+      |          ^
+In module 'Foundation' imported from /Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/WCSubprocess.h:13:
+In module 'CoreFoundation' imported from /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/Foundation.framework/Headers/Foundation.h:6:
+In module 'Dispatch' imported from /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk/System/Library/Frameworks/CoreFoundation.framework/Headers/CFStream.h:20:
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk/usr/include/dispatch/io.h:370:1: note: 'dispatch_io_read' declared here
+  370 | dispatch_io_read(dispatch_io_t channel,
+      | ^                ~~~~~~~~~~~~~~~~~~~~~~
+  371 |         off_t offset,
+      |         ~~~~~~~~~~~~~
+  372 |         size_t length,
+      |         ~~~~~~~~~~~~~~
+  373 |         dispatch_queue_t queue,
+      |         ~~~~~~~~~~~~~~~~~~~~~~~
+  374 |         dispatch_io_handler_t io_handler);
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+9 errors generated.
+Failed frontend command:
+/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -cc1 -Wundef-prefix\=TARGET_OS_ -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -ferror-limit 19 -serialize-diagnostic-file /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WCSubprocess.dia -Wdeprecated-objc-isa-usage -Werror\=deprecated-objc-isa-usage -Werror\=implicit-function-declaration -Wnon-modular-include-in-framework-module -Werror\=non-modular-include-in-framework-module -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Wno-return-type -Wno-implicit-atomic-properties -Wno-objc-interface-ivars -Wno-arc-repeated-use-of-weak -Wno-missing-braces -Wparentheses -Wswitch -Wno-unused-function -Wno-unused-label -Wno-unused-parameter -Wno-unused-variable -Wunused-value -Wno-empty-body -Wno-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wno-constant-conversion -Wno-int-conversion -Wno-bool-conversion -Wno-enum-conversion -Wno-float-conversion -Wno-non-literal-null-conversion -Wno-objc-literal-conversion -Wshorten-64-to-32 -Wpointer-sign -Wno-newline-eof -Wno-selector -Wno-strict-selector-match -Wno-undeclared-selector -Wno-deprecated-implementations -Wno-implicit-fallthrough -Wprotocol -Wdeprecated-declarations -Wno-sign-conversion -Wno-infinite-recursion -Wno-comma -Wno-block-capture-autoreleasing -Wno-strict-prototypes -Wno-semicolon-before-method-body -Wno-reorder-init-list -Wno-implicit-int-float-conversion -Wno-c99-designator -Wno-final-dtor-non-final-class -Wno-extra-semi-stmt -Wno-misleading-indentation -Wno-quoted-include-in-framework-header -Wno-implicit-fallthrough -Wno-enum-enum-conversion -Wno-enum-float-conversion -Wno-elaborated-enum-base -Wno-reserved-identifier -Wno-gnu-folding-constant -fmodule-map-file\=/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/usr/include/c_standard_library.modulemap -fmodule-map-file\=/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/usr/include/c_standard_library.modulemap -fmodule-map-file\=/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/usr/include/DarwinBasic.modulemap -fmodule-map-file\=/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/usr/include/Darwin.modulemap -fmodule-map-file\=/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/Foundation.framework/Modules/module.modulemap -fmodule-map-file\=/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/usr/include/DarwinBasic.modulemap -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WCSubprocess.o -disable-free -emit-obj -x objective-c /Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/WCSubprocess.m -target-abi darwinpcs -target-cpu apple-a7 -target-feature +zcm -target-feature +zcz -target-feature +v8a -target-feature +aes -target-feature +fp-armv8 -target-feature +neon -target-feature +perfmon -target-feature +sha2 -triple arm64-apple-ios17.0.0 -target-linker-version 1167.5 -target-sdk-version\=18.5 -fmodules-validate-system-headers -fno-modulemap-allow-subdirectory-search -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -resource-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/17 -fmodule-format\=obj -fmodule-file\=Darwin\=/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/Darwin-C5KJHLYV14NLPY9AC46DMDBNN.pcm -fmodule-file\=Foundation\=/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/Foundation-4FKROH2NZM91SN4J6QKIWF1FH.pcm -fmodule-file\=MachO\=/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/MachO-6F5YUKS1E99OWLJ8WSU476EOU.pcm -fmodule-file\=_errno\=/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_errno-5Z2IOCTR8ZWVYUTFK3VK8G4Z4.pcm -fmodule-file\=_signal\=/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/_signal-92TJ0W1315BTHQMB02B1Y9T2P.pcm -fmodule-file\=sys_wait\=/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_wait-E9G0KHBQTCASCA8F6ZZFKFQMV.pcm -I /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-own-target-headers.hmap -I /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-all-target-headers.hmap -I /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos/include -I /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App -I /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services -I /Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreBridge -I /Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge -I /Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreKit -I Sources/CoreKit -I Sources/CoreKit/cli -I Sources/CoreKit/third_party -I /Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreKit/third_party -I Sources/CoreKit/third_party -I /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources-normal/arm64 -I /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources/arm64 -I /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources -F /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos -iquote /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-generated-files.hmap -iquote /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-project-headers.hmap -isystem /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk/usr/local/include -isystem /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/17/include -internal-externc-isystem /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk/usr/include -internal-externc-isystem /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/include -ivfsstatcache /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache -std\=gnu17 -fexceptions -fskip-odr-check-in-gmf -fmodules -fno-implicit-modules -fobjc-exceptions -fmax-type-align\=16 -fpascal-strings -fstack-check -fvisibility\=hidden -fvisibility-inlines-hidden-static-local-var -mdarwin-stkchk-strong-link -fno-odr-hash-protocols -pic-level 2 -fencode-extended-block-signature -stack-protector 1 -fobjc-runtime\=ios-17.0.0 -fobjc-arc -fobjc-runtime-has-weak -fobjc-weak -fgnuc-version\=4.2.1 -fblocks -ffp-contract\=on -fclang-abi-compat\=4.0 -fno-experimental-relative-c++-abi-vtables -fno-file-reproducible -clang-vendor-feature\=+disableNonDependentMemberExprInCurrentInstantiation -clang-vendor-feature\=+enableAggressiveVLAFolding -clang-vendor-feature\=+revert09abecef7bbf -clang-vendor-feature\=+thisNoAlignAttr -clang-vendor-feature\=+thisNoNullAttr -clang-vendor-feature\=+disableAtImportPrivateFrameworkInImplementationError -O2 -fno-assume-unique-vtables -fdebug-compilation-dir\=/Users/runner/work/WhaleCompat/WhaleCompat -fcoverage-compilation-dir\=/Users/runner/work/WhaleCompat/WhaleCompat -fobjc-msgsend-selector-stubs -fregister-global-dtors-with-atexit -fno-strict-return -dwarf-version\=4 -debugger-tuning\=lldb -disable-llvm-verifier -dwarf-ext-refs -funwind-tables\=1 -vectorize-loops -vectorize-slp -clear-ast-before-backend -discard-value-names -main-file-name WCSubprocess.m -mframe-pointer\=non-leaf -finline-functions -debug-info-kind\=standalone -Os -fdiagnostics-hotness-threshold\=0 -fdiagnostics-misexpect-tolerance\=0 -D NS_BLOCK_ASSERTIONS\=1 -D OBJC_OLD_DISPATCH_PROTOTYPES\=0 -D WHALE_COMPAT_BUILD\=1 -D WHALE_COMPAT_VERSION\=1.0.0 -D WHALE_IOS_BUILD\=1 -D __GCC_HAVE_DWARF2_CFI_ASM\=1 -fdefine-target-os-macros -MT dependencies -dependency-file /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WCSubprocess.d -skip-unused-modulemap-deps
+
+note: Disabling previews because SWIFT_VERSION is set and SWIFT_OPTIMIZATION_LEVEL=-O, expected -Onone (in target 'WhaleCompat' from project 'WhaleCompat')
+** BUILD FAILED **
+
+
+The following build commands failed:
+	CompileC /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WCSubprocess.o /Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/WCSubprocess.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.compiler (in target 'WhaleCompat' from project 'WhaleCompat')
+	Building project WhaleCompat with scheme WhaleCompat and configuration Release
+(2 failures)
+
+===== test.log (tail 300) =====
+
+  PASS  patched sources contain '@"success"'
+  PASS  patched sources contain 'WHALE_EXIT_UNSUPPORTED_HOST'
+  PASS  patched sources contain 'WHALE_EXIT_ENCRYPTED'
+  PASS  patched sources contain 'WHALE_EXIT_HIGH_MINOS'
+  PASS  patched sources contain 'WHALE_EXIT_MISSING_RESOURCE'
+  PASS  patched sources contain 'makeStandalone'
+  PASS  patched sources contain 'lowerMinimum'
+  PASS  patched sources contain 'EncoreMinimumOSVersion'
+  PASS  patched sources contain 'kHelper = @""'
+  PASS  patched sources contain 'whaleConfigureEngine'
+  PASS  patched sources contain 'whaleExtractIPA'
+  PASS  patched sources contain 'rename('
+  PASS  patched sources contain 'geteuid()'
+  PASS  exit code 21 referenced
+  PASS  exit code 22 referenced
+  PASS  exit code 23 referenced
+  PASS  exit code 24 referenced
+  PASS  version JSON literal exact
+  PASS  marker bridge-include once
+  PASS  marker say-json once
+  PASS  marker const-kData once
+  PASS  marker const-kHelper once
+  PASS  marker write-signed once
+  PASS  marker dispatch once
+  PASS  whaleSignChange forward-declared in bridge
+  PASS  writeSigned keeps upstream ldid under #else
+  PASS  no set-but-unused whaleEngineDir global
+  PASS  brace balance (string/comment aware)
+  PASS  whale_patch_bridge.h copied
+  PASS  whale_zip.h copied
+  PASS  upstream static void makeStandalone retained
+  PASS  upstream static void lowerMinimum retained
+  PASS  upstream int argc, char **argv) retained
+  PASS  wrong upstream version rejected
+  PASS  whale_zip.h compiles + links
+  PASS  zip extraction runs
+  PASS  extracted Info.plist
+  PASS  extracted dylib
+[2] fetch_engine_pack synthetic deb + Packages
+  PASS  fetch exits 0
+  PASS  pack has manifest.json
+  PASS  pack has data/catalog.tsv
+  PASS  pack has data/forced.txt
+  PASS  pack has data/split-overlays.txt
+  PASS  pack has libraries/EncoreApps16.dylib
+  PASS  pack has libraries/libswift_errno.dylib
+  PASS  pack has libraries/EncoreUIKit16.dylib
+  PASS  pack has libraries/link-to-apps.dylib
+  PASS  pack has 17.0/data/catalog.tsv
+  PASS  pack has 17.0/libraries/EncoreApps16.dylib
+  PASS  pack has 17.3/data/forced.txt
+  PASS  pack has 17.3/libraries/libswift_stdio.dylib
+  PASS  pack has licenses/LICENSE
+  PASS  pack has licenses/THIRD_PARTY_NOTICES.md
+  PASS  symlink materialized (regular file)
+  PASS  materialized content correct
+  PASS  manifest schemaVersion=1
+  PASS  manifest engineId
+  PASS  manifest debSHA256
+  PASS  manifest helperApi range
+  PASS  all manifest SHA-256 match
+  PASS  postinst sentinel NOT created (scripts never run)
+  PASS  verify good pack exits 0
+  PASS  verify report ok=true
+  PASS  tampered SHA rejected (nonzero)
+  PASS  tamper error mentions SHA
+  PASS  unknown version lists available and fails
+[3] verify detects deleted file
+  PASS  verify fails after delete
+  PASS  failure reported in JSON
+[4] py_compile all patcher Python
+  PASS  compile apply_patch.py
+  PASS  compile build_patch_helper.py
+  PASS  compile fetch_engine_pack.py
+  PASS  compile verify_engine_pack.py
+  PASS  compile run_tests.py
+[5] build_patch_helper --dry-run
+  PASS  dry-run exits 0
+  PASS  dry-run command contains -DWHALE_TROLLSTORE=1
+  PASS  dry-run command contains -DENCORE_JAILBREAK=1
+  PASS  dry-run command contains tweak/patcher/main.mm
+  PASS  dry-run command contains -lsqlite3
+  PASS  dry-run command contains -lz
+  PASS  dry-run command contains -framework
+  PASS  dry-run command contains Foundation
+  PASS  dry-run command contains -target
+  PASS  dry-run command contains arm64-apple-ios15.0
+  PASS  dry-run command contains whale-helper.entitlements.plist
+  PASS  apply_patch invoked in work copy
+
+97 passed, 0 failed
+== Swift logic tests ==
+swiftc: /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc
+PASS: default 2.1.1 install argv: expected ["install", "custom", "/var/mobile/Documents/test.ipa"], got ["install", "custom", "/var/mobile/Documents/test.ipa"]
+PASS: force token is present and IPA remains last: expected ["install", "force", "custom", "/var/mobile/Documents/test.ipa"], got ["install", "force", "custom", "/var/mobile/Documents/test.ipa"]
+PASS: IPA path is the final argument: expected Optional("/var/mobile/Documents/test.ipa"), got Optional("/var/mobile/Documents/test.ipa")
+PASS: force is recognized by upstream parser
+PASS: installd method token: expected ["install", "force", "installd", "/var/mobile/Documents/test.ipa"], got ["install", "force", "installd", "/var/mobile/Documents/test.ipa"]
+PASS: conservative 1.x positional fallback: expected ["install", "force", "/var/mobile/Documents/test.ipa"], got ["install", "force", "/var/mobile/Documents/test.ipa"]
+PASS: two install variants are provided: expected 2, got 2
+PASS: all variants keep IPA last: expected Optional("/var/mobile/Documents/test.ipa"), got Optional("/var/mobile/Documents/test.ipa")
+PASS: default uninstall uses installd token: expected ["uninstall", "installd", "com.example.app"], got ["uninstall", "installd", "com.example.app"]
+PASS: custom uninstall token: expected ["uninstall", "custom", "com.example.app"], got ["uninstall", "custom", "com.example.app"]
+PASS: uninstall-path arguments: expected ["uninstall-path", "custom", "/var/containers/x.app"], got ["uninstall-path", "custom", "/var/containers/x.app"]
+PASS: list-installed argv: expected ["list-installed"], got ["list-installed"]
+PASS: extract argv: expected ["extract", "com.example.app", "/tmp/out.ipa"], got ["extract", "com.example.app", "/tmp/out.ipa"]
+PASS: version argv: expected ["version"], got ["version"]
+PASS: selftest argv: expected ["selftest"], got ["selftest"]
+PASS: 171 is a force-conflict code
+PASS: 0 is not a force conflict
+PASS: 180 is not an overwrite conflict
+PASS: 182 is a non-fatal developer-mode warning
+PASS: 184 is a non-fatal extra-encrypted-binary warning
+PASS: 171 is not classified as a warning
+PASS: ENOENT spawn failure is environment unsupported
+PASS: EACCES spawn failure is environment unsupported
+PASS: non-root -1 message is environment unsupported
+PASS: 171 is a user-confirmed install conflict, not environment failure
+PASS: 180 is a FairPlay error, not an environment failure
+PASS: custom unsupported-command code is environment unsupported
+PASS: 171 Chinese overwrite guidance: expected '同名' in '已存在同名 Bundle ID 的非 TrollStore 应用。确认覆盖后可使用强制安装；覆盖通常会保留原有数据，但仍建议先备份。'
+PASS: 180 Chinese encryption guidance: expected '加密' in '主二进制仍处于 FairPlay 加密状态，TrollStore 无法直接签名/绕过；请使用已解密的 IPA。'
+PASS: 182 developer mode guidance: expected '开发者模式' in '非致命警告，但安装器返回非零退出码（未视为成功）：应用已安装，但系统要求启用开发者模式；按提示完成开发者模式启用并可能需要重启。'
+PASS: 184 extension encryption guidance: expected '扩展' in '非致命警告，但安装器返回非零退出码（未视为成功）：主程序已安装，但部分扩展或内嵌二进制仍加密，相关扩展可能无法运行。'
+PASS: 173 ldid guidance: expected 'ldid' in '应用未正确签名，且 ldid 不存在或无法运行；请先在自检中修复 ldid。'
+PASS: 166 missing IPA guidance: expected 'IPA' in 'IPA 文件不存在或当前进程无法读取。'
+PASS: 201 app-not-found guidance: expected 'Bundle ID' in '未在已安装应用容器中找到指定 Bundle ID 的应用。'
+PASS: helper JSON message overrides generic mapping: expected 自定义中文错误, got 自定义中文错误
+PASS: stderr diagnostics are appended: expected 'ldid: bad signature' in 'ldid 签名失败，请查看诊断日志中的 ldid 输出。
+
+诊断日志：
+ldid: bad signature'
+PASS: JSON error parsing: expected Optional("x"), got Optional("x")
+PASS: non-JSON returns nil
+
+ALL ROOTBRIDGE LOGIC TESTS PASSED
+
+== Python/static/vendor tests ==
+test_objc_brackets_balanced_and_symbols_present (test_rootbridge_scripts.RootBridgeStaticTests) ... ok
+test_python_scripts_compile (test_rootbridge_scripts.RootBridgeStaticTests) ... ok
+test_swift_public_api_names (test_rootbridge_scripts.RootBridgeStaticTests) ... ok
+test_macho_minos_parser (test_rootbridge_scripts.VendorBuildIntegrationTests) ... ok
+test_vendor_real_reference_and_dry_run (test_rootbridge_scripts.VendorBuildIntegrationTests) ... skipped 'pinned TrollStore reference is unavailable'
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.093s
+
+OK (skipped=1)
+
+[rootbridge] note: install-helper iOS cross-link is covered by
+             'bash Scripts/build.sh --release --no-bundled-engine'.
+
+ALL ROOTBRIDGE HOST CHECKS PASSED
+bash Tests/security/app_safety/run_tests.sh
+AppSafetyPolicy tests: 56 passed, 0 failed
+bash Tests/security/c_decomp/run_tests.sh
+xz bomb rejected rc=5 err=xz 解压超出 512MB 大小安全上限，已中止以防内存耗尽。
+C decompressor security tests PASSED
+bash Tests/security/rootbridge/run_tests.sh
+== C allowlist unit tests ==
+C WCCommandFilter assertions: 67 (13 allowed, 54 rejected)
+C WCCommandFilter suite PASSED
+
+== Swift constructor/C filter cross-validation ==
+PASS: 178 message includes exit code
+PASS: 178 message preserves data-container statement
+PASS: 178 message mentions baseline recovery
+PASS: 179 message includes exit code
+PASS: 179 message identifies protected system app
+PASS: 179 message states no modification
+PASS: 182 explicitly not treated as success
+PASS: 184 explicitly not treated as success
+PASS: 182 is classified as non-fatal warning
+PASS: 184 is classified as non-fatal warning
+PASS: 0 is not a warning
+PASS: 178 is not a warning
+PASS: 179 is not a warning
+PASS: 171 remains force conflict
+PASS: install-helper install may request root persona
+PASS: read-only extract retry may request root persona
+PASS: version is not allowed to use root persona
+PASS: selftest is not allowed to use root persona
+PASS: list-installed is not allowed to use root persona
+PASS: uninstall is not allowed to use root persona
+PASS: uninstall-path is not allowed to use root persona
+PASS: non-install-helper executable cannot use root persona
+PASS: empty arguments cannot use root persona
+PASS: WCCommandResult.succeeded remains strictly exitCode == 0
+PASS: RootBridge contains mobile-persona call sites
+Swift/C cross-validation assertions: 56
+Valid install argv combinations checked: 24
+ALL SWIFT/C CROSS-VALIDATION TESTS PASSED
+
+ALL SECURITY TESTS PASSED
+bash Tests/security/corekit/run_tests.sh
+== toolchain ==
+Apple clang version 17.0.0 (clang-1700.0.13.5)
+Mach-O fixture: /tmp/wc-sec-corekit.RjWzg7/Example
+fixtures generated in /tmp/wc-sec-corekit.RjWzg7/fixtures
+== build test_security ==
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreKit/wc_common.cpp:756:44: warning: explicitly assigning value of variable of type 'size_t' (aka 'unsigned long') to itself [-Wself-assign]
+  756 |         state[idx]=2; memo[idx]=result; pos=pos; return result;
+      |                                         ~~~^~~~
+1 warning generated.
+== compile-time bypass removal check ==
+iOS preprocessing removes both test-only plan switches even with host flag present
+non-test builds compile both plan switches out completely
+== run security tests ==
+== entitlements cleaning/gate ==
+== protected bundle / appex ==
+== temp cleanup ==
+== archive safety ==
+== disk budget ==
+== plugin id guard ==
+
+==== security tests: 191 checks, 0 failures ====
+test_security exit=0
+== build & run test_plist_bundleid ==
+plist fixtures written to /tmp/wc-sec-corekit.RjWzg7/plist-fixtures
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreKit/wc_common.cpp:756:44: warning: explicitly assigning value of variable of type 'size_t' (aka 'unsigned long') to itself [-Wself-assign]
+  756 |         state[idx]=2; memo[idx]=result; pos=pos; return result;
+      |                                         ~~~^~~~
+1 warning generated.
+PASS: XML DOCTYPE Info.plist parses to dict with real bundleId
+PASS: bplist00 binary Info.plist (incl UTF-16 string) parses to dict
+PASS: protected XML Info.plist rejected with code 29
+PASS: protected binary bplist Safari Info.plist rejected with code 29
+PASS: protected binary bplist TrollStore Info.plist rejected with code 29
+PASS: missing CFBundleIdentifier fails closed with code 31
+PASS: sibling run_conversion succeeds
+PASS: result contains non-empty entitlementsRemovedKeys summary
+PASS: output main CFBundleIdentifier rewritten to .whale
+PASS: output ext CFBundleIdentifier rewritten to .whale.shareext
+PASS: main signed entitlement root is <dict> (not string)
+PASS: ext signed entitlement root is <dict>
+PASS: main signed application-identifier updated to main .whale id
+PASS: all private/get-task-allow keys stripped from main
+PASS: legitimate keychain-access-groups and team-identifier preserved
+PASS: ext signed application-identifier uses ext bundleId (not main id)
+PASS: ext get-task-allow and false container-required stripped
+PASS: no .whale-entitlements.plist sidecar files remain in IPA
+PASS: offline hard gate validate_app_bundle passes on sibling IPA
+PASS: non-dict (<string>) entitlements root fails offline gate
+plist/sibling security tests: 20 checks, 0 failures
+bash Tests/security/app_runtime/run_tests.sh
+==> swiftc: /usr/bin/swiftc
+==> 运行安全解包/决策测试
+app_runtime tests: 114 assertions passed, 0 failed
+==> 静态核查（ConversionCoordinator / EnginePackRuntime / 视图文案）
+== 静态核查：ConversionCoordinator
+  ok - 182/184 不再被当作成功分支
+  ok - ConversionCoordinator 不再读取 preferDirectInstall 自动强装
+  ok - 171 统一走用户确认判定
+  ok - 新增 178 自动覆盖恢复
+  ok - 178 恢复带防重入/恢复尝试标记语义
+  ok - 恢复/确认覆盖仍显式 force（由 RootBridge 硬闸兜底）
+  ok - 转换前接入磁盘安全预检
+  ok - 权限清洗摘要写入日志
+== 静态核查：EnginePackRuntime
+  ok - TarArchive.extract 委托安全解包器
+  ok - 解包器校验归档条目名
+  ok - 解包器校验符号链接目标
+  ok - 符号链接统一创建
+  ok - 创建链接前检查父目录是否为符号链接
+  ok - 拒绝 hardlink/设备/FIFO 等特殊类型
+  ok - 具备解压总量上限
+  ok - 引擎版本经过安全校验
+  ok - 引擎目录/解析符号链接做根内包含校验
+  ok - 解包临时 work 目录 defer 清理
+== 静态核查：WorkspaceStore
+  ok - 基线优先同卷硬链接
+  ok - 硬链接失败降级复制
+  ok - 导入时拒绝受保护 Bundle
+  ok - 探针布尔与策略双重判定
+  ok - 磁盘预检方法
+  ok - 接入转换峰值+底线预算
+  ok - 孤儿临时目录清理
+  ok - 同原 IPA 基线去重
+== 静态核查：视图文案
+  ok - SettingsView 新 Toggle 标题
+  ok - SettingsView 说明优先共存分身
+  ok - 移除旧的“仅低置信度分身”描述
+  ok - 171 弹窗优先推荐共存分身
+  ok - 回滚弹窗含数据库/偏好 schema 警示
+  ok - 详情页展示高危扩展警示
+  ok - 高危扩展说明由 CoreKit 拦截
+  ok - 卸载按钮改为安全说明弹窗
+  ok - 引用官方卸载会删除 dataContainer
+  ok - 引用 groupContainer 删除行为
+  ok - 引导前往 TrollStore 手动卸载
+  ok - 不再提供应用内“确认卸载”按钮
+  ok - 171 强装重试保留安装 URL（无确认不自动循环）
+== 静态核查：新增纯函数文件
+  ok - 178 恢复决策纯函数
+  ok - 磁盘决策纯函数
+  ok - 孤儿临时清理决策纯函数
+  ok - CoreKit 错误码中文映射
+
+静态核查全部通过（43 项）。
+==> app_runtime 全部通过
