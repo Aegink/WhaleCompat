@@ -1,0 +1,52 @@
+# Build outputs
+build/
+dist/
+DerivedData/
+Tests/swift/.build/
+**/.build/
+*.ipa
+*.tipa
+*.app/
+
+# Pinned upstream source caches. UPSTREAM-PINS.json is intentionally tracked.
+Vendor/Encore-Lite/
+Vendor/TrollStore/
+Vendor/zsign/
+Vendor/ldid/
+Vendor/.cache/
+
+# Xcode user state; the generated project.pbxproj itself is tracked.
+*.xcuserstate
+*.xcuserdatad/
+xcuserdata/
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# macOS / editors
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Pure-text repository hygiene (push via GitHub API)
+*.zip
+*-source.zip
+Sources/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+Tests/swift/Engine
