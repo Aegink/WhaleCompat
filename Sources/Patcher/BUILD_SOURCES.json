@@ -5,6 +5,107 @@
   "upstreamCommit": "21b9b75374254f456eb44e32f0ff9b6282a5fef8",
   "upstreamTagOrVersion": "0.6.10",
   "debResourceVersion": "0.6.10",
-  "description": "Sources/flags consumed by Scripts/patcher/build_patch_helper.py. The source list, optimization and link flags mirror tweak/build.py (commit 21b9b753), device()/host() and the iphoneos-arm64 (rootless, ENCORE_JAILBREAK=1) patcher invocation; only WHALE_TROLLSTORE=1 and the WhaleResp bridge headers are added.",
-  "sourceRootDummy": ""
+  "description": "Sources/flags consumed by Scripts/patcher/build_patch_helper.py. The source list, optimization and link flags mirror tweak/build.py (commit 21b9b753), device()/host() and the iphoneos-arm64 (rootless, ENCORE_JAILBREAK=1) patcher invocation; only WHALE_TROLLSTORE=1 and the WhaleCompat bridge headers are added.",
+  "sourceRoot": "upstream repo root (the patched Encore-Lite copy); paths below are relative to it",
+  "sources": [
+    { "path": "tweak/patcher/metallib.cpp", "lang": "c++", "role": "metallib retargeting" },
+    { "path": "tweak/patcher/fixups.cpp", "lang": "c++", "role": "Mach-O fixups/chaining" },
+    { "path": "tweak/patcher/processor.cpp", "lang": "c++", "role": "import/export processing" },
+    { "path": "tweak/patcher/rewrite.cpp", "lang": "c++", "role": "binary rewriting" },
+    { "path": "tweak/patcher/exports.cpp", "lang": "c++", "role": "export source/cache" },
+    { "path": "tweak/patcher/ipa.cpp", "lang": "c++", "role": "IPA writer (encore_write_ipa)" },
+    { "path": "tweak/patcher/main.mm", "lang": "objective-c++", "role": "command dispatch, makeStandalone, convert entry point" }
+  ],
+  "headers": [
+    "tweak/patcher/bytes.h",
+    "tweak/patcher/codepages.h",
+    "tweak/patcher/ipa.h",
+    "tweak/patcher/metallib.h",
+    "tweak/patcher/processor.h",
+    "tweak/patcher/rewrite.h",
+    "tweak/patcher/whale_patch_bridge.h",
+    "tweak/patcher/whale_zip.h",
+    "tweak/Localization.h",
+    "tweak/AppleApps.h",
+    "tweak/Capabilities.h",
+    "tweak/PatchedApps.h",
+    "tweak/System.h",
+    "tweak/ios15/system.h",
+    "tweak/ios16/system.h",
+    "tweak/ios17/system.h",
+    "shims/common/SystemVersion.h"
+  ],
+  "includeDirs": [
+    "-I.",
+    "-Itweak/patcher",
+    "-Itweak",
+    "-Ishims/common"
+  ],
+  "defines": [
+    {
+      "name": "ENCORE_JAILBREAK",
+      "value": 1,
+      "reason": "tweak/build.py JAILBREAKS['iphoneos-arm64'] = (1, '/var/jb', True, '') and the device() patcher call passes -DENCORE_JAILBREAK=%d with number=1. This selects the rootless layout (/var/jb, kEmbeds=true, libraries copied into the app) and the same kData/kLibraries/kCompat resolution the official rootless deb uses. Do NOT use 0 (rootful): the engine pack is the rootless usr/lib/encore-lite layout."
+    },
+    {
+      "name": "WHALE_TROLLSTORE",
+      "value": 1,
+      "reason": "WhaleCompat-only compile switch. When 1, main.mm compiles the engine-dir resource globals (kData/kLibraries/kCompat/kUIKit/kWork/kExports), the empty decryptor paths (kHelper/kDecryptV5/kHermesBin), the `version` and `convert` subcommands and the ldid-absent signing fallback. The upstream jailbreak branch is preserved under #else and remains the default when the macro is undefined."
+    },
+    {
+      "name": "ENCORE_ROOTLESS",
+      "value": 1,
+      "reason": "Auto-derived in main.mm from ENCORE_JAILBREAK==1 (lines 71-76); listed for clarity, do not pass twice."
+    }
+  ],
+  "cxxFlags": [
+    "-std=c++17",
+    "-fobjc-arc",
+    "-O2",
+    "-Wall",
+    "-Werror",
+    "-Wno-missing-field-initializers",
+    "-Wno-unused-function"
+  ],
+  "target": {
+    "triple": "arm64-apple-ios15.0",
+    "archs": ["arm64"],
+    "minos": "15.0",
+    "mcpu": "apple-a9",
+    "note": "build.py device(): -target <arch>-apple-ios15.0 -isysroot <iphoneos.sdk> -mcpu=apple-a9 for arm64; -fno-ptrauth-objc-class-ro is only added for arm64e and is not needed for the arm64 helper."
+  },
+  "linkLibraries": [
+    "-lsqlite3",
+    "-lz"
+  ],
+  "frameworks": [
+    "-framework", "Foundation",
+    "-framework", "Security"
+  ],
+  "optionalFrameworks": [
+    "-framework", "UserNotifications",
+    "The upstream patcher imports <UserNotifications/UserNotifications.h> (postNotification); upstream relies on implicit module autolink under the iOS SDK. build_patch_helper.py adds the explicit framework as a defensive link flag; it is a no-op when already autolinked."
+  ],
+  "entitlements": {
+    "file": "Sources/Patcher/whale-helper.entitlements.plist",
+    "method": "ldid -S<entitlements> -Cadhoc (preferred) or codesign -f -s - --entitlements",
+    "rationale": "The upstream tweak/patcher/entitlements.plist contains platform-only entitlements (platform-application, com.apple.private.security.no-container, com.apple.private.security.storage.*, com.apple.itunesstored.private, keychain-access-groups=apple). For an ad-hoc/TrollStore helper launched by the shell persona root, only com.apple.private.security.no-sandbox is retained; the platform/itunesstored/keychain items would be rejected by AMFI without a platform signature. The outer WhaleCompat app and CoreKit signing own the final app entitlements."
+  },
+  "output": {
+    "name": "patch-helper",
+    "machO": "arm64 Mach-O, LC_BUILD_VERSION.minos=15.0",
+    "embeddedLocation": "Payload/WhaleCompat.app/patch-helper"
+  },
+  "enginePack": {
+    "defaultResourceVersion": "0.6.10",
+    "resourceDirEnv": "WHALE_ENGINE_DIR",
+    "workDirEnv": "ENCORE_TROLL_WORK",
+    "fetchScript": "Scripts/patcher/fetch_engine_pack.py",
+    "verifyScript": "Scripts/patcher/verify_engine_pack.py"
+  },
+  "verifiedOnLinux": [
+    "apply_patch.py is idempotent and fails on missing anchors / wrong commit",
+    "whale_zip.h compiles with g++ -std=c++17 and extracts/strips traversal/symlinks correctly",
+    "full Objective-C++ link is only possible on macOS with the iPhoneOS SDK (no SDK in this Linux build environment)"
+  ]
 }
