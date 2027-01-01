@@ -1,0 +1,34 @@
+        if(numObjects==0 || numObjects>10000000ULL || topIndex>=numObjects) return std::nullopt;
+        if(tableOff>tr || numObjects>(tr-tableOff)/offsetIntSize) return std::nullopt;
+        objStart=8; objEnd=(size_t)tableOff;
+        offsets.resize((size_t)numObjects);
+        for(uint64_t i=0;i<numObjects;i++){
+            uint64_t off=beUInt((size_t)tableOff+(size_t)i*offsetIntSize,offsetIntSize);
+            if(off<objStart || off>=objEnd) return std::nullopt;
+            offsets[(size_t)i]=off;
+        }
+        state.assign((size_t)numObjects,0); memo.resize((size_t)numObjects);
+        visitedBudget=4000000; byteBudget=256ULL*1024*1024;
+        return decode(topIndex,0);
+    }
+};
+} // namespace
+
+optional<Plist> Plist::parse_data(const vector<uint8_t>& data, string* err){
+    if(data.empty()){ if(err)*err="empty plist"; return std::nullopt; }
+    if(data.size()>=8 && std::memcmp(data.data(),"bplist00",8)==0){
+        BPlistReader r(data);
+        auto root=r.parse();
+        if(!root){ if(err)*err="invalid binary plist"; return std::nullopt; }
+        Plist p; p.root=*root; return p;
+    }
+    // Allow UTF-8 BOM before XML declaration.
+    size_t off=(data.size()>=3 && data[0]==0xEF && data[1]==0xBB && data[2]==0xBF)?3:0;
+    return parse_xml(string((const char*)data.data()+off,data.size()-off),err);
+}
+optional<Plist> Plist::parse_file(const string& path, string* err){
+    auto d=read_bytes(path);
+    if(d.empty()){ if(err)*err="empty plist"; return std::nullopt; }
+    return parse_data(d,err);
+}
+string Plist::to_xml() const {

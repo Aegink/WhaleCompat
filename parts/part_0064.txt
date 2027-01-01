@@ -1,0 +1,27 @@
+Json& Json::set(const string& k, Json&& v){ type=Object; obj[k]=std::move(v); return *this; }
+void Json::push(const Json& v){ type=Array; arr.push_back(v); }
+
+namespace {
+struct JParser {
+    const string& s; size_t p=0; string err;
+    JParser(const string& x):s(x){}
+    void ws(){while(p<s.size()&&isspace((unsigned char)s[p]))++p;}
+    bool fail(string e){err=std::move(e);return false;}
+    bool parse(Json& out){ ws(); if(p>=s.size()) return fail("empty json"); return value(out); }
+    bool value(Json& out){
+        ws(); if(p>=s.size()) return fail("unexpected end");
+        char c=s[p];
+        if(c=='{') return object(out);
+        if(c=='[') return array(out);
+        if(c=='"'){ string x; if(string_(x)){out=x;return true;} return false; }
+        if(c=='t'||c=='f'){ if(s.compare(p,4,"true")==0){p+=4;out=true;return true;} if(s.compare(p,5,"false")==0){p+=5;out=false;return true;} return fail("bad bool"); }
+        if(s.compare(p,4,"null")==0){p+=4;out=Json();return true;}
+        return number(out);
+    }
+    bool string_(string& out){
+        if(s[p++]!='"') return fail("expected string");
+        while(p<s.size()){
+            char c=s[p++];
+            if(c=='"') return true;
+            if(c=='\\'){ if(p>=s.size()) return fail("bad escape"); char e=s[p++]; switch(e){case '"':out+='"';break;case '\\':out+='\\';break;case '/':out+='/';break;case 'b':out+='\b';break;case 'f':out+='\f';break;case 'n':out+='\n';break;case 'r':out+='\r';break;case 't':out+='\t';break;case 'u':{
+                if(p+4>s.size()) return fail("bad unicode");

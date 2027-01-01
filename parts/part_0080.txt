@@ -1,0 +1,41 @@
+// Ad-hoc code signing, CodeResources and entitlements cleaning.
+#pragma once
+#include "wc_macho.h"
+
+namespace wc {
+
+struct EntitlementOptions {
+    bool stripGetTaskAllow=true;
+    bool stripPlatformApplication=true;
+    bool stripRunUnsignedCode=true;
+    bool stripRestrictedIOS15=true;
+    bool stripDebugEntitlements=false;
+};
+
+struct SignResult {
+    bool ok=true;
+    string error;
+    string identifier;
+    string entitlementsXml;
+    bool usedExternalLdid=false;
+};
+
+string base64_encode(const vector<uint8_t>& data);
+vector<uint8_t> base64_decode(const string& s);
+
+// Unconditional denylist: an entitlement key that is a privileged escape /
+// sandbox bypass / debug / task-port / container-manager / TCC / filesystem
+// capability and must never remain in a target app.  This is the single
+// source of truth shared by clean_entitlements() and the validate_app_bundle
+// gate, so a key removed by cleaning can never be false-positive reported
+// and a key that survives cleaning can never be missed by the gate.
+//
+// Note: value-dependent keys such as
+// com.apple.private.security.container-required=false are handled by
+// entitlement_should_strip(); a "true" container-required is kept.
+bool is_forbidden_target_entitlement(const string& key);
+
+// Whether a specific entitlement entry must be removed.  Combines the
+// unconditional key denylist with value-aware rules (e.g.
+// container-required=false).  clean_entitlements() and validate_app_bundle()
+// both call this, guaranteeing cleaning and gating stay consistent.

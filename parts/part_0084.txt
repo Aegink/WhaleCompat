@@ -1,0 +1,30 @@
+        self.outputSHA256 = outputSHA256
+        self.mode = mode
+        self.engineId = engineId
+        self.pluginSHA256s = pluginSHA256s
+        self.planJSON = planJSON
+        self.planDataJSON = planDataJSON
+        self.corePlanJSON = corePlanJSON
+        self.startedAt = startedAt
+        self.durationSec = durationSec
+        self.status = status
+        self.installExitCode = installExitCode
+        self.outputIPAPath = outputIPAPath
+        self.logFilePath = logFilePath
+        self.note = note
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(String.self, forKey: .id) ?? UUID().uuidString
+        bundleId = try c.decodeIfPresent(String.self, forKey: .bundleId) ?? ""
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+        inputSHA256 = try c.decodeIfPresent(String.self, forKey: .inputSHA256) ?? ""
+        outputSHA256 = try c.decodeIfPresent(String.self, forKey: .outputSHA256) ?? ""
+        mode = try c.decodeIfPresent(String.self, forKey: .mode) ?? ""
+        engineId = try c.decodeIfPresent(String.self, forKey: .engineId) ?? ""
+        pluginSHA256s = try c.decodeIfPresent([String].self, forKey: .pluginSHA256s) ?? []
+        planJSON = try c.decodeIfPresent(String.self, forKey: .planJSON)
+        planDataJSON = try c.decodeIfPresent(String.self, forKey: .planDataJSON)
+        corePlanJSON = try c.decodeIfPresent(String.self, forKey: .corePlanJSON)
+        startedAt = try c.decodeIfPresent(Date.self, forKey: .startedAt) ?? Date()

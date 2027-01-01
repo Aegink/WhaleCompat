@@ -1,0 +1,43 @@
+    // reach arbitrary locations.
+    if (path[0] != '/') return 0;
+
+    // Exact lower-case .ipa suffix.
+    if (length < 5 || strcmp(path + length - 4, ".ipa") != 0) return 0;
+
+    // Reject NUL (already impossible for a C string), newline/CR and other
+    // C0 control characters, plus DEL, to prevent log/argument injection.
+    for (i = 0; i < length; ++i) {
+        unsigned char c = (unsigned char)path[i];
+        if (c < 0x20 || c == 0x7f) return 0;
+    }
+
+    if (wc_helper_filter_path_has_unsafe_component(path)) return 0;
+
+    // The final positional argument must never be interpreted as an option.
+    if (path[0] == '-') return 0;
+
+    return 1;
+}
+
+static inline int wc_helper_filter_is_install_option(const char *token) {
+    return token != NULL &&
+           (strcmp(token, "force") == 0 ||
+            strcmp(token, "installd") == 0 ||
+            strcmp(token, "custom") == 0 ||
+            strcmp(token, "skip-uicache") == 0);
+}
+
+// Validate the complete process argv.
+//
+// argv[0] is the executable name and is not security-sensitive.  The command
+// is argv[1].  Returns 0 when allowed and WC_COMMAND_FILTER_REJECTED (204)
+// otherwise.  On rejection, errbuf receives a fixed ASCII reason without
+// copying untrusted argv content.
+static inline int wc_helper_filter_argv(int argc,
+                                         const char *const *argv,
+                                         char *errbuf,
+                                         size_t errlen) {
+    const char *command;
+
+    if (errbuf != NULL && errlen > 0) errbuf[0] = '\0';
+

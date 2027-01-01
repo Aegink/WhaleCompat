@@ -1,0 +1,8 @@
+            let data = try encoder.encode(entries)
+            try AtomicFileWriter.write(data, to: fileURL)
+        } catch {
+            // 索引写入失败不影响当前转换；下次启动可从损坏备份恢复。
+            NSLog("WhaleCompat history persist failed: \(error)")
+        }
+    }
+}

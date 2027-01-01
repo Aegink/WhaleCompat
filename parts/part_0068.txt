@@ -1,0 +1,41 @@
+                size_t q=p+9; int depth=0; char quote=0;
+                for(;q<s.size();++q){
+                    char ch=s[q];
+                    if(quote){ if(ch==quote) quote=0; continue; }
+                    if(ch=='"'||ch=='\''){ quote=ch; continue; }
+                    if(ch=='[') depth++;
+                    else if(ch==']'){ if(depth>0) depth--; }
+                    else if(ch=='>' && depth==0){ break; }
+                }
+                if(q>=s.size()) return false;
+                p=q+1; continue;
+            }
+            return true;
+        }
+    }
+    void skip_decl(){ (void)skip_misc(); }
+    bool parse(XNode& root){
+        while(p<s.size()){
+            if(!skip_misc()) return false;
+            ws();
+            if(p>=s.size()) return true;
+            if(s[p]!='<'){ ++p; continue; }
+            if(p+1>=s.size()) return false;
+            if(s[p+1]=='/') return true;
+            XNode n;
+            if(!open_tag(n)) return false;
+            if(n.attrs.count("/") && n.attrs["/"]=="1"){ root.children.push_back(std::move(n)); return true; }
+            if(!parse_children(n)) return false;
+            root.children.push_back(std::move(n));
+            return true;
+        }
+        return true;
+    }
+    bool parse_children(XNode& n){
+        while(p<s.size()){
+            if(!skip_misc()) return false;
+            ws();
+            size_t next=s.find('<',p);
+            if(next==string::npos){ n.text=unesc(trim(s.substr(p))); p=s.size(); return false; }
+            string text=trim(s.substr(p,next-p));
+            if(!text.empty()) n.text=unesc(text);

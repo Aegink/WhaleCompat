@@ -1,0 +1,36 @@
+// plists cannot blow up memory or CPU exponentially.
+namespace {
+struct BPlistReader {
+    const vector<uint8_t>& b;
+    size_t objStart=0, objEnd=0;
+    uint64_t numObjects=0, topIndex=0;
+    size_t offsetIntSize=0, objRefSize=0;
+    vector<uint64_t> offsets;
+    vector<uint8_t> state; // 0=unvisited, 1=visiting, 2=done
+    vector<Json> memo;
+    uint64_t visitedBudget=0, byteBudget=0;
+
+    explicit BPlistReader(const vector<uint8_t>& data):b(data),state(),memo(){}
+
+    uint64_t beUInt(size_t pos, size_t len, bool* ok=nullptr) const {
+        if(pos>b.size() || len>b.size()-pos || len>8){ if(ok)*ok=false; return 0; }
+        uint64_t v=0; for(size_t i=0;i<len;i++) v=(v<<8)|b[pos+i];
+        if(ok)*ok=true;
+        return v;
+    }
+
+    bool lengthAt(size_t& pos, uint8_t info, uint64_t* out) const {
+        if(info<0xF){ *out=info; return pos<=objEnd; }
+        if(pos>=objEnd) return false;
+        uint8_t m=b[pos++];
+        if((m>>4)!=0x1 || (m&0xF)>3) return false;
+        size_t sz=size_t(1)<<(m&0xF);
+        if(pos+sz>objEnd) return false;
+        *out=beUInt(pos,sz); pos+=sz;
+        return true;
+    }
+
+    static void appendUtf8(string& out, uint32_t cp){
+        if(cp<0x80) out.push_back(char(cp));
+        else if(cp<0x800){ out.push_back(char(0xC0|(cp>>6))); out.push_back(char(0x80|(cp&0x3F))); }
+        else if(cp<0x10000){ out.push_back(char(0xE0|(cp>>12))); out.push_back(char(0x80|((cp>>6)&0x3F))); out.push_back(char(0x80|(cp&0x3F))); }
