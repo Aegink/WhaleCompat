@@ -544,11 +544,11 @@ let redacted = DiagnosticRedactor.redact(
     "user /Users/zhang/secret and /private/var/mobile/Containers/Data/Application/123E4567-E89B-12E3-A456-426655440000 and zhang@example.com 13812345678 192.168.1.100 abcdefghijklmnopqrstuvwxyz123456"
 )
 check("redact username", !redacted.contains("zhang"))
-check("redact user path", redacted.contains("/Users/<USER>"))
-check("redact container", redacted.contains("<APP_CONTAINER>"))
-check("redact email", redacted.contains("<EMAIL>"))
-check("redact phone", redacted.contains("<PHONE>"))
-check("redact ip", redacted.contains("<IP_ADDRESS>"))
+check("redact user path", redacted.contains("/Users/\u003cUSER\u003e"))
+check("redact container", redacted.contains("\u003cAPP_CONTAINER\u003e"))
+check("redact email", redacted.contains("\u003cEMAIL\u003e"))
+check("redact phone", redacted.contains("\u003cPHONE\u003e"))
+check("redact ip", redacted.contains("\u003cIP_ADDRESS\u003e"))
 check("redact long token", !redacted.contains("abcdefghijklmnopqrstuvwxyz123456"))
 
 let reportText = DiagnosticRedactor.makeRedactedReport(originalText: "path /Users/li/x", diagnosis: dyld)
@@ -603,8 +603,9 @@ check("cancel validation", !cancelResult.valid && cancelResult.errors.contains {
 
 // Compare with system sha256sum.
 let process = Process()
-process.executableURL = URL(fileURLWithPath: "/usr/bin/sha256sum")
-process.arguments = [dylibFile.path]
+let hasSha256sum = FileManager.default.isExecutableFile(atPath: "/usr/bin/sha256sum")
+process.executableURL = URL(fileURLWithPath: hasSha256sum ? "/usr/bin/sha256sum" : "/usr/bin/shasum")
+process.arguments = hasSha256sum ? [dylibFile.path] : ["-a", "256", dylibFile.path]
 let pipe = Pipe()
 process.standardOutput = pipe
 try process.run()
