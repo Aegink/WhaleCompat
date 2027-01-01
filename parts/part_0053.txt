@@ -1,0 +1,44 @@
+        out.push_back(s.substr(p, q - p));
+        p = q + sep.size();
+    }
+    return out;
+}
+string join(const vector<string>& parts, const string& sep) {
+    string out;
+    for (size_t i = 0; i < parts.size(); ++i) {
+        if (i) out += sep;
+        out += parts[i];
+    }
+    return out;
+}
+int compare_versions(const string& a, const string& b) {
+    vector<string> pa = split(a, "."), pb = split(b, ".");
+    size_t n = std::max(pa.size(), pb.size());
+    for (size_t i = 0; i < n; ++i) {
+        long long x = i < pa.size() ? strtoll(pa[i].c_str(), nullptr, 10) : 0;
+        long long y = i < pb.size() ? strtoll(pb[i].c_str(), nullptr, 10) : 0;
+        if (x < y) return -1;
+        if (x > y) return 1;
+    }
+    return 0;
+}
+bool starts_with(const string& s, const string& p) { return s.size() >= p.size() && s.compare(0, p.size(), p) == 0; }
+bool ends_with(const string& s, const string& p) { return s.size() >= p.size() && s.compare(s.size()-p.size(), p.size(), p) == 0; }
+string base_name(const string& p) {
+    string x = normalize_path(p);
+    while (x.size() > 1 && x.back() == '/') x.pop_back();
+    auto i = x.find_last_of('/');
+    return i == string::npos ? x : x.substr(i + 1);
+}
+string dir_name(const string& p) {
+    string x = normalize_path(p);
+    auto i = x.find_last_of('/');
+    if (i == string::npos) return ".";
+    if (i == 0) return "/";
+    return x.substr(0, i);
+}
+string join_path(const string& a, const string& b) {
+    if (a.empty()) return b;
+    if (b.empty()) return a;
+    if (b[0] == '/') return b;
+    if (a.back() == '/') return a + b;

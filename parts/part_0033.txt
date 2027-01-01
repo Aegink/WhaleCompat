@@ -1,0 +1,44 @@
+        "signer": signer,
+        "dryRun": args.dry_run,
+    }
+
+    if args.dry_run:
+        report["ok"] = not (args.require_all_sources and warnings)
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        if args.report:
+            Path(args.report).write_text(json.dumps(report, indent=2) + "\n")
+        return 0 if not args.require_all_sources or not warnings else 2
+
+    for cmd in compile_commands:
+        run_command(cmd, False)
+    run_command(link_cmd, False)
+
+    if sign_cmd:
+        if not entitlements.exists():
+            raise SystemExit(f"entitlements not found: {entitlements}")
+        run_command(sign_cmd, False)
+
+    actual_minos = read_macho_minos(output)
+    if actual_minos and version_tuple(actual_minos) > version_tuple(args.minos):
+        raise SystemExit(
+            f"built binary minOS {actual_minos} is higher than requested {args.minos}"
+        )
+
+    report["ok"] = True
+    report["actualMinos"] = actual_minos
+    report["sha256"] = sha256_file(output)
+    report["sizeBytes"] = output.stat().st_size if output.exists() else 0
+
+    if args.report:
+        Path(args.report).write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    return 0
+
+
+def shutil_which(name: str) -> str | None:
+    import shutil
+    return shutil.which(name)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

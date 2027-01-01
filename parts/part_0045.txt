@@ -1,0 +1,42 @@
+            return "Info.plist 无法解析或缺少 Bundle ID（CoreKit 错误 31）：请确认这是完整有效的 IPA。\(detail.isEmpty ? "" : "\n底层信息：\(detail)")"
+        default:
+            return nil
+        }
+    }
+}
+
+// MARK: - 安全 tar 解析与两阶段解包
+
+enum SafeTarError: Error, Equatable, LocalizedError {
+    case truncatedHeader(offset: Int)
+    case invalidSize
+    case sizeOverflow
+    case contentOutOfBounds
+    case unsafeEntryName(String)
+    case unsafeSymlinkTarget(String)
+    case unsupportedTypeFlag(UInt8)
+    case extractionBomb(bytes: UInt64, limit: UInt64)
+    case pathEscapesRoot(String)
+    case symlinkParentIsLink(String)
+    case existingDirectoryConflict(String)
+
+    var errorDescription: String? {
+        switch self {
+        case .truncatedHeader:
+            return "tar 归档头不完整，已停止解包。"
+        case .invalidSize:
+            return "tar 条目的大小字段非法，已停止解包。"
+        case .sizeOverflow:
+            return "tar 条目大小溢出，已停止解包。"
+        case .contentOutOfBounds:
+            return "tar 条目内容超出归档范围，已停止解包。"
+        case .unsafeEntryName(let name):
+            return "tar 包含不安全的路径（绝对路径、反斜杠、盘符、控制字符或 .. 穿越），已拒绝解包：\(name)"
+        case .unsafeSymlinkTarget(let target):
+            return "tar 符号链接目标越界或为绝对路径，已拒绝创建：\(target)"
+        case .unsupportedTypeFlag(let flag):
+            return "tar 包含不支持的特殊条目类型（\(flag)，硬链接/设备/管道等），已拒绝解包。"
+        case .extractionBomb(let bytes, let limit):
+            return "解压输出超过安全上限（\(AppSafetyPolicy.formatByteSize(bytes)) / \(AppSafetyPolicy.formatByteSize(limit))），疑似解压炸弹，已中止。"
+        case .pathEscapesRoot(let path):
+            return "tar 条目解析后越出解包根目录，已拒绝：\(path)"

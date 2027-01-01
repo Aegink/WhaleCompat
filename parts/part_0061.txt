@@ -1,0 +1,35 @@
+vector<string> list_files(const string& dir, bool recursive) {
+    vector<string> out; std::error_code ec;
+    if(!fs::exists(dir,ec)) return out;
+    if(recursive){
+        for(auto& e: fs::recursive_directory_iterator(dir,ec)) if(e.is_regular_file(ec)) out.push_back(e.path().string());
+    } else {
+        for(auto& e: fs::directory_iterator(dir,ec)) if(e.is_regular_file(ec)) out.push_back(e.path().string());
+    }
+    std::sort(out.begin(),out.end()); return out;
+}
+vector<string> list_dirs(const string& dir) {
+    vector<string> out; std::error_code ec;
+    for(auto& e: fs::directory_iterator(dir,ec)) if(e.is_directory(ec)) out.push_back(e.path().string());
+    std::sort(out.begin(),out.end()); return out;
+}
+int64_t disk_free_bytes(const string& path) {
+    struct statvfs s{}; if(statvfs(path.c_str(),&s)!=0) return -1;
+    return (int64_t)s.f_bavail*(int64_t)s.f_frsize;
+}
+uint64_t disk_total_bytes(const string& path) {
+    struct statvfs s{}; if(statvfs(path.c_str(),&s)!=0) return UINT64_MAX;
+    // Overflow-safe product (f_blocks/f_frsize are unsigned long).
+    if(s.f_frsize != 0 && s.f_blocks > UINT64_MAX / s.f_frsize) return UINT64_MAX;
+    return (uint64_t)s.f_blocks * (uint64_t)s.f_frsize;
+}
+
+static string human_bytes(uint64_t bytes) {
+    const char* units[]={"B","KB","MB","GB","TB"};
+    double v=(double)bytes; int u=0;
+    while(v>=1024.0 && u<4){ v/=1024.0; ++u; }
+    char buf[64]; snprintf(buf,sizeof(buf),"%.1f%s",v,units[u]);
+    return buf;
+}
+
+bool check_disk_budget_with_reserve(uint64_t inputBytes, uint64_t freeBytes,

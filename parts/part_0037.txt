@@ -1,0 +1,42 @@
+                return !(plugin.requiresJailbreak || plugin.usesSubstrate || plugin.usesElleKit)
+            }
+            shouldRun = true
+        } else if action == "cleanResignRetry" {
+            workspace.stripGetTaskAllow = true
+            workspace.stripPlatformApplication = true
+            workspace.stripRunUnsignedCode = true
+            workspace.stripRestrictedIOS15 = true
+            shouldRun = true
+        } else if action == "rollbackBaseline" {
+            coordinator.rollback(workspace: workspace, store: workspaceStore)
+            return
+        } else if action == "switchEngineVersion" {
+            return
+        }
+
+        if shouldRun {
+            workspace.status = .draft
+            workspaceStore.save(workspace)
+            coordinator.startAutoRun(
+                workspace: workspace,
+                store: workspaceStore,
+                appState: appState,
+                engineManager: engineManager,
+                installAfterSuccess: true
+            )
+        }
+    }
+
+    func exportDiagnosticBundle(
+        diagnosis: CrashDiagnosis?,
+        workspace: WorkspaceItem?,
+        task: TaskViewModel?,
+        history: [HistoryEntry]
+    ) throws -> URL {
+        let dir = AppPaths.temp.appendingPathComponent("whale-diagnostic-\(UUID().uuidString)", isDirectory: true)
+        AppPaths.ensure(dir)
+
+        var report = "小鲸兼容诊断报告\n生成时间：\(Formatters.date.string(from: Date()))\n\n"
+        if let diagnosis {
+            report += "病因分类：\(diagnosis.category)\n"
+            report += "中文摘要：\(diagnosis.summaryZH)\n\n"

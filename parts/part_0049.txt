@@ -1,0 +1,36 @@
+        let rootStd = SafePath.standardized(root)
+        var current = SafePath.standardized((childPath as NSString).deletingLastPathComponent)
+        while true {
+            if isSymlink(atPath: current) { return current }
+            if current == rootStd { break }
+            let parent = SafePath.standardized((current as NSString).deletingLastPathComponent)
+            if parent == current { break }
+            current = parent
+        }
+        return nil
+    }
+
+    /// 确保 target 的所有真实父目录存在，且中间没有符号链接（防止 symlink pivot）。
+    static func ensureRealParent(for target: URL, root: String, fileManager: FileManager) throws {
+        let parentPath = target.deletingLastPathComponent().path
+        if let linkPath = firstSymlinkAncestor(of: target.path, root: root) {
+            throw SafeTarError.symlinkParentIsLink(linkPath)
+        }
+        if !fileManager.fileExists(atPath: parentPath) {
+            try fileManager.createDirectory(
+                atPath: parentPath,
+                withIntermediateDirectories: true,
+                attributes: nil
+            )
+        }
+    }
+
+    /// 删除目标处已存在的普通文件或符号链接；若为真实目录则拒绝递归删除。
+    static func removeExistingFileOrLink(at target: URL, fileManager: FileManager) throws {
+        var isDir = ObjCBool(false)
+        guard fileManager.fileExists(atPath: target.path, isDirectory: &isDir) else { return }
+        if isSymlink(atPath: target.path) {
+            try fileManager.removeItem(atPath: target.path)
+        } else if isDir.boolValue {
+            throw SafeTarError.existingDirectoryConflict(target.path)
+        } else {

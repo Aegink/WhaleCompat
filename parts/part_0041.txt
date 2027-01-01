@@ -1,0 +1,45 @@
+struct ConversionDiskDecision: Equatable {
+    let ok: Bool
+    let peakNeedBytes: UInt64
+    let safetyReserveBytes: UInt64
+    let requiredFreeBytes: UInt64
+    let freeBytes: UInt64
+    let message: String
+}
+
+enum SafeDiskPolicy {
+    /// 转换前磁盘预检：峰值 = input*4 + 512MiB，外加硬底线 max(8GiB, 总容量/10)。
+    /// 空间不足时返回可直接展示的中文提示（温柔提示清理，说明 178/存储耗尽风险）。
+    static func conversionDecision(
+        inputBytes: UInt64,
+        freeBytes: UInt64,
+        totalVolumeBytes: UInt64
+    ) -> ConversionDiskDecision {
+        guard let budget = AppSafetyPolicy.conversionDiskBudget(
+            inputBytes: inputBytes,
+            totalVolumeBytes: totalVolumeBytes
+        ) else {
+            return ConversionDiskDecision(
+                ok: false,
+                peakNeedBytes: 0,
+                safetyReserveBytes: AppSafetyPolicy.minimumSafetyReserveBytes,
+                requiredFreeBytes: 0,
+                freeBytes: freeBytes,
+                message: "无法估算转换所需空间（输入文件异常偏大或整数溢出）。请先清理空间或更换更小的 IPA 后重试。"
+            )
+        }
+
+        if freeBytes >= budget.requiredFreeBytes {
+            return ConversionDiskDecision(
+                ok: true,
+                peakNeedBytes: budget.peakNeedBytes,
+                safetyReserveBytes: budget.safetyReserveBytes,
+                requiredFreeBytes: budget.requiredFreeBytes,
+                freeBytes: freeBytes,
+                message: ""
+            )
+        }
+
+        let message = """
+        磁盘空间不足，已暂停转换以避免覆盖写入失败（错误 178）或系统存储耗尽。\
+        本次转换峰值约需 \(AppSafetyPolicy.formatByteSize(budget.peakNeedBytes))，\
