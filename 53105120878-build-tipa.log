@@ -1,0 +1,58 @@
+
+===== test.log (tail 300) =====
+
+{
+  "ok": true,
+  "objects": 124,
+  "existing": 59,
+  "missing": []
+}
+WhaleCompat integration verification: /Users/runner/work/WhaleCompat/WhaleCompat
+[1/8] Python syntax
+  PASS 11 Python files compile
+[2/8] Shell syntax
+  PASS all top-level Scripts/*.sh pass bash -n
+[3/8] YAML workflow/project
+  WARN PyYAML not installed; using structural fallback parser
+  PASS project.yml structural fallback check passed
+  PASS .github/workflows/build.yml structural fallback check passed
+[4/8] Generated Xcode project
+  PASS all 59 referenced files exist
+  PASS 40 compile-source references; no Patcher/Helper main targets
+  PASS Debug and Release OTHER_LDFLAGS include -llzma
+  PASS all 4 pbxproj configurations target iOS 17.0
+  PASS all pbxproj configurations use Swift 5.0
+  PASS project settings include bridging header, search paths and C++17
+[5/8] Info.plist and entitlements
+  PASS Info.plist parses and minimum OS is 17.0
+  PASS Sources/App/WhaleCompat.entitlements has exactly 5 canonical keys
+[6/8] License and docs
+  PASS LICENSE contains GPL-3.0 header
+  PASS third-party notices cover required projects and exclusions
+  PASS package script enforces canonical entitlements and ldid source files
+  PASS third-party notices document ldid commit and GPLv3 §13 combination
+[7/8] Dependency pins and cross-module interfaces
+  PASS UPSTREAM-PINS.json parses and contains required commits
+  PASS Patcher fetch present
+  PASS Patcher build present
+  PASS Patcher apply present
+  PASS Patcher sources present
+  PASS RootHelper vendor present
+  PASS RootHelper build present
+[extra] CI/build/license-layout contract
+  PASS build.sh has no hardcoded sandbox fallback
+  PASS build.sh logs EnginePack bundling decision
+  PASS workflow uses macOS-compatible hashing
+  PASS package_tipas.py stages Resources/Licenses and signs inner-first
+  PASS all license/source/icon/ldid files present
+  PASS generated app icon present
+  PASS no unexpected source-tree symlinks
+[extra] CI release / shard contract
+Traceback (most recent call last):
+  File "/Users/runner/work/WhaleCompat/WhaleCompat/Tests/integration/verify_project.py", line 669, in <module>
+    raise SystemExit(main())
+  File "/Users/runner/work/WhaleCompat/WhaleCompat/Tests/integration/verify_project.py", line 654, in main
+    check_ci_release_contract()
+  File "/Users/runner/work/WhaleCompat/WhaleCompat/Tests/integration/verify_project.py", line 445, in check_ci_release_contract
+    import yaml
+ModuleNotFoundError: No module named 'yaml'
