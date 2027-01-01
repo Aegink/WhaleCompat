@@ -1,0 +1,58 @@
+  if [[ "$IS_DARWIN" == "1" ]]; then
+    xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=15.0 \
+      -fPIC "$@" -c "$src" -o "$out"
+  else
+    "$CLANG" -target arm64-apple-ios15.0 -fPIC "$@" -c "$src" -o "$out"
+  fi
+}
+
+ios_exe() {
+  # $1=out ; remaining args are object files / extra link flags
+  local out="$1"; shift
+  if [[ "$IS_DARWIN" == "1" ]]; then
+    xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=15.0 \
+      "$@" -o "$out"
+  else
+    "$LLD" -flavor darwin -arch arm64 -platform_version ios 15.0 17.0 \
+      -e _main "$@" -o "$out"
+  fi
+}
+
+ios_dylib() {
+  # $1=out ; remaining args are object files / extra link flags
+  local out="$1"; shift
+  if [[ "$IS_DARWIN" == "1" ]]; then
+    xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=15.0 \
+      -dynamiclib -undefined dynamic_lookup "$@" -o "$out"
+  else
+    "$LLD" -flavor darwin -arch arm64 -platform_version ios 15.0 17.0 \
+      -dylib -undefined dynamic_lookup "$@" -o "$out"
+  fi
+}
+
+# Portable `timeout`: macOS stock images may lack GNU coreutils timeout.
+run_with_timeout() {
+  local secs="$1"; shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "$secs" "$@"
+  else
+    "$@" &
+    local pid=$!
+    ( sleep "$secs"; kill -9 "$pid" 2>/dev/null || true ) &
+    local watcher=$!
+    wait "$pid"
+    local rc=$?
+    kill "$watcher" 2>/dev/null || true
+    return $rc
+  fi
+}
+
+echo "== toolchain =="
+if [[ "$IS_DARWIN" == "1" ]]; then
+  xcrun clang++ --version | head -1
+else
+  "$CLANG" --version | head -1
+fi
+$CXX --version | head -1
+
+echo "== build real arm64 Mach-O fixtures =="

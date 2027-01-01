@@ -1,0 +1,46 @@
+                                              spawnError:ENOMEM];
+    }
+    NSUInteger envIndex = 0;
+    for (NSString *key in env) {
+        NSString *entry = [NSString stringWithFormat:@"%@=%@", key, env[key] ?: @""];
+        envpC[envIndex++] = strdup(entry.UTF8String ?: "");
+    }
+    envpC[env.count] = NULL;
+
+    posix_spawnattr_t attr;
+    posix_spawnattr_init(&attr);
+
+    // Exact persona sequence from TrollStore Shared/TSUtil.m spawnRoot().
+    if (rootPersona) {
+        posix_spawnattr_set_persona_np(&attr, 99, WC_POSIX_SPAWN_PERSONA_FLAGS_OVERRIDE);
+        posix_spawnattr_set_persona_uid_np(&attr, 0);
+        posix_spawnattr_set_persona_gid_np(&attr, 0);
+    }
+
+    posix_spawnattr_setflags(&attr, POSIX_SPAWN_SETPGROUP);
+    posix_spawnattr_setpgroup(&attr, 0);
+
+    posix_spawn_file_actions_t actions;
+    posix_spawn_file_actions_init(&actions);
+
+    int outPipe[2] = {-1, -1};
+    int errPipe[2] = {-1, -1};
+    BOOL outPipeOK = pipe(outPipe) == 0;
+    BOOL errPipeOK = pipe(errPipe) == 0;
+
+    if (outPipeOK) {
+        posix_spawn_file_actions_adddup2(&actions, outPipe[1], STDOUT_FILENO);
+        posix_spawn_file_actions_addclose(&actions, outPipe[0]);
+    }
+    if (errPipeOK) {
+        posix_spawn_file_actions_adddup2(&actions, errPipe[1], STDERR_FILENO);
+        posix_spawn_file_actions_addclose(&actions, errPipe[0]);
+    }
+
+    pid_t pid = -1;
+    int spawnError = posix_spawn(&pid, path.fileSystemRepresentation, &actions, &attr,
+                                 argvC, envpC);
+
+    posix_spawnattr_destroy(&attr);
+    posix_spawn_file_actions_destroy(&actions);
+

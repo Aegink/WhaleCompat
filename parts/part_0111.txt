@@ -1,0 +1,40 @@
+    NSUInteger headerSize = is64 ? sizeof(struct mach_header_64) : sizeof(struct mach_header);
+
+    if (size < headerSize + 8) return NO;
+    ncmds = WCReadUInt32(base + 16, swap);
+    sizeofcmds = WCReadUInt32(base + 20, swap);
+
+    if (offset + headerSize + sizeofcmds > offset + size) return NO;
+
+    NSUInteger commandOffset = headerSize;
+    uint32_t found = 0;
+
+    NSUInteger commandsEnd = headerSize + sizeofcmds;
+    for (uint32_t i = 0; i < ncmds && commandOffset + 8 <= commandsEnd; i++) {
+        const uint8_t *cmd = base + commandOffset;
+        uint32_t cmdType = WCReadUInt32(cmd, swap);
+        uint32_t cmdSize = WCReadUInt32(cmd + 4, swap);
+
+        if (cmdSize < 8 || commandOffset + cmdSize > commandsEnd) break;
+
+        if (cmdType == LC_VERSION_MIN_IPHONEOS && cmdSize >= 16) {
+            uint32_t version = WCReadUInt32(cmd + 8, swap);
+            if (version > found) found = version;
+        } else if (cmdType == LC_BUILD_VERSION && cmdSize >= 20) {
+            // struct build_version_command: cmd, cmdsize, platform, minos, sdk, ntools
+            uint32_t version = WCReadUInt32(cmd + 12, swap);
+            if (version > found) found = version;
+        }
+
+        commandOffset += cmdSize;
+    }
+
+    if (found == 0) return NO;
+    *outMinOS = found;
+    return YES;
+}
+
++ (nullable NSString *)minimumOSVersionForMachOAtPath:(NSString *)path
+                                                error:(NSError * _Nullable * _Nullable)error {
+    NSData *data = [NSData dataWithContentsOfFile:path
+                                          options:NSDataReadingMappedIfSafe

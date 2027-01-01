@@ -1,0 +1,50 @@
+python3 "$SCRIPT_DIR/make_fixtures.py" bad-zip \
+    --out "$BUILD/packages/evil.zip"
+chmod +x "$SCRIPT_DIR/fixtures/mock_patch_helper.sh" "$SCRIPT_DIR/fixtures/sleep_helper.sh"
+
+echo "== direct injection pipeline =="
+python3 - "$BUILD" "$FIX" <<'PY'
+import json, sys, pathlib
+build=pathlib.Path(sys.argv[1]); fix=pathlib.Path(sys.argv[2])
+plan={
+    "allowLowDiskReserveForTests": True,
+  "schemaVersion":1,
+  "mode":"directInject",
+  "targetMinOS":"15.0",
+  "modifyMachOMinOS":True,
+  "allowExperimentalHighMinOS":False,
+  "bundleIdStrategy":{"mode":"sibling","newBundleId":"com.whale.test"},
+  "extensionPolicy":{"unknownExtension":"keep"},
+  "entitlements":{
+    "stripGetTaskAllow":True,
+    "stripPlatformApplication":True,
+    "stripRunUnsignedCode":True,
+    "stripRestrictedIOS15":True
+  },
+  "rpathAdds":[],
+  "injections":[{
+    "pluginId":"whalesim",
+    "sourcePath":str(fix/"libInjected.dylib"),
+    "kind":"dylib",
+    "weak":False,
+    "order":1,
+    "targets":[
+      "main",
+      "appex:PlugIns/Note.appex",
+      "framework:Frameworks/Foo.framework/Foo"
+    ],
+    "simConfig":{"Enabled":True,"Version":"17.4","Model":"iPhone15,2"}
+  }]
+}
+(build/"plan.json").write_text(json.dumps(plan,indent=2))
+PY
+
+rm -rf "$BUILD/work" "$BUILD/out.ipa"
+# Ensure host test binaries (compiled with WC_HOST_TESTS_ENABLED=1) do not fail on
+# ambient free-space fluctuations; disk safety math itself is unit-tested separately.
+python3 - "$BUILD" <<'PYBYPASS'
+import json, pathlib, sys
+b = pathlib.Path(sys.argv[1])
+for f in b.rglob("*.json"):
+    try:
+        j = json.loads(f.read_text())

@@ -1,0 +1,42 @@
+else
+  printf 'int main(void){return 0;}\n' > "$WORK/hello.c"
+  if [ -x "$LLVM_BIN/clang" ] && [ -x "$LLVM_BIN/ld.lld" ]; then
+    "$LLVM_BIN/clang" -target arm64-apple-ios15.0 -fPIC -c "$WORK/hello.c" -o "$WORK/hello.o"
+    "$LLVM_BIN/ld.lld" -flavor darwin -arch arm64 -platform_version ios 15.0 17.0 \
+        -e _main "$WORK/hello.o" -o "$MACHO"
+  else
+    clang --target=arm64-apple-ios15.0 -fPIC -c "$WORK/hello.c" -o "$WORK/hello.o"
+    ld.lld -flavor darwin -arch arm64 -platform_version ios 15.0 17.0 \
+        -e _main "$WORK/hello.o" -o "$MACHO"
+  fi
+fi
+if [ ! -s "$MACHO" ]; then
+  echo "ERROR: failed to produce cross-compiled Mach-O fixture" >&2
+  exit 1
+fi
+echo "Mach-O fixture: $MACHO"
+
+# ---------------------------------------------------------------------------
+# Generate raw malicious archives.  A hand-rolled STORE zip writer lets us
+# embed exact byte names (NUL, backslashes, drive letters) that high-level
+# libraries normalize or reject.
+# ---------------------------------------------------------------------------
+python3 - "$FIX" <<'PYGEN'
+import os, struct, zlib, gzip, tarfile, io, sys
+fix = sys.argv[1]
+os.makedirs(fix, exist_ok=True)
+
+def crc32(b): return zlib.crc32(b) & 0xffffffff
+
+def write_zip(path, entries):
+    # entries: list of (name_bytes, data_bytes, unix_mode, kind)
+    # kind: 'file' | 'dir' | 'symlink'
+    out = bytearray()
+    central = bytearray()
+    offset = 0
+    for name, data, mode, kind in entries:
+        if kind == 'symlink':
+            ftype = 0o120000
+        elif kind == 'dir':
+            ftype = 0o040000
+        else:

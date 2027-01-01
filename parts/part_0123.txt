@@ -1,0 +1,33 @@
+"$BUILD/whale_core_cli" inspect-plugin "$FIX/libInjected.dylib" > "$BUILD/inspect.json"
+python3 - "$BUILD/inspect.json" <<'PY'
+import json,sys
+j=json.load(open(sys.argv[1]))
+assert j["ok"] is True, j
+assert j["usesSubstrate"] is True, j
+assert "setHoverStyle:" in j["methodTargets"], j
+assert "operatingSystemVersion" in j["methodTargets"], j
+assert "versionSimulation" in j["behaviorTags"], j
+print("inspect-plugin passed")
+PY
+
+"$BUILD/whale_core_cli" inspect-plugin "$FIX/libSubstrateNameOnly.dylib" \
+    > "$BUILD/inspect-name-only.json"
+"$BUILD/whale_core_cli" inspect-plugin "$FIX/libHookedSubstrate.dylib" \
+    > "$BUILD/inspect-linked-substrate.json"
+"$BUILD/whale_core_cli" inspect-plugin "$FIX/libHookSymbolOnly.dylib" \
+    > "$BUILD/inspect-hook-symbol.json"
+python3 - "$BUILD/inspect-name-only.json" "$BUILD/inspect-linked-substrate.json" "$BUILD/inspect-hook-symbol.json" <<'PY'
+import json,sys
+name_only=json.load(open(sys.argv[1]))
+linked=json.load(open(sys.argv[2]))
+symbol_only=json.load(open(sys.argv[3]))
+assert name_only["ok"] is True, name_only
+assert name_only["usesSubstrate"] is False, name_only
+assert name_only["requiresJailbreak"] is False, name_only
+assert name_only["usesElleKit"] is False, name_only
+assert linked["ok"] is True, linked
+assert linked["usesSubstrate"] is True, linked
+assert linked["requiresJailbreak"] is True, linked
+assert any("libsubstrate.dylib" in x for x in linked["linkedLibs"]), linked
+assert symbol_only["ok"] is True, symbol_only
+assert symbol_only["usesSubstrate"] is True, symbol_only
