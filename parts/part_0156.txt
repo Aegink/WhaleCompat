@@ -1,0 +1,53 @@
+        ENABLE_PREVIEWS = YES;
+        SWIFT_EMIT_LOC_STRINGS = YES;
+        PRODUCT_BUNDLE_IDENTIFIER = dev.whalecompat.app;
+        PRODUCT_NAME = "$(TARGET_NAME)";
+        DEBUG_INFORMATION_FORMAT = dwarf;
+        ENABLE_TESTABILITY = YES;
+        ONLY_ACTIVE_ARCH = YES;
+        SWIFT_OPTIMIZATION_LEVEL = -Onone;
+      };
+      name = Debug;
+    };
+			5AE0FA41C0905F5F4F64A546 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = HistoryDiagnosticsView.swift;
+      path = HistoryDiagnosticsView.swift;
+      sourceTree = "<group>";
+    };
+			60A6CC7EEB1B9467EC5ABD74 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = WorkspaceStore.swift;
+      path = WorkspaceStore.swift;
+      sourceTree = "<group>";
+    };
+			612C90C1DEDF6DB2BCC9662B = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = SHA256.swift;
+      path = SHA256.swift;
+      sourceTree = "<group>";
+    };
+			65D3AA558A4F2D0FED21DDE8 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = InstallCommandLogic.swift;
+      path = InstallCommandLogic.swift;
+      sourceTree = "<group>";
+    };
+			68C7D720FC445745041BA4D7 = {
+      isa = PBXBuildFile;
+      fileRef = 91D7A072DCEA5BE7C882959B;
+    };
+			68E50DE74CA246373C6FCAA7 = {
+      isa = PBXBuildFile;
+      fileRef = 053EB855577870B72F2975C6;
+    };
+			6EB927208EFB3EAF8EE3236B = {
+      isa = PBXBuildFile;
+      fileRef = A3D9B28ED507B8EE8C4F419C;
+    };
+			6F3F16153EB99E609F3AD6EF = {
+      isa = PBXFileReference;
