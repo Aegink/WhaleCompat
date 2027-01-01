@@ -181,15 +181,16 @@ jobs:
                   names = zf.namelist()
                   assert any(n.startswith("Payload/WhaleCompat.app/") for n in names)
                   for required in (
-                      "Payload/WhaleCompat.app/Resources/Licenses/GPL-3.0.txt",
-                      "Payload/WhaleCompat.app/Resources/Licenses/AGPL-3.0-ldid-COPYING.txt",
-                      "Payload/WhaleCompat.app/Resources/Licenses/THIRD-PARTY-SOURCE.txt",
-                      "Payload/WhaleCompat.app/Resources/Licenses/THIRD_PARTY_NOTICES.md",
-                      "Payload/WhaleCompat.app/Resources/Licenses/THIRD-PARTY-NOTICES.md",
+                      "Payload/WhaleCompat.app/Licenses/GPL-3.0.txt",
+                      "Payload/WhaleCompat.app/Licenses/AGPL-3.0-ldid-COPYING.txt",
+                      "Payload/WhaleCompat.app/Licenses/THIRD-PARTY-SOURCE.txt",
+                      "Payload/WhaleCompat.app/Licenses/THIRD_PARTY_NOTICES.md",
+                      "Payload/WhaleCompat.app/Licenses/THIRD-PARTY-NOTICES.md",
                       "Payload/WhaleCompat.app/ldid-COPYING.txt",
                       "Payload/WhaleCompat.app/ldid-SOURCE-INFO.txt",
                   ):
                       assert required in names, f"{tipa} missing {required}"
+                  assert not any(n.startswith("Payload/WhaleCompat.app/Resources/") for n in names), f"{tipa} must not have top-level Resources/"
               print(f"{tipa.name}: {tipa.stat().st_size} bytes, zip OK")
 
           # Every SHA256SUMS line must be "<sha256>  <filename>", reference an
@@ -354,7 +355,7 @@ jobs:
               "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git"
             git -C "$WORK" checkout -q -b ci-logs
           fi
-          cp /tmp/ci-log-upload/*.log "$WORK"/
+          cp /tmp/ci-log-upload/*.log "$WORK"/ 
           git -C "$WORK" config user.name "github-actions[bot]"
           git -C "$WORK" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C "$WORK" add -A

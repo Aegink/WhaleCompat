@@ -87,7 +87,7 @@ WhaleCompat 默认开启以下保护，降低对系统与已装应用的影响�
   `a23f0faadd29ec00a6b7fb2498c3d15af15a7100`，tag `v2.1.5`）。它被编译为独立
   可执行文件，在 App 内通过 `posix_spawn` 作为**独立子进程**调用，不与主程序或
   helper 静态/动态链接；按 GPLv3 第 13 条组合，AGPL 条款仅约束 ldid 部分。
-  完整 AGPL 文本、精确对应源码与可复现构建命令随包提供（`Resources/Licenses/`、
+  完整 AGPL 文本、精确对应源码与可复现构建命令随包提供（`Licenses/`、
   `ldid-COPYING.txt`、`ldid-SOURCE-INFO.txt`、`THIRD-PARTY-SOURCE.txt`），
   Release 另附 `ldid-corresponding-source.tar.gz`（含该 commit 完整源码与 `COPYING`）。
 - **ChOma**：MIT，精确提交
@@ -107,7 +107,7 @@ WhaleCompat 默认开启以下保护，降低对系统与已装应用的影响�
   等任何专有文件、文案、配置或 `.lcres` 资源。
 
 完整声明见随包与 Release 资产 `THIRD_PARTY_NOTICES.md`，许可证全文见
-`Resources/Licenses/` 与 Release 资产 `THIRD-PARTY-LICENSES.tar.gz`。
+`Licenses/` 与 Release 资产 `THIRD-PARTY-LICENSES.tar.gz`。
 
 ### 源码与复现
 
