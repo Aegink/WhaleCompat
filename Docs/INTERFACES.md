@@ -56,7 +56,7 @@ typedef void (^WCProgressHandler)(WCProgressEvent *event);
 + (NSDictionary *)probeBinary:(NSString *)path;
 + (NSDictionary *)inspectPlugin:(NSString *)pluginPath; // 支持 .dylib/.framework/.deb/插件包.zip
 
-// 解 deb 提取自包含 dylib/framework（绝不执行任何脚本），返回 @{@"ok":@YES, @"pluginDir":..., @"items":@[...] } 并落盘到 outDir/<sha8>/
+// 解 deb 提取自包含 dylib/framework（绝不执行任何脚本），返回 @{@"ok":@YES, @"pluginDir":..., @"items":@[...]} 并落盘到 outDir/<sha8>/
 + (NSDictionary *)extractDebPlugin:(NSString *)debPath toDirectory:(NSString *)outDir;
 // 导入开放插件包（zip + plugin.json），安全解压（防 zip-slip）并校验，返回 @{@"ok":@YES, @"manifest":..., @"pluginDir":...}
 + (NSDictionary *)importPluginPackage:(NSString *)zipPath toDirectory:(NSString *)outDir;
