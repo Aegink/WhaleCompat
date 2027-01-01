@@ -14,5 +14,5 @@ System dependencies:
   unavailable-error path when the runtime libraries are absent.
 
 The test suite uses LLVM 17 `clang`/`ld.lld`/`llvm-objdump`/`llvm-readobj` only
-  to generate and independently inspect real arm64 Mach-O fixtures. These
-  tools are not linked into the CoreKit product.
+to generate and independently inspect real arm64 Mach-O fixtures. These
+tools are not linked into the CoreKit product.
