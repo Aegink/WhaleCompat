@@ -1,4 +1,4 @@
-name: Fix nl scope
+name: Fix PrivateFrameworks headers
 on:
   push:
     branches:
@@ -14,10 +14,10 @@ jobs:
           ref: main
       - name: Patch
         run: |
-          echo ZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCnAgPSBQYXRoKCJTY3JpcHRzL3Jvb3RoZWxwZXIvYnVpbGRfaW5zdGFsbF9oZWxwZXIucHkiKQpzID0gcC5yZWFkX3RleHQoKQpzID0gcy5yZXBsYWNlKCIgKyBubCArICIsICIgKyBjaHIoMTApICsgIikKcC53cml0ZV90ZXh0KHMpCg== | base64 -d | python3
-          test "$(git hash-object Scripts/roothelper/build_install_helper.py)" = "bf5465a752abbeda79797135f67093718e96622d"
+          echo aW1wb3J0IGJhc2U2NApmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKcCA9IFBhdGgoIlNjcmlwdHMvcm9vdGhlbHBlci9idWlsZF9pbnN0YWxsX2hlbHBlci5weSIpCnMgPSBwLnJlYWRfdGV4dCgpCmZvciBhLCBiIGluIFsoIklDQWdJQ0FnSUNCcFppQnpaR3RmY0dGMGFEb0tJQ0FnSUNBZ0lDQWdJQ0FnWTIxa0xtVjRkR1Z1WkNoYklpMXBjM2x6Y205dmRDSXNJSE4wY2loelpHdGZjR0YwYUNsZEtRbz0iLCAiSUNBZ0lDQWdJQ0JwWmlCelpHdGZjR0YwYURvS0lDQWdJQ0FnSUNBZ0lDQWdZMjFrTG1WNGRHVnVaQ2hiSWkxcGMzbHpjbTl2ZENJc0lITjBjaWh6Wkd0ZmNHRjBhQ2xkS1FvZ0lDQWdJQ0FnSUNBZ0lDQmpiV1F1WlhoMFpXNWtLRnNpTFVZaUxDQnpkSElvYzJSclgzQmhkR2dnTHlBaVUzbHpkR1Z0TDB4cFluSmhjbmt2VUhKcGRtRjBaVVp5WVcxbGQyOXlhM01pS1YwcENnPT0iKSwgKCJJQ0FnSUdadmNpQnpiM1Z5WTJVZ2FXNGdjMjkxY21ObGN5QXJJR1Y0ZEhKaFgzTnZkWEpqWlhNNkNnPT0iLCAiSUNBZ0lHbG1JRzV2ZENCaGNtZHpMbVJ5ZVY5eWRXNDZDaUFnSUNBZ0lDQWdLSFpsYm1SdmNpQXZJQ0pUYUdGeVpXUWlJQzhnSW5abGNuTnBiMjR1YUNJcExuZHlhWFJsWDNSbGVIUW9JaTh2SUhabGNuTnBiMjRnYzJocGJWeHVJaWtLQ2lBZ0lDQm1iM0lnYzI5MWNtTmxJR2x1SUhOdmRYSmpaWE1nS3lCbGVIUnlZVjl6YjNWeVkyVnpPZ289IildOgogICAgeCA9IGJhc2U2NC5iNjRkZWNvZGUoYSkuZGVjb2RlKCkKICAgIHkgPSBiYXNlNjQuYjY0ZGVjb2RlKGIpLmRlY29kZSgpCiAgICBhc3NlcnQgcy5jb3VudCh4KSA9PSAxCiAgICBzID0gcy5yZXBsYWNlKHgsIHksIDEpCnAud3JpdGVfdGV4dChzKQo= | base64 -d | python3
+          test "$(git hash-object Scripts/roothelper/build_install_helper.py)" = "e0e76e3ea548909d84128d187c77c506ed5076c6"
           python3 -m py_compile Scripts/roothelper/build_install_helper.py
           git config user.name "github-actions[bot]"
           git config user.email "github-actions@users.noreply.github.com"
-          git commit -am "Use builtin chr(10) inside _repl"
+          git commit -am "Add private framework headers and version.h shim for install-helper"
           git push origin HEAD:main
