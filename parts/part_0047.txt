@@ -1,0 +1,40 @@
+        if rawName.isEmpty { return nil }
+
+        let prefix = field(345..<500)
+        // USTAR/GNU tar：typeflag 在 156，linkname 在 157..<257（100 字节）。
+        let linkName = field(157..<257)
+        let sizeRaw = field(124..<136)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard let size = parseOctalSize(sizeRaw) else { throw SafeTarError.invalidSize }
+        guard size <= UInt64(Int.max) else { throw SafeTarError.sizeOverflow }
+
+        let typeFlag = header[156]
+        let fullName = prefix.isEmpty ? rawName : "\(prefix)/\(rawName)"
+
+        let contentStart = offset + blockSize
+        let sizeInt = Int(size)
+        let contentEnd = contentStart + sizeInt
+        guard contentEnd <= data.count else { throw SafeTarError.contentOutOfBounds }
+        let padding = (blockSize - sizeInt % blockSize) % blockSize
+        let nextOffset = contentEnd + padding
+
+        return SafeTarHeader(
+            name: rawName,
+            prefix: prefix,
+            linkName: linkName,
+            size: size,
+            typeFlag: typeFlag,
+            contentStart: contentStart,
+            contentEnd: contentEnd,
+            nextOffset: nextOffset,
+            fullName: fullName
+        )
+    }
+
+    /// 解析 tar 八进制大小字段（允许前导零与空格）。拒绝 base-256 等非八进制编码。
+    static func parseOctalSize(_ raw: String) -> UInt64? {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return 0 }
+        // 高位为 1 表示 GNU base-256 编码；引擎 deb 不使用，直接拒绝。
+        if let first = trimmed.utf8.first, first >= 0x80 { return nil }

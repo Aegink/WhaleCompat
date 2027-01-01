@@ -1,0 +1,39 @@
+                        attributes: nil
+                    )
+                }
+
+            case 2:
+                // 延迟到第二阶段；记录时再次确认目标仍在根内（链接目标词法校验已通过）。
+                pendingSymlinks.append((target: target, link: header.linkName, name: header.fullName))
+
+            case 0, 48, 7:
+                try ensureRealParent(for: target, root: root, fileManager: fileManager)
+                try removeExistingFileOrLink(at: target, fileManager: fileManager)
+
+                if exceedsExtractionLimit(current: extractedBytes, adding: header.size, limit: limit) {
+                    throw SafeTarError.extractionBomb(bytes: extractedBytes + header.size, limit: limit)
+                }
+                extractedBytes += header.size
+
+                let content = data.subdata(in: header.contentStart..<header.contentEnd)
+                try content.write(to: target, options: .atomic)
+
+            default:
+                // validateEntry 已对 1/3/4/6 等抛出；这里兜底。
+                throw SafeTarError.unsupportedTypeFlag(header.typeFlag)
+            }
+        }
+
+        // 第二阶段：统一创建符号链接。创建前逐级确认父目录不是链接。
+        for item in pendingSymlinks {
+            try ensureRealParent(for: item.target, root: root, fileManager: fileManager)
+            try removeExistingFileOrLink(at: item.target, fileManager: fileManager)
+
+            // 仅允许相对链接（validateEntry 已拒绝绝对路径与反斜杠）。
+            try fileManager.createSymbolicLink(
+                atPath: item.target.path,
+                withDestinationPath: item.link
+            )
+        }
+    }
+}

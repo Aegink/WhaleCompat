@@ -1,0 +1,17 @@
+const Json& Json::at(const string& k) const { static Json null; auto it=obj.find(k); return it==obj.end()?null:it->second; }
+Json& Json::at(const string& k){ return obj[k]; }
+string Json::as_string(const string& def) const { return type==String?str:def; }
+int Json::as_int(int def) const { return type==Number?(int)num:def; }
+int64_t Json::as_int64(int64_t def) const { return type==Number?(int64_t)num:def; }
+double Json::as_double(double def) const { return type==Number?num:def; }
+bool Json::as_bool(bool def) const { return type==Bool?b:def; }
+string Json::as_string(const string& key,const string& def) const { return has(key)?at(key).as_string(def):def; }
+int Json::as_int(const string& key,int def) const { return has(key)?at(key).as_int(def):def; }
+int64_t Json::as_int64(const string& key,int64_t def) const { return has(key)?at(key).as_int64(def):def; }
+bool Json::as_bool(const string& key,bool def) const { return has(key)?at(key).as_bool(def):def; }
+string Json::getStr(const string& key,const string& def) const { return as_string(key,def); }
+int Json::integer(const string& key,int def) const { return as_int(key,def); }
+int64_t Json::integer64(const string& key,int64_t def) const { return as_int64(key,def); }
+bool Json::boolean(const string& key,bool def) const { return as_bool(key,def); }
+vector<string> Json::string_array() const { vector<string> r; if(type==Array) for(auto& v:arr) r.push_back(v.as_string()); return r; }
+Json& Json::set(const string& k, const Json& v){ type=Object; obj[k]=v; return *this; }

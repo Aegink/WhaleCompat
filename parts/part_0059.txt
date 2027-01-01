@@ -1,0 +1,35 @@
+    if(!init){for(uint32_t i=0;i<256;i++){uint32_t c=i;for(int k=0;k<8;k++)c=(c&1)?(0xEDB88320u^(c>>1)):(c>>1);table[i]=c;}init=true;}
+    crc ^= 0xffffffffu;
+    for(size_t i=0;i<n;i++) crc=table[(crc^p[i])&255]^(crc>>8);
+    return crc^0xffffffffu;
+}
+
+string read_file(const string& path, bool) {
+    std::ifstream f(path, std::ios::binary);
+    if(!f) return "";
+    return string((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+}
+vector<uint8_t> read_bytes(const string& path) {
+    std::ifstream f(path, std::ios::binary); vector<uint8_t> out;
+    if(!f) return out;
+    f.seekg(0,std::ios::end); std::streamoff n=f.tellg();
+    if(n<0) return out;
+    f.seekg(0);
+    out.resize(static_cast<size_t>(n));
+    if(n>0) f.read(reinterpret_cast<char*>(out.data()), n);
+    if(!f && !f.eof()) out.clear();
+    return out;
+}
+Result write_file(const string& path, const string& data, bool) {
+    return write_bytes(path, vector<uint8_t>(data.begin(), data.end()));
+}
+Result write_bytes(const string& path, const vector<uint8_t>& data) {
+    if(auto r=mkdirs(dir_name(path)); !r) return r;
+    std::ofstream f(path, std::ios::binary|std::ios::trunc);
+    if(!f) return Result::failure("无法写入文件: "+path);
+    f.write(reinterpret_cast<const char*>(data.data()), (std::streamsize)data.size());
+    if(!f) return Result::failure("写入失败: "+path);
+    return Result::success();
+}
+Result append_file(const string& path, const string& data) {
+    std::ofstream f(path, std::ios::binary|std::ios::app); if(!f) return Result::failure("无法追加文件");

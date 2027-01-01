@@ -1,0 +1,20 @@
+            "workspace": workspace.map { [
+                "bundleId": $0.bundleId,
+                "version": $0.baseVersion,
+                "build": $0.baseBuild,
+                "sha256": $0.originalSHA256,
+                "mode": $0.pendingPlan?.mode.rawValue ?? ""
+            ] } ?? [:]
+        ]
+        let json = try JSONSerialization.data(withJSONObject: manifest, options: [.prettyPrinted, .withoutEscapingSlashes])
+        try json.write(to: dir.appendingPathComponent("manifest.json"), options: .atomic)
+
+        if let task, FileManager.default.fileExists(atPath: AppPaths.taskLog(task.id).path) {
+            try FileManager.default.copyItem(atPath: AppPaths.taskLog(task.id).path, toPath: dir.appendingPathComponent("full-task.log").path)
+        }
+
+        let zipURL = AppPaths.uniqueURL(in: AppPaths.temp, named: "WhaleCompat-Diagnostic.zip")
+        try SimpleZip.archive(directory: dir, to: zipURL)
+        return zipURL
+    }
+}

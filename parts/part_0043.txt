@@ -1,0 +1,48 @@
+        siblingBundleId: String,
+        originalBundleId: String
+    ) -> Bool {
+        guard bundleIdMode == "sibling" else { return false }
+        let sibling = siblingBundleId.trimmingCharacters(in: .whitespacesAndNewlines)
+        return !sibling.isEmpty && sibling != originalBundleId
+    }
+}
+
+// MARK: - 基线去重与校验
+
+enum SafeBaselinePolicy {
+    /// 两个基线是否指向同一个原始 IPA 内容：大小一致，且（同 inode，或 SHA-256 一致）。
+    static func isDuplicate(
+        candidateSize: UInt64,
+        originalSize: UInt64,
+        candidateSHA256: String?,
+        originalSHA256: String?,
+        sameInode: Bool
+    ) -> Bool {
+        guard originalSize > 0, candidateSize == originalSize else { return false }
+        if sameInode { return true }
+        guard let c = candidateSHA256?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+              let o = originalSHA256?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+              !c.isEmpty, !o.isEmpty else { return false }
+        return c == o
+    }
+
+    /// 恢复前核对：文件存在、大小一致；哈希可选（传入非 nil 时必须一致）。
+    static func verify(
+        exists: Bool,
+        sizeMatches: Bool,
+        hashMatches: Bool?
+    ) -> Bool {
+        guard exists, sizeMatches else { return false }
+        if let hashMatches, !hashMatches { return false }
+        return true
+    }
+}
+
+// MARK: - 孤儿临时目录清理决策
+
+enum SafeTempCleanup {
+    /// 仅允许删除明确属于小鲸自身的临时前缀：
+    /// - 解包工作目录 `deb-*`（目录）；
+    /// - 自行复制/下载的引擎 deb 临时文件 `engine-*.deb` / `engine-download-*.deb`。
+    /// 跳过当前仍在运行任务使用的路径；绝不触碰 Documents、Engines、Workspaces 正式目录与成品 IPA。
+    static func isOrphanTempItem(

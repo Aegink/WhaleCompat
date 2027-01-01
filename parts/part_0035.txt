@@ -1,0 +1,32 @@
+        case .stripProblemPlugin(let hint):
+            return [
+                CrashRepairAction(title: "移除疑似冲突插件并重试", detail: "诊断匹配到 \(hint.isEmpty ? "某个插件" : hint)。小鲸会从本次计划中移除它，保留其他插件与目标配置。", action: "stripProblemPlugin:\(hint)"),
+                CrashRepairAction(title: "只保留版本模拟后重试", detail: "若崩溃来自依赖 Substrate/ElleKit 的插件，可先移除风险插件，仅保留 WhaleSim。", action: "stripRiskyPlugins")
+            ]
+        case .cleanResignRetry:
+            return [
+                CrashRepairAction(title: "清理旧签名并强制重签", detail: "删除 _CodeSignature、SC_Info 和旧描述文件，重新内联签名并执行硬门禁。", action: "cleanResignRetry")
+            ]
+        case .rollbackBaseline:
+            return [
+                CrashRepairAction(title: "回滚到上一可用基线", detail: "使用转换前自动保存的原始 IPA 或最近一次验证成功的包覆盖安装；不会卸载应用或删除数据。", action: "rollbackBaseline")
+            ]
+        case .switchEngineVersion:
+            return [
+                CrashRepairAction(title: "切换到另一引擎版本", detail: "在设置中心选择其他已导入的 Encore-Lite 版本，然后重新生成计划。", action: "switchEngineVersion")
+            ]
+        case .openJailbreakNote:
+            return [
+                CrashRepairAction(title: "查看越狱依赖说明", detail: "该崩溃可能来自 Substrate/ElleKit 等越狱运行时。纯巨魔环境不能保证这些依赖可用，建议使用自包含兼容库。", action: "openJailbreakNote")
+            ]
+        }
+    }
+
+    func applyRepair(
+        action: String,
+        workspaceStore: WorkspaceStore,
+        coordinator: ConversionCoordinator,
+        appState: AppState,
+        engineManager: EnginePackManager
+    ) {
+        guard var workspace = selectedWorkspaceID.flatMap({ workspaceStore.workspace(id: $0) }) else { return }
