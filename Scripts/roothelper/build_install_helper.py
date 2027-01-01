@@ -31,6 +31,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -337,6 +338,23 @@ def verify_static_crypto(crypto_a: Path, dry_run: bool) -> None:
             )
 
 
+def nonmodule_compile_source(source: Path, obj_dir: Path) -> Path:
+    # Convert @import to textual include so module XPC guards do not hide extern decls.
+    text = source.read_text(encoding='utf-8')
+    def _repl(m):
+        mod = m.group(1)
+        hdr = 'Darwin.h' if mod == 'Darwin' else mod + '/' + mod + '.h'
+        return '#import <' + hdr + '>'
+    pattern = r'(?m)^[ 	]*@import\s+([A-Za-z0-9_]+)\s*;[ 	]*$'
+    converted, n = re.subn(pattern, _repl, text)
+    if n == 0:
+        return source
+    obj_dir.mkdir(parents=True, exist_ok=True)
+    out = obj_dir / (source.stem + '.nonmodule-' + format(abs(hash(str(source)) & 0xffff), '04x') + '.m')
+    out.write_text(converted, encoding='utf-8')
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     root = project_root()
     parser = argparse.ArgumentParser(description=__doc__)
@@ -444,7 +462,7 @@ def main(argv: list[str] | None = None) -> int:
         ]
         if source.suffix == ".m":
             cmd.append("-fobjc-arc")
-        cmd.extend(["-fmodules", "-Wno-unused-command-line-argument", "-fvisibility=default"])
+        cmd.extend(["-Wno-unused-command-line-argument", "-fvisibility=default"])
         if sdk_path:
             cmd.extend(["-isysroot", str(sdk_path)])
         for include in include_dirs:
@@ -461,7 +479,10 @@ def main(argv: list[str] | None = None) -> int:
             # own main is in WCInstallHelperExtra.m.
             cmd.append("-Dmain=trollstore_root_main")
 
-        cmd.extend(["-c", str(source), "-o", str(obj)])
+        compile_path = source
+        if source.suffix == ".m" and not args.dry_run:
+            compile_path = nonmodule_compile_source(source, obj_dir)
+        cmd.extend(["-c", str(compile_path), "-o", str(obj)])
         compile_commands.append(cmd)
 
     link_cmd = [
