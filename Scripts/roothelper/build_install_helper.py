@@ -112,6 +112,7 @@ def parse_makefile_sources(vendor: Path) -> tuple[list[Path], list[str]]:
     if not any(p.name == "main.m" and p.parent == roothelper for p in unique):
         warnings.append("RootHelper/main.m was not found")
 
+    unique = [p for p in unique if p.name not in ("TSListControllerShared.m", "TSPresentationDelegate.m")]
     return unique, warnings
 
 
