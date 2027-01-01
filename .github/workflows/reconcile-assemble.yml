@@ -1,0 +1,112 @@
+name: Assemble exact tree and dispatch build
+on:
+  push:
+    branches: [upload/reconcile]
+permissions:
+  contents: write
+  actions: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: upload/reconcile
+          fetch-depth: 0
+      - name: Assemble exact 178-file tree and push to main
+        run: |
+          set -euo pipefail
+          cp reconcile_spec.json /tmp/reconcile_spec.json
+          git fetch origin +refs/heads/main:refs/remotes/origin/main
+          git fetch origin '+refs/heads/upload/parts-a:refs/remotes/parts/parts-a'
+          git fetch origin '+refs/heads/upload/parts-b:refs/remotes/parts/parts-b'
+          git fetch origin '+refs/heads/upload/parts-c:refs/remotes/parts/parts-c'
+          git fetch origin '+refs/heads/upload/parts-d:refs/remotes/parts/parts-d'
+          git fetch origin '+refs/heads/upload/parts-fix:refs/remotes/parts/parts-fix'
+          git fetch origin '+refs/heads/upload/repair-a:refs/remotes/parts/repair-a' '+refs/heads/upload/repair-b:refs/remotes/parts/repair-b'
+          git fetch origin '+refs/heads/upload/*:refs/remotes/allupload/*'
+
+          python3 - <<'PY'
+          import json, os, subprocess, hashlib, shutil, urllib.parse
+          spec = json.load(open("/tmp/reconcile_spec.json"))
+          expected_blobs = spec["expected_blobs"]
+          file_to_parts = spec["file_to_parts"]
+
+          part_bytes = {}
+          refs = [
+              "refs/remotes/parts/parts-a",
+              "refs/remotes/parts/parts-b",
+              "refs/remotes/parts/parts-c",
+              "refs/remotes/parts/parts-d",
+          ]
+          for ref in refs:
+              tree = subprocess.check_output(["git","ls-tree","-r","--name-only",ref], text=True).splitlines()
+              for p in tree:
+                  if p.startswith("parts/part_") and p.endswith(".txt"):
+                      name = os.path.basename(p)
+                      part_bytes.setdefault(name, subprocess.check_output(["git","show",f"{ref}:{p}"]))
+
+          fix_ref = "refs/remotes/parts/parts-fix"
+          tree = subprocess.check_output(["git","ls-tree","-r","--name-only",fix_ref], text=True).splitlines()
+          for p in tree:
+              if p.startswith("parts/part_") and p.endswith(".txt.pct"):
+                  raw_pct = subprocess.check_output(["git","show",f"{fix_ref}:{p}"]).decode("ascii")
+                  name = os.path.basename(p)[:-4]
+                  part_bytes[name] = urllib.parse.unquote_to_bytes(raw_pct.replace("\n","").replace("\r",""))
+                  print("loaded pct override", name, len(part_bytes[name]))
+
+          for fixref in ["refs/remotes/parts/repair-a", "refs/remotes/parts/repair-b"]:
+              tree = subprocess.check_output(["git","ls-tree","-r","--name-only",fixref], text=True).splitlines()
+              for p in tree:
+                  if p.startswith("parts/part_") and p.endswith(".txt"):
+                      name = os.path.basename(p)
+                      part_bytes[name] = subprocess.check_output(["git","show",f"{fixref}:{p}"])
+                      print("loaded repair-a/b override", name, len(part_bytes[name]))
+
+          subprocess.run(["git","checkout","-q","-B","target","origin/main"], check=True)
+          for entry in os.listdir("."):
+              if entry != ".git":
+                  if os.path.isdir(entry) and not os.path.islink(entry):
+                      shutil.rmtree(entry)
+                  else:
+                      os.remove(entry)
+          subprocess.run(["git","read-tree","--empty"], check=True)
+
+          def blob_sha(data):
+              return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+          for path, sha in sorted(expected_blobs.items()):
+              if path in file_to_parts:
+                  missing = [pn for pn in file_to_parts[path] if pn not in part_bytes]
+                  assert not missing, f"missing parts for {path}: {missing}"
+                  data = b"".join(part_bytes[pn] for pn in file_to_parts[path])
+              else:
+                  data = subprocess.check_output(["git","cat-file","blob",sha])
+              actual = blob_sha(data)
+              assert actual == sha, f"blob sha mismatch for {path}: {actual} != {sha}"
+              os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+              with open(path, "wb") as f:
+                  f.write(data)
+              os.chmod(path, 0o644)
+
+          subprocess.run(["git","add","-A"], check=True)
+          tree = subprocess.check_output(["git","write-tree"], text=True).strip()
+          print("computed tree:", tree, "expected:", spec["desired_tree"])
+          assert tree == spec["desired_tree"], "final tree hash mismatch"
+          subprocess.run(["git","commit","-q","-m","Import complete WhaleCompat source tree (178 files, SHA1 verified)"], check=True)
+          subprocess.run(["git","push","origin","HEAD:main"], check=True)
+          print("PUSHED MAIN OK")
+
+          subprocess.run([
+              "curl","-fsSL","-X","POST",
+              "-H",f"Authorization: Bearer {os.environ['GH_TOKEN']}",
+              "-H","Accept: application/vnd.github+json",
+              "-H","X-GitHub-Api-Version: 2022-11-28",
+              f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/build.yml/dispatches",
+              "-d",'{"ref":"main"}'
+          ], check=True)
+          print("DISPATCHED build.yml on main OK")
+          PY
