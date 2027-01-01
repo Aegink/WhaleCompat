@@ -84,7 +84,7 @@ static Json plugin_info_from_binary(const string& bin,const string& kind){
 }
 
 static string find_framework_binary(const string& fw){
-    string name=base_name(fw); if(ends_with(name, ".framework")) name=name.substr(0,name.size()-10);
+    string name=base_name(fw); if(ends_with(name,".framework")) name=name.substr(0,name.size()-10);
     string bin=join_path(fw,name); if(file_exists(bin)) return bin;
     for(auto& f:list_files(fw,false)) if(MachoFile::is_macho(read_bytes(f))) return f;
     return "";
