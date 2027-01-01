@@ -531,7 +531,7 @@ extension EnginePackManager: URLSessionDownloadDelegate {
             if nsError.code == NSUserCancelledError { return }
             if retryCount < 3 {
                 retryCount += 1
-                resumeData = (error as NSError).userInfo[URLSessionDownloadTaskResumeData] as? Data
+                resumeData = (error as NSError).userInfo[URLSession.DownloadTask.ResumeData] as? Data
                 downloadStage = "网络中断，正在第 \(retryCount) 次重试…"
                 if let url = currentDebURL { await startDownload(url: url) }
             } else {

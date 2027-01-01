@@ -50,7 +50,7 @@ struct HistoryDiagnosticsView: View {
             }
             .navigationTitle("历史与诊断")
             .navigationBarTitleDisplayMode(.large)
-            .fileImporter(isPresented: $showingCrashImporter, allowedContentTypes: [UTType(filenameExtension: "ips") ?? .data, .data]) { result in
+            .fileImporter(isPresented: $showingCrashImporter, allowedContentTypes: [UTType(filenameExtension: "ips") ?? .data, .data], allowsMultipleSelection: false) { result in
                 if case .success(let urls) = result, let url = urls.first { diagnosis.importCrashLog(from: url) }
             }
             .sheet(item: $selectedEntry) { entry in

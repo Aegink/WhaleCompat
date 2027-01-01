@@ -74,7 +74,7 @@ struct SettingsView: View {
                     selfTest.run(enginePath: engineManager.activeEnginePath, engineSHAOK: engineManager.activePack?.shaOK ?? false)
                 }
             }
-            .fileImporter(isPresented: $showingDebImporter, allowedContentTypes: [UTType(filenameExtension: "deb") ?? .data, .data]) { result in
+            .fileImporter(isPresented: $showingDebImporter, allowedContentTypes: [UTType(filenameExtension: "deb") ?? .data, .data], allowsMultipleSelection: false) { result in
                 if case .success(let urls) = result, let url = urls.first {
                     Task {
                         do { try await engineManager.importDeb(from: url) }

@@ -26,7 +26,7 @@ struct WorkspaceDetailView: View {
     private var report: IPAProbeReport? { draft.probe }
     private var plan: CompatibilityPlan? { draft.pendingPlan }
 
-    var body: some View {
+    private var navigationShell: some View {
         NavigationView {
             if loaded {
                 ScrollView {
@@ -70,6 +70,10 @@ struct WorkspaceDetailView: View {
                 persist()
             }
         }
+    }
+
+    var body: some View {
+        navigationShell
         .confirmationDialog("覆盖同名应用？", isPresented: $showingForceConfirm, titleVisibility: .visible) {
             Button("推荐：共存分身试装") {
                 coordinator.pendingForceTaskID = nil
@@ -121,7 +125,7 @@ struct WorkspaceDetailView: View {
         } message: {
             Text("删除工作区会移除草稿、日志、输出与基线副本；原始导入文件的处理取决于你选择的删除范围。")
         }
-        .fileImporter(isPresented: $showingCrashImporter, allowedContentTypes: [UTType(filenameExtension: "ips") ?? .data, .data]) { result in
+        .fileImporter(isPresented: $showingCrashImporter, allowedContentTypes: [UTType(filenameExtension: "ips") ?? .data, .data], allowsMultipleSelection: false) { result in
             if case .success(let urls) = result, let url = urls.first { crashDiagnostics.importCrashLog(from: url) }
         }
         .sheet(isPresented: $showingShareOutput) {
@@ -246,7 +250,7 @@ struct WorkspaceDetailView: View {
                         HStack {
                             Text("当前可用").font(.caption).foregroundColor(.secondary)
                             Spacer()
-                            Text(Formatters.bytes(available)).font(.caption.bold().foregroundColor(available < requirement ? .whaleRisk : .whaleGood))
+                            Text(Formatters.bytes(available)).font(.caption.bold()).foregroundColor(available < requirement ? Color.whaleRisk : Color.whaleGood)
                         }
                         if available < requirement {
                             SecondaryButton("清理临时转换缓存") {

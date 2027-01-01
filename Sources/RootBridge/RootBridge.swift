@@ -13,6 +13,17 @@ import Foundation
 import UIKit
 import Security
 
+private func wcSubprocessStream(_ result: WCSubprocessResult, _ isStderr: Bool) -> String {
+    let keys = isStderr ? ["__stderrp", "stderr"] : ["__stdoutp", "stdout"]
+    for key in keys {
+        let sel = NSSelectorFromString(key)
+        if result.responds(to: sel) {
+            return result.perform(sel)?.takeUnretainedValue() as? String ?? ""
+        }
+    }
+    return ""
+}
+
 // MARK: - Public models
 
 public struct WCInstalledApp: Codable, Identifiable {
@@ -152,13 +163,12 @@ public final class RootBridge {
                                     minOS: nil, minOSCompatible: nil)
         }
 
-        var parseError: NSError?
-        let minOS = WCSubprocess.minimumOSVersionForMachO(atPath: path, error: &parseError)
+        let minOS = try? WCSubprocess.minimumOSVersionForMachO(atPath: path)
         let hostVersion = UIDevice.current.systemVersion
         if let minOS, !minOS.isEmpty {
             let comparison = WCSubprocess.compareVersion(minOS, toVersion: hostVersion)
             return ExecutableStatus(path: path, exists: true, executable: true,
-                                    minOS: minOS, minOSCompatible: comparison != .orderedDescending)
+                                    minOS: minOS, minOSCompatible: comparison != NSComparisonResult.orderedDescending)
         }
 
         // A missing minOS load command is not treated as a hard incompatibility.
@@ -205,8 +215,8 @@ public final class RootBridge {
 
         var raw: [String: Any] = [
             "exitCode": result.exitCode,
-            "stdout": result.stdout,
-            "stderr": result.stderr,
+            "stdout": wcSubprocessStream(result, false),
+            "stderr": wcSubprocessStream(result, true),
             "timedOut": result.timedOut,
             "spawnFailed": result.spawnFailed,
             "spawnError": result.spawnError,
@@ -219,7 +229,7 @@ public final class RootBridge {
                 "only install and read-only extract may use the root helper persona"
         }
 
-        if let object = RootBridge.jsonObject(from: result.stdout) {
+        if let object = RootBridge.jsonObject(from: wcSubprocessStream(result, false)) {
             raw["json"] = object
             for (key, value) in object where raw[key] == nil {
                 raw[key] = value
@@ -228,8 +238,8 @@ public final class RootBridge {
 
         let message = WCInstallCommand.humanMessage(
             exitCode: result.exitCode,
-            stdout: result.stdout,
-            stderr: result.stderr
+            stdout: wcSubprocessStream(result, false),
+            stderr: wcSubprocessStream(result, true)
         )
         raw["humanMessage"] = message
 
@@ -246,8 +256,8 @@ public final class RootBridge {
 
         return WCCommandResult(
             exitCode: result.exitCode,
-            stdout: result.stdout,
-            stderr: result.stderr,
+            stdout: wcSubprocessStream(result, false),
+            stderr: wcSubprocessStream(result, true),
             humanMessage: message,
             rawJSON: raw
         )
@@ -435,8 +445,8 @@ public final class RootBridge {
             // the user can explicitly confirm overwrite or choose share.
             if WCInstallCommand.isEnvironmentUnsupported(
                 exitCode: result.exitCode,
-                stdout: result.stdout,
-                stderr: result.stderr,
+                stdout: wcSubprocessStream(result, false),
+                stderr: wcSubprocessStream(result, true),
                 spawnError: result.rawJSON["spawnError"] as? Int32 ?? 0
             ) {
                 let opened = self.installViaURLScheme(ipaPath: path)
@@ -446,8 +456,8 @@ public final class RootBridge {
                     raw["urlSchemeOpened"] = true
                     let fallback = WCCommandResult(
                         exitCode: result.exitCode,
-                        stdout: result.stdout,
-                        stderr: result.stderr,
+                        stdout: wcSubprocessStream(result, false),
+                        stderr: wcSubprocessStream(result, true),
                         humanMessage: result.humanMessage + "\n已尝试改用 TrollStore URL Scheme。",
                         rawJSON: raw
                     )
@@ -621,7 +631,7 @@ public final class RootBridge {
                                 timeout: 30,
                                 onOutput: nil)
         if result.exitCode == 0,
-           let data = result.stdout.data(using: .utf8),
+           let data = wcSubprocessStream(result, false).data(using: .utf8),
            let apps = try? JSONDecoder().decode([WCInstalledApp].self, from: data),
            !apps.isEmpty {
             return apps
@@ -715,7 +725,7 @@ public final class RootBridge {
         let selector = NSSelectorFromString("applicationProxyForIdentifier:")
         guard proxyClass.responds(to: selector) else { return nil }
 
-        let proxy = proxyClass.perform(selector, "com.opa334.TrollStore")?.takeUnretainedValue()
+        let proxy = proxyClass.perform(selector, with: "com.opa334.TrollStore")?.takeUnretainedValue()
         guard let proxyObject = proxy as? NSObject else { return nil }
 
         if let version = Self.stringValue(proxyObject, "bundleVersion"), !version.isEmpty {
@@ -1158,14 +1168,48 @@ public final class RootBridge {
     }
 
     private func currentEntitlements() -> [String: Any]? {
-        var code: SecCode?
-        guard SecCodeCopySelf([], &code) == errSecSuccess, let code else { return nil }
-
-        var information: CFDictionary?
-        guard SecCodeCopySigningInformation(code, kSecCSSigningInformation, &information) == errSecSuccess,
-              let info = information as? [String: Any] else {
-            return nil
+        guard let execPath = Bundle.main.executablePath,
+              let data = try? Data(contentsOf: URL(fileURLWithPath: execPath)),
+              data.count > 32 else { return nil }
+        func be32(_ o: Int) -> UInt32 {
+            return (UInt32(data[o]) << 24) | (UInt32(data[o + 1]) << 16) | (UInt32(data[o + 2]) << 8) | UInt32(data[o + 3])
         }
-        return info[kSecCodeInfoEntitlementsDict as String] as? [String: Any]
+        func le32(_ o: Int) -> UInt32 {
+            return (UInt32(data[o + 3]) << 24) | (UInt32(data[o + 2]) << 16) | (UInt32(data[o + 1]) << 8) | UInt32(data[o])
+        }
+        var off = 0
+        if be32(0) == 0xCAFEBABE && data.count >= 28 {
+            let nfat = Int(be32(4))
+            for i in 0..<nfat {
+                let b = 8 + i * 20
+                let cputype = be32(b)
+                if cputype == 0x0100000C || cputype == 0x8100000C {
+                    off = Int(be32(b + 8))
+                    break
+                }
+            }
+        }
+        guard off >= 0, off + 32 <= data.count, le32(off) == 0xFEEDFACF else { return nil }
+        let ncmds = Int(le32(off + 16))
+        var lc = off + 32
+        for _ in 0..<ncmds {
+            guard lc + 16 <= data.count else { break }
+            let cmd = le32(lc)
+            let cmdsize = Int(le32(lc + 4))
+            if cmd == 0x1d {
+                let csOff = Int(le32(lc + 8))
+                let csSize = Int(le32(lc + 12))
+                guard csOff >= 0, csSize > 0, csOff + csSize <= data.count else { return nil }
+                let cs = data.subdata(in: csOff..<(csOff + csSize))
+                guard let sRange = cs.range(of: Data("<?xml".utf8)),
+                      let eRange = cs.range(of: Data("</plist>".utf8)),
+                      sRange.lowerBound < eRange.upperBound else { return nil }
+                let xml = cs.subdata(in: sRange.lowerBound..<eRange.upperBound)
+                return (try? PropertyListSerialization.propertyList(from: xml, options: [], format: nil)) as? [String: Any]
+            }
+            if cmdsize <= 0 { break }
+            lc += cmdsize
+        }
+        return nil
     }
 }

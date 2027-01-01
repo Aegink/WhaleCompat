@@ -57,7 +57,7 @@ struct InstalledAppsView: View {
         }
     }
 
-    var body: some View {
+    private var navigationShell: some View {
         NavigationView {
             ZStack {
                 Color.whaleBackground.ignoresSafeArea()
@@ -83,7 +83,7 @@ struct InstalledAppsView: View {
                     onExport: { await exportBackup(app) }
                 )
             }
-            .fileImporter(isPresented: $importingIPA, allowedContentTypes: [UTType(filenameExtension: "ipa") ?? .data, UTType(filenameExtension: "tipa") ?? .data]) { result in
+            .fileImporter(isPresented: $importingIPA, allowedContentTypes: [UTType(filenameExtension: "ipa") ?? .data, UTType(filenameExtension: "tipa") ?? .data], allowsMultipleSelection: false) { result in
                 if case .success(let urls) = result, let url = urls.first { pendingInstallURL = url }
             }
             .confirmationDialog("覆盖同名应用？", isPresented: $showingForceConfirm) {
@@ -108,7 +108,11 @@ struct InstalledAppsView: View {
                 NavigationView { WorkspaceDetailView(workspaceID: route.id) }
             }
         }
-        .onAppear { if apps.isEmpty { Task { await reload() } } }
+    }
+
+    var body: some View {
+        navigationShell
+            .onAppear { if apps.isEmpty { Task { await reload() } } }
         .onChange(of: pendingInstallURL) { _, url in
             guard let url else { return }
             retainedInstallURL = url

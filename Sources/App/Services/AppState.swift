@@ -333,7 +333,7 @@ final class AppState: ObservableObject {
         var items: [[String: Any]] = []
         for (index, pluginID) in preset.order.enumerated() {
             guard let plugin = plugins.first(where: { $0.id == pluginID }) else { continue }
-            let relative = "plugins/\(String(plugin.sha256.prefix(16)))/\(plugin.filePath.lastPathComponent)"
+            let relative = "plugins/\(String(plugin.sha256.prefix(16)))/\((plugin.filePath as NSString).lastPathComponent)"
             let entityURL = URL(fileURLWithPath: plugin.filePath)
             if FileManager.default.fileExists(atPath: entityURL.path) {
                 let destination = exportDir.appendingPathComponent(relative)
