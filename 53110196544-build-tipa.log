@@ -1,0 +1,303 @@
+
+===== test.log (tail 300) =====
+
+ok 50 action=="added"
+ok 51 m2.add_dylib("@rpath/libWhaleSim.dylib",true,&action)
+ok 52 action=="upgraded-weak"
+ok 53 m2.add_dylib("@rpath/libWhaleSim.dylib",true,&action)
+ok 54 action=="already"
+ok 55 m2.add_rpath("@executable_path/Frameworks",&action)
+ok 56 action=="added"
+ok 57 m2.add_rpath("@executable_path/Frameworks",&action)
+ok 58 action=="already"
+ok 59 m2.set_min_os("16.0")
+ok 60 m2.save_in_place()
+ok 62 MachoFile::parse_file(injected,&m3)
+ok 66 foundWeak
+ok 66 foundRpath
+ok 66 m3.info.minOS=="16.0.0"
+ok 70 copy_file(example,expanded)
+ok 71 MachoFile::parse_file(expanded,&m4)
+ok 75 firstSectionBefore>0
+ok 81 m4.refresh_info()
+ok 82 m4.save_in_place()
+ok 83 MachoFile::parse_file(expanded,&m5)
+ok 84 m5.info.rpaths.size()>=240
+ok 87 firstSectionAfter>=firstSectionBefore
+ok 88 m5.info.sizeofcmds>sizeofBefore
+ok 89 file_size(expanded)>file_size(example)
+ok 98 !ent.has("get-task-allow")
+ok 98 !ent.has("platform-application")
+ok 99 !ent.has("com.apple.private.cs.debugger")
+ok 100 ent.has("com.apple.security.application-groups")
+ok 101 ent.at("com.apple.security.application-groups").arr[0].as_string()=="group.dev.whalecompat"
+ok 102 !ent.has("no-sandbox")
+ok 102 !ent.has("persona-mgmt")
+ok 108 copy_file(injected,mainBin)
+ok 110 copy_file(plugin,dylib)
+ok 115 info.write_file(join_path(app,"Info.plist"))
+ok 118 sr.ok
+ok 118 sr.ok
+ok 120 generate_code_resources(app)
+ok 123 vr.passed
+ok 123 vr.machoCount==2
+ok 123 vr.signedCount==2
+ok 124 verify_code_resources(app,&crReport)
+ok 130 !bad.passed
+ok 137 copy_file(example,join_path(mainApp,"Host"))
+ok 138 copy_file(example,join_path(appex,"Note"))
+ok 139 copy_file(example,join_path(fw,"Foo"))
+ok 140 write_file(join_path(mainApp,"Frameworks/libFoo.dylib"),"fake")
+ok 141 write_file(join_path(mainApp,"Frameworks/libBar.dylib"),"fake")
+ok 143 MachoFile::parse_file(bin,&m)
+ok 144 m.add_dylib(name,false,nullptr)
+ok 145 m.add_rpath(rp,nullptr)
+ok 146 m.save_in_place()
+ok 143 MachoFile::parse_file(bin,&m)
+ok 144 m.add_dylib(name,false,nullptr)
+ok 145 m.add_rpath(rp,nullptr)
+ok 146 m.save_in_place()
+ok 143 MachoFile::parse_file(bin,&m)
+ok 144 m.add_dylib(name,false,nullptr)
+ok 145 m.add_rpath(rp,nullptr)
+ok 146 m.save_in_place()
+ok 152 check_binary_dependencies(join_path(mainApp,"Host"),mainApp,&errs,&warns,&visited)
+ok 153 errs.empty()
+ok 155 check_binary_dependencies(join_path(appex,"Note"),mainApp,&errs,&warns,&visited)
+ok 156 errs.empty()
+ok 158 check_binary_dependencies(join_path(fw,"Foo"),mainApp,&errs,&warns,&visited)
+ok 159 errs.empty()
+ok 162 compare_versions("9.0","15.0")<0
+ok 163 compare_versions("15.9","15.10")<0
+ok 164 compare_versions("15.10","15.9")>0
+ok 165 compare_versions("15.0","15.0.0")==0
+ok 166 compare_versions("17.4","17.4.1")<0
+ok 170 copy_file(example,join_path(normalApp,"Example"))
+ok 174 normalPlist.write_file(join_path(normalApp,"Info.plist"))
+ok 177 normalProbe.boolean("ok")
+ok 178 !normalProbe.boolean("isAppleApp")
+ok 182 copy_file(example,join_path(appleApp,"Example"))
+ok 186 applePlist.write_file(join_path(appleApp,"Info.plist"))
+ok 188 appleProbe.boolean("ok")
+ok 189 appleProbe.boolean("isAppleApp")
+CORE_TEST_PASSED failures=0
+== WhaleSim pure-C parser tests ==
+WhaleSimConfig C tests passed
+== CLI and cancellation test binaries ==
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreKit/wc_common.cpp:756:44: warning: explicitly assigning value of variable of type 'size_t' (aka 'unsigned long') to itself [-Wself-assign]
+  756 |         state[idx]=2; memo[idx]=result; pos=pos; return result;
+      |                                         ~~~^~~~
+1 warning generated.
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreKit/wc_common.cpp:756:44: warning: explicitly assigning value of variable of type 'size_t' (aka 'unsigned long') to itself [-Wself-assign]
+  756 |         state[idx]=2; memo[idx]=result; pos=pos; return result;
+      |                                         ~~~^~~~
+1 warning generated.
+== generate IPA/deb/zip fixtures ==
+/tmp/wc-corekit-tests/src/Example.ipa
+/tmp/wc-corekit-tests/packages/plugin.deb
+/tmp/wc-corekit-tests/packages/evil.zip
+== direct injection pipeline ==
+direct pipeline and ZIP round-trip passed
+CLI validate passed
+probe-ipa passed: com.whale.test 15.0 ['arm64']
+fat probe aggregation passed: ['arm64', 'arm64e'] 15.0.0
+== independent Mach-O header cross-check ==
+otool/lipo Mach-O cross-check passed (arm64)
+== plugin inspection and deb extraction ==
+inspect-plugin passed
+substrate classification regression passed
+deb extraction passed: /tmp/wc-corekit-tests/deb-out/66a4509b/Library/MobileSubstrate/DynamicLibraries/WhaleSim.dylib
+deb maintainer scripts were not executed
+== zip-slip rejection ==
+zip-slip rejection passed
+== hybrid mock helper ==
+== swiftc: /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc ==
+Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)
+PASS 1: version equal 17/17.0
+PASS 2: version 17.0 < 17.0.1
+PASS 3: version 17 < 18
+PASS 4: empty version treated as zero
+PASS 5: isAtLeast 18.0
+PASS 6: sparse probe bundleId
+PASS 7: sparse probe defaults
+PASS 8: sparse probe cryptid default
+PASS 9: sparse feature default
+PASS 10: plugin dictionary id
+PASS 11: plugin dictionary name
+PASS 12: plugin dictionary jailbreak
+PASS 13: plugin dictionary tags
+PASS 14: default autoPilot
+PASS 15: default preferDirectInstall false (safe coexist default)
+PASS 16: default sibling low confidence
+PASS 17: default max plugins
+PASS 18: standard host
+PASS 19: encrypted export strategy
+PASS 20: encrypted confidence
+PASS 21: encrypted warning first
+PASS 22: encrypted mode still direct
+PASS 23: apple export strategy
+PASS 24: apple rejection reason
+PASS 25: trollstore exportOnly strategy
+PASS 26: observation chooses encore
+PASS 27: observation caps target to host
+PASS 28: observation reason
+PASS 29: compat shim upgrades hybrid
+PASS 30: hybrid includes shim
+PASS 31: 26 experimental flag false
+PASS 32: 26 blocked export
+PASS 33: 26 warning
+PASS 34: 26 allowed flag true
+PASS 35: 26 risk reason
+PASS 36: plist high lightweight direct
+PASS 37: plist/MachO mismatch reason
+PASS 38: eventKit/hover adds WhaleSim
+PASS 39: sim Enabled
+PASS 40: sim Version 18
+PASS 41: sim Model empty
+PASS 42: sim DeviceName empty
+PASS 43: jailbreak plugin excluded
+PASS 44: jailbreak warning
+PASS 45: overlapping sim dedup count
+PASS 46: dedupe warning
+PASS 47: appex target
+PASS 48: extension rpath
+PASS 49: main rpath
+PASS 50: arch mismatch warning
+PASS 51: arch incompatible excluded
+PASS 52: plugin minOS excluded
+PASS 53: plugin minOS warning
+PASS 54: low confidence sibling strategy
+PASS 55: sibling bundle id
+PASS 56: sibling strategy sets CoreKit sibling bundle mode
+PASS 57: CoreKit JSON contains sibling bundleIdStrategy
+PASS 58: direct override strategy
+PASS 59: archive boosts confidence
+PASS 60: archive success reason
+PASS 61: core has schemaVersion
+PASS 62: core has mode
+PASS 63: core has targetMinOS
+PASS 64: core has modifyMachOMinOS
+PASS 65: core has allowExperimentalHighMinOS
+PASS 66: core has enginePackPath
+PASS 67: core has patchHelperPath
+PASS 68: core has workSubdirName
+PASS 69: core has bundleIdStrategy
+PASS 70: core has extensionPolicy
+PASS 71: core has entitlements
+PASS 72: core has rpathAdds
+PASS 73: core has injections
+PASS 74: entitlement stripGetTaskAllow
+PASS 75: entitlement stripPlatformApplication
+PASS 76: entitlement stripRunUnsignedCode
+PASS 77: entitlement stripRestrictedIOS15
+PASS 78: entitlement stripDebugEntitlements
+PASS 79: bundle strategy mode follows safe sibling default
+PASS 80: sibling newBundleId non-empty
+PASS 81: unknown extension policy
+PASS 82: work subdir
+PASS 83: full plan includes reasons
+PASS 84: full plan includes fallback
+PASS 85: core plan excludes fallback metadata
+PASS 86: core plan excludes reason metadata
+PASS 87: sibling core mode
+PASS 88: sibling core id
+PASS 89: core sim Enabled
+PASS 90: core sim Version
+PASS 91: encore has fallback chain
+PASS 92: encore fallback 0 core parse
+PASS 93: encore fallback 0 injections
+PASS 94: encore fallback 1 core parse
+PASS 95: encore fallback 1 injections
+PASS 96: direct has fallback chain
+PASS 97: direct fallback 0 core parse
+PASS 98: direct fallback 0 injections
+PASS 99: direct fallback 1 core parse
+PASS 100: direct fallback 1 injections
+PASS 101: hybrid has fallback chain
+PASS 102: hybrid fallback 0 core parse
+PASS 103: hybrid fallback 0 injections
+PASS 104: hybrid fallback 1 core parse
+PASS 105: hybrid fallback 1 injections
+PASS 106: hybrid fallback 2 core parse
+PASS 107: hybrid fallback 2 injections
+PASS 108: legal IDLE->IMPORTED
+PASS 109: legal IMPORTED->PREFLIGHT
+PASS 110: legal PREFLIGHT->PLAN_READY
+PASS 111: legal PLAN_READY->QUEUED
+PASS 112: legal QUEUED->UNPACK
+PASS 113: legal UNPACK->ENCORE_PATCH
+PASS 114: legal ENCORE_PATCH->PLUGIN_INJECT
+PASS 115: legal PLUGIN_INJECT->MINOS_SYNC
+PASS 116: legal MINOS_SYNC->CLEAN_OLD_SIG
+PASS 117: legal CLEAN_OLD_SIG->SIGN
+PASS 118: legal SIGN->VERIFY_SIG
+PASS 119: legal VERIFY_SIG->PACKAGE
+PASS 120: legal PACKAGE->PACKAGE_READY
+PASS 121: legal PACKAGE_READY->INSTALLING
+PASS 122: legal INSTALLING->VERIFYING_INSTALL
+PASS 123: legal VERIFYING_INSTALL->SUCCEEDED
+PASS 124: legal UNPACK->CANCELLING
+PASS 125: legal CANCELLING->CANCELLED
+PASS 126: legal PACKAGE->FAILED
+PASS 127: legal FAILED->QUEUED
+PASS 128: legal CANCELLED->QUEUED
+PASS 129: legal INTERRUPTED->QUEUED
+PASS 130: illegal IDLE->SIGN
+PASS 131: illegal UNPACK->SUCCEEDED
+PASS 132: illegal SUCCEEDED->QUEUED
+PASS 133: illegal CANCELLED->INSTALLING
+PASS 134: illegal INTERRUPTED->PACKAGE
+PASS 135: transition throws
+PASS 136: persisted state
+PASS 137: persisted retry
+PASS 138: stage history
+PASS 139: recover count
+PASS 140: all recovered interrupted
+PASS 141: file rewritten interrupted
+PASS 142: dyld category
+PASS 143: dyld swift repair
+PASS 144: dyld match
+PASS 145: symbol category
+PASS 146: symbol repair hint
+PASS 147: amfi category
+PASS 148: amfi repair
+PASS 149: swift category
+PASS 150: swift repair
+PASS 151: encore category
+PASS 152: encore repair
+PASS 153: plain unknown
+PASS 154: redact username
+PASS 155: redact user path
+PASS 156: redact container
+PASS 157: redact email
+PASS 158: redact phone
+PASS 159: redact ip
+PASS 160: redact long token
+PASS 161: redacted report header
+PASS 162: redacted report hides name
+PASS 163: sha empty
+PASS 164: sha abc
+PASS 165: pack valid
+PASS 166: pack checked files
+PASS 167: tampered pack invalid
+PASS 168: tampered hash error
+PASS 169: helper api incompatible
+PASS 170: missing required dylib
+PASS 171: cancel validation
+PASS 172: matches sha256sum
+PASS 173: history filter bundle count
+PASS 174: history status filter
+PASS 175: last successful mode
+PASS 176: last successful confidence
+PASS 177: corrupt history resets
+PASS 178: corrupt backup created
+PASS 179: archive success count
+PASS 180: archive failure count
+PASS 181: archive rate
+PASS 182: archive mode
+PASS 183: archive file persisted
+PASS 184: generic archive rule matches
+
+TEST SUMMARY: passed=184, failed=0
+FATAL: upstream not found at /home/user/.doubao/agent_mode/workspace/.sessions/38463011080414466/agents/o_000HXnBUA7c/scratch/repos/Encore-Lite
+make: *** [test] Error 2
