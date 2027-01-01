@@ -444,7 +444,7 @@ def main(argv: list[str] | None = None) -> int:
         ]
         if source.suffix == ".m":
             cmd.append("-fobjc-arc")
-        cmd.extend(["-fvisibility=default"])
+        cmd.extend(["-fmodules", "-Wno-unused-command-line-argument", "-fvisibility=default"])
         if sdk_path:
             cmd.extend(["-isysroot", str(sdk_path)])
         for include in include_dirs:
