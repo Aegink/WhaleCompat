@@ -1,4 +1,4 @@
-name: Apply Modules Flag Fix Idempotent
+name: Apply NonModule Helper Fix
 on:
   push:
     branches:
@@ -17,22 +17,62 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import subprocess
-          p = Path('Scripts/roothelper/build_install_helper.py')
+          import subprocess, re
+
+          p = Path("Scripts/roothelper/build_install_helper.py")
           s = p.read_text()
-          old = 'cmd.extend(["-fvisibility=default"])'
-          new = 'cmd.extend(["-fmodules", "-Wno-unused-command-line-argument", "-fvisibility=default"])'
-          print('count old substring:', s.count(old))
-          if new not in s:
-              assert old in s, 'target line missing'
-              s = s.replace(old, new, 1)
-              p.write_text(s)
-          b = subprocess.check_output(['git', 'hash-object', str(p)], text=True).strip()
-          print('BLOB_SHA=' + b)
+
+          if "\nimport re\n" not in "\n" + s:
+              if "import os\n" in s:
+                  s = s.replace("import os\n", "import os\nimport re\n", 1)
+              elif "import json\n" in s:
+                  s = s.replace("import json\n", "import json\nimport re\n", 1)
+          assert "\nimport re\n" in "\n" + s, "import re missing"
+
+          helper_code = (
+              "def nonmodule_compile_source(source: Path, obj_dir: Path) -> Path:\n"
+              "    # Convert @import to textual include so module XPC guards do not hide extern decls.\n"
+              "    text = source.read_text(encoding='utf-8')\n"
+              "    def _repl(m):\n"
+              "        mod = m.group(1)\n"
+              "        hdr = 'Darwin.h' if mod == 'Darwin' else mod + '/' + mod + '.h'\n"
+              "        return '#import <' + hdr + '>'\n"
+              "    pattern = r'(?m)^[ \t]*@import\s+([A-Za-z0-9_]+)\s*;[ \t]*$'\n"
+              "    converted, n = re.subn(pattern, _repl, text)\n"
+              "    if n == 0:\n"
+              "        return source\n"
+              "    obj_dir.mkdir(parents=True, exist_ok=True)\n"
+              "    out = obj_dir / (source.stem + '.nonmodule-' + format(abs(hash(str(source)) & 0xffff), '04x') + '.m')\n"
+              "    out.write_text(converted, encoding='utf-8')\n"
+              "    return out\n\n\n"
+          )
+          anchor = "def main(argv: list[str] | None = None) -> int:\n"
+          assert s.count(anchor) == 1, "main anchor"
+          if "def nonmodule_compile_source(" not in s:
+              s = s.replace(anchor, helper_code + anchor, 1)
+
+          old_flags = '        cmd.extend(["-fmodules", "-Wno-unused-command-line-argument", "-fvisibility=default"])\n'
+          new_flags = '        cmd.extend(["-Wno-unused-command-line-argument", "-fvisibility=default"])\n'
+          assert s.count(old_flags) == 1, "flags line"
+          s = s.replace(old_flags, new_flags, 1)
+
+          old_c = '        cmd.extend(["-c", str(source), "-o", str(obj)])\n'
+          new_c = (
+              "        compile_path = source\n"
+              '        if source.suffix == ".m" and not args.dry_run:\n'
+              "            compile_path = nonmodule_compile_source(source, obj_dir)\n"
+              '        cmd.extend(["-c", str(compile_path), "-o", str(obj)])\n'
+          )
+          assert s.count(old_c) == 1, "compile cmd"
+          s = s.replace(old_c, new_c, 1)
+
+          p.write_text(s)
+          r = subprocess.run(["python3", "-m", "py_compile", str(p)], capture_output=True, text=True)
+          assert r.returncode == 0, r.stderr
+          print("PATCHED_OK")
           PY
-          git diff --stat
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git commit -am "Enable -fmodules for install-helper ObjC sources" || echo "nothing to commit"
+          git config user.email "github-actions@users.noreply.github.com"
+          git commit -am "Compile install-helper ObjC sources textually to avoid XPC module availability clash"
           git fetch origin main
           git push origin HEAD:main
