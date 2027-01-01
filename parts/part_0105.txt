@@ -1,0 +1,30 @@
+    dispatch_semaphore_t stderrDone = dispatch_semaphore_create(0);
+
+    __weak typeof(self) weakSelf = self;
+    void (^consume)(NSMutableData *, NSMutableData *, dispatch_data_t, dispatch_semaphore_t) =
+        ^(NSMutableData *fullData, NSMutableData *lineBuffer, dispatch_data_t data,
+          dispatch_semaphore_t doneSemaphore) {
+        if (data) {
+            NSData *chunk = (__bridge NSData *)data;
+            [fullData appendData:chunk];
+            [lineBuffer appendData:chunk];
+
+            NSData *newline = [NSData dataWithBytes:"\n" length:1];
+            NSRange found;
+            while ((found = [lineBuffer rangeOfData:newline
+                                            options:0
+                                              range:NSMakeRange(0, lineBuffer.length)]).location != NSNotFound) {
+                NSData *lineData = [lineBuffer subdataWithRange:NSMakeRange(0, found.location)];
+                NSString *line = [[NSString alloc] initWithData:lineData
+                                                        encoding:NSUTF8StringEncoding];
+                if (!line) {
+                    line = [[NSString alloc] initWithData:lineData
+                                                encoding:NSISOLatin1StringEncoding];
+                }
+                if (line) {
+                    if (onOutput) {
+                        dispatch_async(dispatch_get_main_queue(), ^{
+                            onOutput(line);
+                        });
+                    }
+                }

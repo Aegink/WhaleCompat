@@ -1,0 +1,40 @@
+      -e _main "$FIX/hello.arm64e.o" -o "$FIX/Example.arm64e"
+fi
+python3 - "$FIX/Example.arm64" "$FIX/Example.arm64e" "$FIX/Example.fat" <<'PY'
+import pathlib, struct, sys
+first, second, out = map(pathlib.Path, sys.argv[1:4])
+b1 = bytearray(first.read_bytes())
+b2 = bytearray(second.read_bytes())
+# CPU_SUBTYPE_ARM64E = 2; the linker fixture otherwise uses ARM64_ALL.
+struct.pack_into("<I", b2, 8, 2)
+align = 4096
+off1 = 4096
+off2 = (off1 + len(b1) + align - 1) // align * align
+header = struct.pack(">II", 0xcafebabf, 2)
+header += struct.pack(">IIQQI", 0x0100000c, 0, off1, len(b1), 12) + b"\0" * 4
+header += struct.pack(">IIQQI", 0x0100000c, 2, off2, len(b2), 12) + b"\0" * 4
+data = bytearray(header)
+data += b"\0" * (off1 - len(data))
+data += b1
+data += b"\0" * (off2 - len(data))
+data += b2
+out.write_bytes(data)
+PY
+echo "Fat fixture: $FIX/Example.fat"
+
+# Substrate classification fixtures: a selector-name-only dylib and a real
+# linked libsubstrate.dylib dylib.
+ios_obj "$SCRIPT_DIR/fixtures/substrate_helper.c" "$FIX/substrate_helper.o"
+ios_dylib "$FIX/libSubstrateNameOnly.dylib" "$FIX/substrate_helper.o"
+
+ios_obj "$SCRIPT_DIR/fixtures/fake_substrate.c" "$FIX/fake_substrate.o"
+ios_dylib "$FIX/libsubstrate.dylib" "$FIX/fake_substrate.o" \
+  -install_name /usr/lib/libsubstrate.dylib
+
+ios_obj "$SCRIPT_DIR/fixtures/hook_substrate.c" "$FIX/hook_substrate.o"
+ios_dylib "$FIX/libHookSymbolOnly.dylib" "$FIX/hook_substrate.o"
+
+ios_dylib "$FIX/libHookedSubstrate.dylib" "$FIX/hook_substrate.o" \
+  -L"$FIX" -lsubstrate
+
+echo "== C++ unit tests =="

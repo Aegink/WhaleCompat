@@ -1,0 +1,44 @@
+                       dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+            kill(-pid, SIGKILL);
+        });
+    }
+}
+
+@end
+
+@implementation WCSubprocessResult
+
+- (instancetype)initWithExitCode:(int)exitCode
+                          stdout:(NSString *)stdout
+                           stderr:(NSString *)stderr
+                        timedOut:(BOOL)timedOut
+                    spawnFailed:(BOOL)spawnFailed
+                     spawnError:(int)spawnError {
+    self = [super init];
+    if (self) {
+        _exitCode = exitCode;
+        _stdout = [stdout copy] ?: @"";
+        _stderr = [stderr copy] ?: @"";
+        _timedOut = timedOut;
+        _spawnFailed = spawnFailed;
+        _spawnError = spawnError;
+    }
+    return self;
+}
+
+@end
+
+@implementation WCSubprocess
+
++ (WCSubprocessResult *)runExecutable:(NSString *)path
+                           arguments:(NSArray<NSString *> *)arguments
+                        rootPersona:(BOOL)rootPersona
+                             timeout:(NSTimeInterval)timeout
+                         environment:(NSDictionary<NSString *, NSString *> *)environment
+                            onOutput:(WCSubprocessOutputHandler)onOutput
+                   cancellationToken:(WCCancelToken *)cancellationToken {
+    if (path.length == 0) {
+        return [[WCSubprocessResult alloc] initWithExitCode:-200
+                                                   stdout:@""
+                                                    stderr:@"empty executable path"
+                                                 timedOut:NO

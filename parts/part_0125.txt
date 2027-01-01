@@ -1,0 +1,12 @@
+(b/"plan-hybrid-template.json").write_text(json.dumps(j,indent=2))
+PY
+python3 - "$BUILD/plan-hybrid-template.json" "$SCRIPT_DIR/fixtures/mock_patch_helper.sh" "$BUILD/engine" <<'PY'
+import json,sys,pathlib
+plan=pathlib.Path(sys.argv[1]); helper=pathlib.Path(sys.argv[2]); engine=pathlib.Path(sys.argv[3])
+j=json.loads(plan.read_text())
+j["patchHelperPath"]=str(helper)
+j["enginePackPath"]=str(engine)
+j["allowLowDiskReserveForTests"]=True
+plan.write_text(json.dumps(j,indent=2))
+PY
+rm -rf "$BUILD/hybrid-work" "$BUILD/hybrid.ipa"

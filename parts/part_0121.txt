@@ -1,0 +1,42 @@
+"$BUILD/whale_core_cli" validate "$BUILD/out.ipa" > "$BUILD/validate.json"
+python3 - "$BUILD/validate.json" <<'PY'
+import json,sys
+j=json.load(open(sys.argv[1]))
+assert j["passed"] is True, j
+assert j["machOCount"] == 5 and j["signedMachOCount"] == 5
+print("CLI validate passed")
+PY
+
+"$BUILD/whale_core_cli" probe-ipa "$BUILD/out.ipa" > "$BUILD/probe.json"
+python3 - "$BUILD/probe.json" <<'PY'
+import json,sys
+j=json.load(open(sys.argv[1]))
+assert j["ok"] is True, j
+assert j["bundleId"] == "com.whale.test", j
+assert j["minOSPlist"] == "15.0", j
+assert "arm64" in j["archs"], j
+print("probe-ipa passed:", j["bundleId"], j["minOSPlist"], j["archs"])
+PY
+
+if [ -f "$FIX/Example.fat" ]; then
+    rm -rf "$BUILD/fat-src"
+    python3 "$SCRIPT_DIR/make_fixtures.py" ipa \
+        --main "$FIX/Example.fat" --plugin "$FIX/libInjected.dylib" \
+        --out "$BUILD/fat-src" >/dev/null
+    "$BUILD/whale_core_cli" probe-ipa "$BUILD/fat-src/Example.ipa" > "$BUILD/fat-probe.json"
+    python3 - "$BUILD/fat-probe.json" <<'PY'
+import json,sys
+j=json.load(open(sys.argv[1]))
+assert j["ok"] is True, j
+assert "arm64" in j["archs"] and "arm64e" in j["archs"], j["archs"]
+assert j["minOSMachOMax"] == "15.0.0", j
+assert j["cryptidCount"] == 0, j
+main=next(x for x in j["machOMinOSList"] if x["path"] == "Example")
+assert {s["arch"] for s in main["slices"]} == {"arm64", "arm64e"}, main
+assert main["minOS"] == "15.0.0", main
+print("fat probe aggregation passed:", j["archs"], j["minOSMachOMax"])
+PY
+fi
+
+echo "== independent Mach-O header cross-check =="
+rm -rf "$BUILD/verify"

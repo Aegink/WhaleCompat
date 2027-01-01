@@ -1,0 +1,29 @@
+                                       userInfo:@{NSLocalizedDescriptionKey: @"no LC_VERSION_MIN_IPHONEOS or LC_BUILD_VERSION found"}];
+        }
+        return nil;
+    }
+
+    uint32_t major = (maxVersion >> 16) & 0xFFFF;
+    uint32_t minor = (maxVersion >> 8) & 0xFF;
+    uint32_t patch = maxVersion & 0xFF;
+    if (patch == 0) {
+        return [NSString stringWithFormat:@"%u.%u", major, minor];
+    }
+    return [NSString stringWithFormat:@"%u.%u.%u", major, minor, patch];
+}
+
++ (NSComparisonResult)compareVersion:(NSString *)a toVersion:(NSString *)b {
+    NSArray<NSString *> *aParts = [a componentsSeparatedByString:@" ."];
+    NSArray<NSString *> *bParts = [b componentsSeparatedByString:@" ."];
+    NSUInteger count = MAX(aParts.count, bParts.count);
+
+    for (NSUInteger i = 0; i < count; i++) {
+        NSInteger av = i < aParts.count ? aParts[i].integerValue : 0;
+        NSInteger bv = i < bParts.count ? bParts[i].integerValue : 0;
+        if (av < bv) return NSOrderedAscending;
+        if (av > bv) return NSOrderedDescending;
+    }
+    return NSOrderedSame;
+}
+
+@end

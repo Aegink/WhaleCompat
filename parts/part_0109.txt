@@ -1,0 +1,42 @@
+        is64 = YES;
+    } else if (magic == MH_CIGAM_64) {
+        is64 = YES;
+        swap = YES;
+    } else {
+        return 0;
+    }
+
+    NSUInteger headerSize = is64 ? sizeof(struct mach_header_64) : sizeof(struct mach_header);
+    if (size < headerSize + 8) return 0;
+
+    uint32_t ncmds = WCReadUInt32(base + 16, swap);
+    uint32_t sizeofcmds = WCReadUInt32(base + 20, swap);
+    NSUInteger commandsEnd = headerSize + sizeofcmds;
+    if (commandsEnd > size) return 0;
+
+    NSUInteger offset = headerSize;
+    for (uint32_t i = 0; i < ncmds && offset + 8 <= commandsEnd; i++) {
+        uint32_t cmd = WCReadUInt32(base + offset, swap);
+        uint32_t cmdSize = WCReadUInt32(base + offset + 4, swap);
+        if (cmdSize < 8 || offset + cmdSize > commandsEnd) break;
+
+        if ((cmd == LC_ENCRYPTION_INFO_64 && cmdSize >= 24) ||
+            (cmd == LC_ENCRYPTION_INFO && cmdSize >= 20)) {
+            return WCReadUInt32(base + offset + 16, swap);
+        }
+        offset += cmdSize;
+    }
+    return 0;
+}
+
++ (BOOL)isEncryptedMachOAtPath:(NSString *)path {
+    NSData *data = [NSData dataWithContentsOfFile:path
+                                          options:NSDataReadingMappedIfSafe
+                                            error:nil];
+    if (!data || data.length < sizeof(struct fat_header)) return NO;
+
+    const uint8_t *bytes = data.bytes;
+    uint32_t magic = WCReadUInt32(bytes, NO);
+    if (magic == FAT_MAGIC || magic == FAT_CIGAM) {
+        BOOL bigEndian = (magic == FAT_MAGIC);
+        uint32_t count = WCReadUInt32(bytes + 4, bigEndian);
