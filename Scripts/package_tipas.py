@@ -252,15 +252,15 @@ Build configuration:
   tracked {tracked_dir} source directory (never the git-ignored
   Vendor/ldid cache). The exact command is:
 
-    xcrun --sdk iphoneos clang++ \\\\
-      -arch arm64 \\\\
-      -isysroot "$(xcrun --sdk iphoneos --show-sdk-path)" \\\\
-      -miphoneos-version-min=15.0 \\\\
-      -O2 -std=c++17 \\\\
-      -DLDID_NOSMIME -DLDID_NOPLIST \\\\
-      -I {tracked_dir} \\\\
-      {tracked_dir}/ldid.cpp \\\\
-      -framework CoreFoundation \\\\
+    xcrun --sdk iphoneos clang++ \\
+      -arch arm64 \\
+      -isysroot "$(xcrun --sdk iphoneos --show-sdk-path)" \\
+      -miphoneos-version-min=15.0 \\
+      -O2 -std=c++17 \\
+      -DLDID_NOSMIME -DLDID_NOPLIST \\
+      -I {tracked_dir} \\
+      {tracked_dir}/ldid.cpp \\
+      -framework CoreFoundation \\
       -o ldid
 
   If a future pinned version factors lookup2.c out of ldid.cpp,
@@ -308,7 +308,7 @@ def stage_legal_files(app_bundle: Path) -> List[str]:
 
     for source_name, destination_name in [
         ("LICENSE", "LICENSE"),
-        ("THIRD_PARTY_NOTICES.md", "THIRD_PARTY_NOTICES.md"),
+        ("THIRD_PARTY_NOTICES.md", "THIRD-PARTY_NOTICES.md"),
     ]:
         source = ROOT / source_name
         if source.exists():
