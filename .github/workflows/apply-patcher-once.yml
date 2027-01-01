@@ -1,4 +1,4 @@
-name: Apply XPC Alias Helper Fix
+name: Run Verified XPC Patch
 on:
   push:
     branches:
@@ -12,25 +12,24 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 0
-      - name: Apply XPC alias fix and push
+      - name: Fetch and apply verified patch
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("Scripts/roothelper/build_install_helper.py")
-          s = p.read_text()
-          old_block = (
-              "    converted, n = re.subn(pattern, _repl, text)\n"
-              "    if n == 0:\n"
-              "        return source\n"
-          )
-          new_block = (
-              "    converted, n = re.subn(pattern, _repl, text)\n"
-              "    if 'xpc_connection_create_mach_service' in converted:\n"
-              "        alias_decl = \"extern void *whale_xpc_conn_create_mach_svc(const char *, void *, unsigned long long) __asm__(\\\"_xpc_connection_create_mach_service\\\");\\n\"\n"
-              "        converted = alias_decl + converted.replace(\"xpc_connection_create_mach_service\", \"whale_xpc_conn_create_mach_svc\")\n"
-              "        n = max(n, 1)\n"
-              "    if n == 0:\n"
-              "        return source\n"
-          )
-          PY
+          curl -fsSL https://raw.githubusercontent.com/Aegink/WhaleCompat/858060c08597250cef74506565f5f9f19c5953dc/.github/workflows/apply-patcher-once.yml -o /tmp/w.yml
+          python3 - <<'EOF'
+          lines = open("/tmp/w.yml").read().splitlines()
+          i = next(k for k, l in enumerate(lines) if "python3 - <<'PY'" in l)
+          body = []
+          for l in lines[i+1:]:
+              s = l.strip()
+              if s == "PY":
+                  break
+              body.append(l[10:] if l.startswith("          ") else l)
+          open("/tmp/p.py", "w").write("\n".join(body) + "\n")
+          EOF
+          python3 /tmp/p.py
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions@users.noreply.github.com"
+          git commit -am "Link AMFI mach service via asm alias"
+          git fetch origin main
+          git rebase origin/main || true
+          git push origin HEAD:main
