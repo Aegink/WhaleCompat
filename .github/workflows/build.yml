@@ -77,6 +77,8 @@ jobs:
               raise SystemExit('no Xcode_*.app found')
           print(f'DEVELOPER_DIR={chosen[0]}/Contents/Developer')
           PY
+          export DEVELOPER_DIR="$(grep '^DEVELOPER_DIR=' "$GITHUB_ENV" | tail -n 1 | cut -d= -f2-)"
+          echo "Using DEVELOPER_DIR=$DEVELOPER_DIR"
           echo "$DEVELOPER_DIR/usr/bin" >> "$GITHUB_PATH"
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-path
@@ -288,7 +290,7 @@ jobs:
             dist/SHA256SUMS.txt
             dist/ldid-corresponding-source.tar.gz
             dist/THIRD-PARTY-LICENSES.tar.gz
-            THIRD_PARTY_NOTICES.md
+            dist/THIRD-PARTY-SOURCE.txt
             Licenses/GPL-3.0.txt
             Licenses/AGPL-3.0-ldid-COPYING.txt
 
