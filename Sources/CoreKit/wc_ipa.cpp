@@ -577,7 +577,8 @@ Json run_conversion(const ConvertOptions& opt){
     string appName=base_name(app);
     if(auto r=create_zip(app,tmpOut,"Payload/"+appName);!r)return Json{{"ok",false},{"error","打包失败: "+r.error}};
     if(rename(tmpOut.c_str(),out.c_str())!=0) return Json{{"ok",false},{"error","原子 rename 输出失败"}};
-    if(geteuid()==0){ for(auto&f:list_files(app,true)) chmod(f.c_str(),0644); for(auto&d:list_dirs(app)) chmod(d.c_str(),0755); }
+    // Note: create_zip enforces a+rX (0755 dirs / 0755 or 0644 files, S_IFDIR/S_IFREG
+    // bits, Unix version-made-by) regardless of euid, so non-root conversion is safe.
     Json res=Json::object(); res.set("ok",true); res.set("passed",true); res.set("outputIPA",out); res.set("validation",vj); res.set("injections",inj.at("injections"));
     res.set("entitlementsRemovedKeys",removedKeysJson);
     res.set("entitlementsCleanSummary",entSummary);
