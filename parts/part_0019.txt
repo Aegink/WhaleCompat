@@ -1,0 +1,37 @@
+        if actual.lower() != str(expected).lower():
+            report["hashMismatch"].append(rel)
+            report["errors"].append(
+                f"SHA-256 mismatch for {rel}: expected {expected}, actual {actual}"
+            )
+
+    # Required iOS 16 flat layout.
+    for name in REQUIRED_DATA:
+        rel = f"data/{name}"
+        if rel not in files or not (pack_dir / rel).is_file():
+            report["errors"].append(f"required iOS16 resource missing: {rel}")
+    if "libraries/EncoreApps16.dylib" not in files or not (
+        pack_dir / "libraries/EncoreApps16.dylib"
+    ).is_file():
+        report["errors"].append(
+            "required iOS16 resource missing: libraries/EncoreApps16.dylib"
+        )
+
+    # Every 17.x directory shipped must be self-contained.
+    for child in sorted(pack_dir.iterdir()):
+        if child.is_dir() and VERSION_RE.match(child.name):
+            for name in REQUIRED_DATA:
+                rel = f"{child.name}/data/{name}"
+                if not (pack_dir / rel).is_file():
+                    report["errors"].append(
+                        f"required iOS17 resource missing: {rel}"
+                    )
+            compat = child / "libraries/EncoreApps16.dylib"
+            if not compat.is_file():
+                report["errors"].append(
+                    f"required iOS17 resource missing: {child.name}/libraries/EncoreApps16.dylib"
+                )
+
+    # Unlisted regular files (excluding manifest itself).
+    for p in pack_dir.rglob("*"):
+        if not p.is_file():
+            continue

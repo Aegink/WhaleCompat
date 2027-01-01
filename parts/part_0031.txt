@@ -1,0 +1,43 @@
+        if sdk_path:
+            cmd.extend(["-isysroot", str(sdk_path)])
+        for include in include_dirs:
+            if include.exists():
+                cmd.extend(["-I", str(include)])
+        for lib in lib_dirs:
+            if lib.exists():
+                cmd.extend(["-L", str(lib)])
+        cmd.extend(pkg_config_flags)
+        cmd.extend(args.extra_cflag)
+
+        if source.name == "main.m" and source.parent == vendor / "RootHelper":
+            # Official main() becomes trollstore_root_main().  The wrapper's
+            # own main is in WCInstallHelperExtra.m.
+            cmd.append("-Dmain=trollstore_root_main")
+
+        cmd.extend(["-c", str(source), "-o", str(obj)])
+        compile_commands.append(cmd)
+
+    link_cmd = [
+        "xcrun", "--sdk", sdk_name, "clang",
+        "-arch", args.arch,
+        f"-miphoneos-version-min={args.minos}",
+        "-fobjc-arc",
+        # ChOma is an ObjC-capable static archive; force category/class
+        # loading so no category is dropped by the dead-stripping linker.
+        "-ObjC",
+    ]
+    if sdk_path:
+        link_cmd.extend(["-isysroot", str(sdk_path)])
+
+    # Object files MUST precede libraries for the static linker's
+    # left-to-right symbol resolution.
+    link_cmd.extend(str(obj) for obj in object_files)
+
+    for lib in lib_dirs:
+        if lib.exists():
+            link_cmd.extend(["-L", str(lib)])
+
+    for framework in PUBLIC_FRAMEWORKS:
+        link_cmd.extend(["-framework", framework])
+    if sdk_path:
+        private_frameworks = sdk_path / "System" / "Library" / "PrivateFrameworks"

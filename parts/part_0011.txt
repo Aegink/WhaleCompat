@@ -1,0 +1,43 @@
+                    shutil.copyfile(src, target)
+            elif m.isfile():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                src = tf.extractfile(m)
+                if src is None:
+                    continue
+                with src, target.open("wb") as out:
+                    shutil.copyfileobj(src, out)
+                if m.mode & 0o111:
+                    target.chmod(0o755)
+                else:
+                    target.chmod(0o644)
+    return root
+
+
+# ---------------------------------------------------------------------------
+# Deb path -> Engine Pack layout
+# ---------------------------------------------------------------------------
+
+def strip_jailbreak_prefix(rel: str) -> str:
+    rel = rel.lstrip("./")
+    for prefix in ("var/jb/", "/var/jb/"):
+        if rel.startswith(prefix):
+            rel = rel[len(prefix):]
+    return rel
+
+
+def map_member(deb_rel: str) -> str | None:
+    """Return the Engine Pack relative path, or None to ignore."""
+    rel = strip_jailbreak_prefix(deb_rel)
+
+    if rel.startswith("usr/share/doc/encore-lite/"):
+        rest = rel[len("usr/share/doc/encore-lite/"):]
+        return f"licenses/{rest}" if rest else None
+
+    if rel.startswith("usr/share/encore-lite/"):
+        rest = rel[len("usr/share/encore-lite/"):]
+        parts = rest.split("/")
+        if parts and VERSION_DIR_RE.match(parts[0]):
+            ver, tail = parts[0], "/".join(parts[1:])
+            return f"{ver}/data/{tail}" if tail else None
+        return f"data/{rest}" if rest else None
+

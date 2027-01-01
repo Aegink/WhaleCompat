@@ -1,0 +1,35 @@
+        if crypto_a.is_file():
+            print(f"[install-helper] dry-run: will link {crypto_a}")
+        else:
+            print(
+                f"[install-helper] dry-run: {crypto_a} not present yet; "
+                "the link line assumes it exists after fetch_deps"
+            )
+        return
+    if not crypto_a.is_file():
+        raise SystemExit(
+            f"ChOma iOS static libcrypto.a not found: {crypto_a}\n"
+            "Run Scripts/fetch_deps.py / vendor_roothelper.py and ensure "
+            "Vendor/TrollStore/ChOma/external/ios/libcrypto.a is present."
+        )
+    # Confirm the archive contains an arm64 slice using the macOS-host tool
+    # (xcrun lipo); llvm-lipo may report mixed IR/Mach-O members, which is
+    # normal for a fat/bitcode archive, so only the arch presence is asserted.
+    lipo = shutil_which("lipo") or (
+        "/usr/bin/lipo" if Path("/usr/bin/lipo").exists() else None
+    )
+    if lipo:
+        result = subprocess.run(
+            [lipo, "-archs", str(crypto_a)], text=True, capture_output=True
+        )
+        if result.returncode != 0:
+            # Some thin bitcode archives reject -archs; fall back to `file`.
+            file_result = subprocess.run(
+                ["file", str(crypto_a)], text=True, capture_output=True
+            )
+            if "arm64" not in file_result.stdout:
+                raise SystemExit(
+                    f"cannot confirm arm64 in {crypto_a}: "
+                    f"{result.stderr.strip() or file_result.stdout}"
+                )
+        elif "arm64" not in result.stdout:

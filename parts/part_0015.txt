@@ -1,0 +1,46 @@
+        root = extract_data_tar(deb_path, work)
+        files = materialize_and_copy(root, out)
+
+    if not files:
+        raise FetchError("no resource files were mapped from data.tar", code=5)
+
+    # Required core resources (the patcher refuses to run without these).
+    required = [
+        "libraries/EncoreApps16.dylib",
+        "data/catalog.tsv",
+        "data/forced.txt",
+        "data/split-overlays.txt",
+    ]
+    missing = [r for r in required if r not in files]
+    if missing:
+        raise FetchError(
+            "mapped pack is missing required files: " + ", ".join(missing),
+            code=5,
+        )
+
+    manifest = {
+        "schemaVersion": 1,
+        "engineId": f"encore-{args.version}",
+        "version": args.version,
+        "upstreamCommit": UPSTREAM_COMMIT,
+        "debVersion": args.version,
+        "debSHA256": deb_sha,
+        "arch": args.arch,
+        "helperApiMin": HELPER_API_MIN,
+        "helperApiMax": HELPER_API_MAX,
+        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "source": {
+            "packagesUrl": args.packages_url if not args.deb_file else None,
+            "repoBase": args.repo_base,
+            "debFile": str(deb_path),
+            "downloaded": downloaded,
+            "filename": (stanza or {}).get("filename"),
+        },
+        "files": dict(sorted(files.items())),
+    }
+    manifest_path = out / "manifest.json"
+    tmp_manifest = manifest_path.with_suffix(".json.tmp")
+    tmp_manifest.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )

@@ -1,0 +1,58 @@
+  python3 fetch_engine_pack.py --version 0.6.9 --out EnginePack069
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+DEFAULT_VERSION = "0.6.10"
+DEFAULT_ARCH = "iphoneos-arm64"
+DEFAULT_PACKAGE = "dev.px86.encore-lite"
+DEFAULT_PACKAGES_URL = "https://repo.px86.dev/Packages"
+DEFAULT_REPO_BASE = "https://repo.px86.dev/"
+UPSTREAM_COMMIT = "21b9b75374254f456eb44e32f0ff9b6282a5fef8"
+HELPER_API_MIN = 1
+HELPER_API_MAX = 1
+
+VERSION_DIR_RE = re.compile(r"^\d+\.\d+$")
+
+
+class FetchError(RuntimeError):
+    def __init__(self, message: str, code: int = 1):
+        super().__init__(message)
+        self.code = code
+
+
+# ---------------------------------------------------------------------------
+# Debian Packages index
+# ---------------------------------------------------------------------------
+
+def parse_packages(text: str) -> list[dict[str, str]]:
+    """Parse a Debian Packages file into stanzas.
+
+    Continuation lines (starting with whitespace) are folded into the
+    preceding field.  The index is NOT treated as ordered-by-version; callers
+    select by exact Package/Version/Architecture.
+    """
+    stanzas: list[dict[str, str]] = []
+    current: dict[str, str] = {}
+    last_key = None
+    for raw in text.splitlines():
+        if not raw.strip():
+            if current:
+                stanzas.append(current)

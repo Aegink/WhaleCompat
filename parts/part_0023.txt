@@ -1,0 +1,45 @@
+def read_macho_minos(path: Path) -> str | None:
+    """Read the highest LC_BUILD_VERSION/LC_VERSION_MIN_IPHONEOS minOS.
+
+    This is intentionally minimal and supports thin and fat Mach-O files.
+    """
+    data = path.read_bytes()
+    if len(data) < 32:
+        return None
+
+    def u32(offset: int, big: bool = False) -> int:
+        value = struct.unpack_from(">I" if big else "<I", data, offset)[0]
+        return value
+
+    def parse_slice(offset: int, size: int) -> int:
+        if offset + 32 > len(data) or size < 32:
+            return 0
+        magic = u32(offset)
+        if magic in (0xCAFEBABE, 0xBEBAFECA):
+            return 0
+        is64 = magic in (0xFEEDFACF, 0xCFFAEDFE)
+        header_size = 32 if is64 else 28
+        ncmds = u32(offset + 16)
+        sizeofcmds = u32(offset + 20)
+        end = offset + header_size + sizeofcmds
+        if end > len(data):
+            return 0
+
+        cmd_offset = offset + header_size
+        highest = 0
+        for _ in range(ncmds):
+            if cmd_offset + 8 > end:
+                break
+            cmd = u32(cmd_offset)
+            cmd_size = u32(cmd_offset + 4)
+            if cmd_size < 8 or cmd_offset + cmd_size > end:
+                break
+            if cmd == 0x32 and cmd_size >= 20:  # LC_BUILD_VERSION
+                highest = max(highest, u32(cmd_offset + 12))
+            elif cmd == 0x25 and cmd_size >= 16:  # LC_VERSION_MIN_IPHONEOS
+                highest = max(highest, u32(cmd_offset + 8))
+            cmd_offset += cmd_size
+        return highest
+
+    magic = u32(0)
+    if magic in (0xCAFEBABE, 0xBEBAFECA):

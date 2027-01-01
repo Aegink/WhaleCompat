@@ -1,0 +1,38 @@
+        raw_name = header[0:16].decode("ascii", "replace").strip()
+        try:
+            size = int(header[48:58].decode("ascii").strip())
+        except ValueError:
+            raise FetchError("corrupt ar header size", code=5)
+        payload_start = pos + 60
+        payload = data[payload_start:payload_start + size]
+        if len(payload) < size:
+            raise FetchError("truncated ar member", code=5)
+        if raw_name == "//":
+            long_names = payload
+        elif raw_name.startswith("#1/"):
+            # BSD long name: first 4 bytes are the name length.
+            nlen = int(raw_name[3:])
+            name = payload[:nlen].split(b"\x00", 1)[0].decode("utf-8", "replace")
+            members[name] = payload[nlen:]
+        else:
+            name = raw_name
+            if name.endswith("/"):
+                name = name[:-1]
+            if name.startswith("/") and name[1:].isdigit():
+                # GNU long name reference: "/<offset>/"
+                off = int(name[1:].rstrip("/"))
+                end = long_names.find(b"/\n", off)
+                if end == -1:
+                    end = len(long_names)
+                name = long_names[off:end].decode("utf-8", "replace")
+            members[name] = payload
+        pos = payload_start + size + (size & 1)  # 2-byte alignment + newline
+    return members
+
+
+def _decompress_zstd(raw: bytes) -> bytes:
+    """Decompress a single-frame .zst payload.
+
+    Prefer the ``zstandard`` Python module, then the ``zstd`` CLI, then a
+    streaming ctypes binding to libzstd.  Raise FetchError if none works.
+    """
