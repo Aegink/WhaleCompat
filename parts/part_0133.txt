@@ -1,0 +1,9 @@
+python3 "$SCRIPT_DIR/make_plist_fixtures.py" "$WORK/plist-fixtures"
+"$CXX" -std=c++17 -O2 -DWC_HOST_TESTS_ENABLED=1 -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable \
+    -I"$COREKIT" \
+    "$COREKIT"/wc_*.cpp \
+    "$SCRIPT_DIR/test_plist_bundleid.cpp" \
+    "${HOST_LIBS[@]}" -o "$WORK/test_plist_bundleid"
+"$WORK/test_plist_bundleid" "$MACHO" "$WORK/plist-run" "$WORK/plist-fixtures"
+
+exit $RC

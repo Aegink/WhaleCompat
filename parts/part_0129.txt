@@ -1,0 +1,41 @@
+# Symlink pivot: link points outside, then a file is written through it.
+outside = os.path.join(os.path.dirname(F), 'attacker-outside')
+os.makedirs(outside, exist_ok=True)
+write_zip(os.path.join(F,'z_symlink_pivot.zip'), [
+    (b'dir_link', outside.encode(), 0o777, 'symlink'),
+    (b'dir_link/pwned.txt', b'pwned', 0o644, 'file'),
+])
+
+# Internal relative symlink that stays inside the root.
+write_zip(os.path.join(F,'z_symlink_internal.zip'), [
+    (b'B/lib.dylib', b'LIB', 0o755, 'file'),
+    (b'A/Frameworks/L', b'B/lib.dylib', 0o777, 'symlink'),
+])
+
+# Escaping symlinks (absolute + relative traversal).
+write_zip(os.path.join(F,'z_symlink_escape.zip'), [
+    (b'evil_abs', b'/etc/passwd', 0o777, 'symlink'),
+    (b'evil_rel', b'../../outside', 0o777, 'symlink'),
+])
+
+# setuid regular executable.
+write_zip(os.path.join(F,'z_setuid.zip'), [
+    (b'setuid_bin', b'#!/bin/sh\n', 0o4755, 'file'),
+])
+
+# Decompression bomb: 20 MiB of zeros compressed to a tiny gzip stream.
+with open(os.path.join(F,'bomb.gz'), 'wb') as f:
+    f.write(gzip.compress(b'\x00' * (20*1024*1024), compresslevel=9))
+
+# Plugin package with a traversing pluginId.
+plugin_json = b'{"pluginId":"../../escaped-plugin","entry":"x.dylib"}'
+write_zip(os.path.join(F,'plugin_evil_id.zip'), [
+    (b'plugin.json', plugin_json, 0o644, 'file'),
+    (b'x.dylib', b'MACH', 0o755, 'file'),
+])
+
+# --- TAR fixtures (tarfile) ---
+def tar_add(tf, name, data=b'', type=tarfile.REGTYPE, linkname='', mode=0o644):
+    ti = tarfile.TarInfo(name)
+    ti.size = len(data) if type == tarfile.REGTYPE else 0
+    ti.type = type

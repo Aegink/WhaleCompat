@@ -1,0 +1,56 @@
+      lastKnownFileType = sourcecode.swift;
+      name = DiagnosticsService.swift;
+      path = DiagnosticsService.swift;
+      sourceTree = "<group>";
+    };
+			76A9F51465B95534BF61EC23 = {
+      isa = PBXGroup;
+      children = (
+        A3D9B28ED507B8EE8C4F419C,
+      );
+      path = Models;
+      sourceTree = "<group>";
+    };
+			7ACD44ABF1D9F2FFC881F647 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.c.h;
+      name = WCXZExtract.h;
+      path = WCXZExtract.h;
+      sourceTree = "<group>";
+    };
+			7ADE71700E9404B10E13B577 = {
+      isa = XCConfigurationList;
+      buildConfigurations = (
+        58B923851A6DC2AF2479E88C,
+        B120543165201CD01FE38942,
+      );
+      defaultConfigurationIsVisible = 0;
+      defaultConfigurationName = Release;
+    };
+			7CBBCA630852E6AB987362A0 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.c.h;
+      name = wc_sign.h;
+      path = wc_sign.h;
+      sourceTree = "<group>";
+    };
+			7E083F40E6EDF2FB1C64E6CB = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = WorkspacesView.swift;
+      path = WorkspacesView.swift;
+      sourceTree = "<group>";
+    };
+			8155C7C957C5C65F71B2C890 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = CrashIPSAnalyzer.swift;
+      path = CrashIPSAnalyzer.swift;
+      sourceTree = "<group>";
+    };
+			8155FB210CC32E6C4293F72E = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = Models.swift;
+      path = Models.swift;
+      sourceTree = "<group>";

@@ -1,0 +1,15 @@
+    Plist np; np.root = *Json::parse(R"({\"CFBundleExecutable\":\"TestApp\",\"MinimumOSVersion\":\"15.0\"})");
+    np.write_file(noBidDir + "/Payload/N.app/Info.plist");
+    sign_macho_file(noBidDir + "/Payload/N.app/TestApp", readEntXml(gRoot + "/fixtures/clean_ent.plist"), "TestApp", "");
+    create_zip(noBidDir + "/Payload", gRoot + "/nobid.ipa");
+    Json rNoBid = runPlan(gRoot + "/nobid.ipa", "nobid", basePlan);
+    ck(!rNoBid.boolean("ok", true) && rNoBid.integer("code") == 31, "missing CFBundleIdentifier fails closed with code 31");
+
+    // 4. Full sibling conversion pipeline: bundle IDs + application-identifier + cleaning + no sidecars.
+    string sibIpa = makeApp("sibling-app", "com.example.app", gRoot + "/fixtures/normal_info.xml.plist", macho, gRoot + "/fixtures/main_ent.plist", true);
+    string sibPlanStr = R"({\"mode\":\"directInject\",\"targetMinOS\":\"15.0\",\"modifyMachOMinOS\":false,\"allowLowDiskReserveForTests\":true,\"bundleIdStrategy\":{\"mode\":\"sibling\",\"newBundleId\":\"com.example.app.whale\"},\"extensionPolicy\":{\"unknownExtension\":\"keep\"},\"entitlements\":{\"stripGetTaskAllow\":true,\"stripPlatformApplication\":true,\"stripRunUnsignedCode\":true},\"injections\":[],\"plugins\":[],\"rpathAdds\":[]})";
+    Json sibRes = runPlan(sibIpa, "sib", sibPlanStr);
+    if (!sibRes.boolean("ok", false)) std::cerr << sibRes.dump(0).substr(0, 500) << "\n";
+    ck(sibRes.boolean("ok", false), "sibling run_conversion succeeds");
+    ck(sibRes.at("entitlementsRemovedKeys").is_array() && sibRes.at("entitlementsRemovedKeys").arr.size() >= 4,
+       "result contains non-empty entitlementsRemovedKeys summary");

@@ -1,0 +1,55 @@
+      lastKnownFileType = sourcecode.c.h;
+      name = WhaleCore.h;
+      path = WhaleCore.h;
+      sourceTree = "<group>";
+    };
+			49689BEF96A58EFD6772B6DF = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = HistoryStore.swift;
+      path = HistoryStore.swift;
+      sourceTree = "<group>";
+    };
+			4B9D2E3A9030B55DEA8AAB62 = {
+      isa = PBXNativeTarget;
+      buildConfigurationList = 7ADE71700E9404B10E13B577;
+      buildPhases = (
+        1CDF2F71A52B082132B04DFF,
+        CF5BDB0BEAFE176F9629192A,
+        C02F1309AF4906C92F1EAD44,
+      );
+      buildRules = ();
+      dependencies = ();
+      name = WhaleCompat;
+      productName = WhaleCompat;
+      productReference = A1184C93B34BDD4B827675B6;
+      productType = com.apple.product-type.application;
+    };
+			4D89D1D8BD1AF7CA35B396A8 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = SafetyPolicyExtra.swift;
+      path = SafetyPolicyExtra.swift;
+      sourceTree = "<group>";
+    };
+			4F521BF3122710D9DC4E9CF0 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.c.h;
+      name = wc_plugin.h;
+      path = wc_plugin.h;
+      sourceTree = "<group>";
+    };
+			51293DDB33A613F32FA6D183 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.cpp.cpp;
+      name = wc_common.cpp;
+      path = wc_common.cpp;
+      sourceTree = "<group>";
+    };
+			5151B46607EBC8890D8DFCC2 = {
+      isa = PBXGroup;
+      children = (
+        A1184C93B34BDD4B827675B6,
+      );
+      path = Products;
+      sourceTree = "<group>";
