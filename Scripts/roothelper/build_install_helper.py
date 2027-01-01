@@ -543,12 +543,8 @@ def main(argv: list[str] | None = None) -> int:
 
     for framework in PUBLIC_FRAMEWORKS:
         link_cmd.extend(["-framework", framework])
-    if sdk_path:
-        private_frameworks = sdk_path / "System" / "Library" / "PrivateFrameworks"
-        if private_frameworks.exists():
-            link_cmd.extend(["-F", str(private_frameworks)])
-    for framework in PRIVATE_FRAMEWORKS:
-        link_cmd.extend(["-framework", framework])
+    # Private frameworks on modern iPhoneOS SDKs lack .tbd stubs; bind dynamically.
+    link_cmd.extend(["-Wl,-undefined,dynamic_lookup"])
 
     # libarchive resolves from the iPhoneOS SDK (system libarchive.tbd).
     # libcrypto is the ChOma-bundled OpenSSL 3.2.1 iOS static archive
