@@ -234,11 +234,11 @@ else
     --set "upstream=$PATCH_WORK/Encore-Lite" \
     --set "work=$PATCH_WORK/build" \
     --set "output=$HELPER_OUT/patch-helper-build" \
-    "${ENGINE_DIR_ARGS[@]}" \
+    "${ENGINE_DIR_ARGS[@]+"${ENGINE_DIR_ARGS[@]}"}" \
     --set "sdk=$SDK" \
     --set "minos=15.0" \
     --set "archs=arm64" \
-    "${PATCH_ENT_ARGS[@]}" \
+    "${PATCH_ENT_ARGS[@]+"${PATCH_ENT_ARGS[@]}"}" \
     --run
   require_file "$HELPER_OUT/patch-helper-build/patch-helper"
   cp "$HELPER_OUT/patch-helper-build/patch-helper" "$HELPER_OUT/patch-helper"
@@ -276,7 +276,7 @@ else
     --set "sdk=$SDK" \
     --set "minos=15.0" \
     --set "arch=arm64" \
-    "${INSTALL_ENT_ARGS[@]}" \
+    "${INSTALL_ENT_ARGS[@]+"${INSTALL_ENT_ARGS[@]}"}" \
     --run
   require_file "$HELPER_OUT/install-helper"
 fi
