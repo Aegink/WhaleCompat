@@ -1,0 +1,143 @@
+
+===== test.log (tail 300) =====
+
+{
+  "ok": true,
+  "objects": 124,
+  "existing": 59,
+  "missing": []
+}
+WhaleCompat integration verification: /Users/runner/work/WhaleCompat/WhaleCompat
+[1/8] Python syntax
+  PASS 11 Python files compile
+[2/8] Shell syntax
+  PASS all top-level Scripts/*.sh pass bash -n
+[3/8] YAML workflow/project
+  PASS project.yml parses as YAML
+  PASS .github/workflows/build.yml parses as YAML
+[4/8] Generated Xcode project
+  PASS all 59 referenced files exist
+  PASS 40 compile-source references; no Patcher/Helper main targets
+  PASS Debug and Release OTHER_LDFLAGS include -llzma
+  PASS all 4 pbxproj configurations target iOS 17.0
+  PASS all pbxproj configurations use Swift 5.0
+  PASS project settings include bridging header, search paths and C++17
+[5/8] Info.plist and entitlements
+  PASS Info.plist parses and minimum OS is 17.0
+  PASS Sources/App/WhaleCompat.entitlements has exactly 5 canonical keys
+[6/8] License and docs
+  PASS LICENSE contains GPL-3.0 header
+  PASS third-party notices cover required projects and exclusions
+  PASS package script enforces canonical entitlements and ldid source files
+  PASS third-party notices document ldid commit and GPLv3 §13 combination
+[7/8] Dependency pins and cross-module interfaces
+  PASS UPSTREAM-PINS.json parses and contains required commits
+  PASS Patcher fetch present
+  PASS Patcher build present
+  PASS Patcher apply present
+  PASS Patcher sources present
+  PASS RootHelper vendor present
+  PASS RootHelper build present
+[extra] CI/build/license-layout contract
+  PASS build.sh has no hardcoded sandbox fallback
+  PASS build.sh logs EnginePack bundling decision
+  PASS workflow uses macOS-compatible hashing
+  PASS package_tipas.py stages Resources/Licenses and signs inner-first
+  PASS all license/source/icon/ldid files present
+  PASS generated app icon present
+  PASS no unexpected source-tree symlinks
+[extra] CI release / shard contract
+  PASS concurrency cancels superseded runs
+  PASS source-check runs on ubuntu-latest
+  PASS source-check runs the three static checks via python3
+  PASS full macOS build is skipped on pull_request
+  PASS tipa-latest is a stable latest release on tag tipa-latest
+  PASS tipa-latest release covers push main and workflow_dispatch
+  PASS build.sh emits and hashes fixed-name tipa aliases
+  PASS release notes include coexist mode, safety defaults and commits
+  PASS THIRD_PARTY_NOTICES.md records exact ChOma commit
+  PASS package_tipas.py stages both notice filenames
+  PASS Makefile test-security includes app_runtime suite
+  PASS Swift runner self-creates Tests/swift/Engine with ln -sfn
+  PASS .gitignore covers zip/tipa/icon/Engine artifacts
+[8/8] Integration test self-check
+  PASS integration test directory compiles
+
+Summary
+  checks passed: 44
+  warnings: 0
+  errors: 0
+python3 Tests/integration/verify_project.py
+WhaleCompat integration verification: /Users/runner/work/WhaleCompat/WhaleCompat
+[1/8] Python syntax
+  PASS 11 Python files compile
+[2/8] Shell syntax
+  PASS all top-level Scripts/*.sh pass bash -n
+[3/8] YAML workflow/project
+  PASS project.yml parses as YAML
+  PASS .github/workflows/build.yml parses as YAML
+[4/8] Generated Xcode project
+  PASS all 59 referenced files exist
+  PASS 40 compile-source references; no Patcher/Helper main targets
+  PASS Debug and Release OTHER_LDFLAGS include -llzma
+  PASS all 4 pbxproj configurations target iOS 17.0
+  PASS all pbxproj configurations use Swift 5.0
+  PASS project settings include bridging header, search paths and C++17
+[5/8] Info.plist and entitlements
+  PASS Info.plist parses and minimum OS is 17.0
+  PASS Sources/App/WhaleCompat.entitlements has exactly 5 canonical keys
+[6/8] License and docs
+  PASS LICENSE contains GPL-3.0 header
+  PASS third-party notices cover required projects and exclusions
+  PASS package script enforces canonical entitlements and ldid source files
+  PASS third-party notices document ldid commit and GPLv3 §13 combination
+[7/8] Dependency pins and cross-module interfaces
+  PASS UPSTREAM-PINS.json parses and contains required commits
+  PASS Patcher fetch present
+  PASS Patcher build present
+  PASS Patcher apply present
+  PASS Patcher sources present
+  PASS RootHelper vendor present
+  PASS RootHelper build present
+[extra] CI/build/license-layout contract
+  PASS build.sh has no hardcoded sandbox fallback
+  PASS build.sh logs EnginePack bundling decision
+  PASS workflow uses macOS-compatible hashing
+  PASS package_tipas.py stages Resources/Licenses and signs inner-first
+  PASS all license/source/icon/ldid files present
+  PASS generated app icon present
+  PASS no unexpected source-tree symlinks
+[extra] CI release / shard contract
+  PASS concurrency cancels superseded runs
+  PASS source-check runs on ubuntu-latest
+  PASS source-check runs the three static checks via python3
+  PASS full macOS build is skipped on pull_request
+  PASS tipa-latest is a stable latest release on tag tipa-latest
+  PASS tipa-latest release covers push main and workflow_dispatch
+  PASS build.sh emits and hashes fixed-name tipa aliases
+  PASS release notes include coexist mode, safety defaults and commits
+  PASS THIRD_PARTY_NOTICES.md records exact ChOma commit
+  PASS package_tipas.py stages both notice filenames
+  PASS Makefile test-security includes app_runtime suite
+  PASS Swift runner self-creates Tests/swift/Engine with ln -sfn
+  PASS .gitignore covers zip/tipa/icon/Engine artifacts
+[8/8] Integration test self-check
+  PASS integration test directory compiles
+
+Summary
+  checks passed: 44
+  warnings: 0
+  errors: 0
+== toolchain ==
+Apple clang version 17.0.0 (clang-1700.0.13.5)
+Apple clang version 17.0.0 (clang-1700.0.13.5)
+== build real arm64 Mach-O fixtures ==
+ld: warning: -undefined dynamic_lookup is deprecated on iOS
+ld: warning: -undefined dynamic_lookup is deprecated on iOS
+ObjC fixture: /tmp/wc-corekit-tests/fixtures/libHover.dylib
+Fat fixture: /tmp/wc-corekit-tests/fixtures/Example.fat
+ld: warning: -undefined dynamic_lookup is deprecated on iOS
+ld: warning: -undefined dynamic_lookup is deprecated on iOS
+ld: Shared cache eligible dylibs cannot use '-undefined dynamic_lookup' or '-U' to find symbols. Remove these options or opt out of the shared cache using the build setting 'LD_SHARED_CACHE_ELIGIBLE=NO' (or linker flag '-not_for_dyld_shared_cache')
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+make: *** [test] Error 1
