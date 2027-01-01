@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	  WhaleCompat patch-helper entitlements (trimmed).
+
+	  The upstream tweak/patcher/entitlements.plist is meant for the rootless
+	  jailbreak package and includes platform-only / private entitlements:
+	    platform-application
+	    com.apple.private.security.no-container
+	    com.apple.private.security.storage.AppBundles
+	    com.apple.private.security.storage.AppDataContainers
+	    com.apple.private.usernotifications.bundle-identifiers
+	    com.apple.itunesstored.private
+	    keychain-access-groups = apple / com.apple.itunesstored
+
+	  patch-helper is an ad-hoc/TrollStore-signed executable launched by the
+	  outer app's shell persona (root).  Keeping platform-application and the
+	  itunesstored/keychain grants would make AMFI reject the signature for a
+	  non-platform binary.  Only the no-sandbox grant is needed so the helper
+	  can read the engine pack, the input IPA and write the converted output
+	  inside the app's shared/container paths.
+
+	  The final WhaleCompat.app and its extensions are signed separately by
+	  the CoreKit pipeline with the app's own entitlement set.
+	-->
+	<key>com.apple.private.security.no-sandbox</key>
+	<true/>
+</dict>
+</plist>
