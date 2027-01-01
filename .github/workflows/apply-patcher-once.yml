@@ -1,4 +1,4 @@
-name: Apply build.sh WhaleSim fix
+name: Apply Swift build fixes 1
 on:
   push:
     branches:
@@ -19,11 +19,9 @@ jobs:
           git checkout origin/upload/patcher-fix -- .ci_patch.py
           python3 .ci_patch.py
           rm .ci_patch.py
-          test "$(git hash-object Scripts/build.sh)" = "2be7807d395e0a92b143dba9a429b89d254ac0f1"
-          bash -n Scripts/build.sh
           git config user.name "github-actions[bot]"
           git config user.email "github-actions@users.noreply.github.com"
-          git commit -am "Compile WhaleSimConfig.c into WhaleSim.dylib"
+          git commit -am "Fix Swift iOS SDK API calls and fileImporter overloads batch 1"
           git fetch origin main
           git rebase origin/main
           git push origin HEAD:main
