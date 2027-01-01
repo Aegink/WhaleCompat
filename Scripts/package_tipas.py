@@ -430,7 +430,7 @@ def sign_bundle(
         os.close(tmp_fd)
         tmp_plist = Path(tmp_path)
         try:
-            tmp_plist.write_bytes(plistlib.dumps(main_ent, fmt=plistlib.FMT_XML, sort_keys=False))
+            tmp_plist.write_bytes(plistlib.dumps(main_ent, fmt=plistlib.FMT_BINARY, sort_keys=False))
             run_sign(main_bin, tmp_plist, ldid, allow_unsigned)
         finally:
             tmp_plist.unlink(missing_ok=True)
@@ -598,7 +598,9 @@ def ensure_icon_and_version(app_bundle: Path, build_number: str) -> List[str]:
 
     if build_number:
         info["CFBundleVersion"] = str(build_number)
-    info_path.write_bytes(plistlib.dumps(info, fmt=plistlib.FMT_XML, sort_keys=False))
+    # MobileInstallation's MIBundle requires binary plist (bplist00) for
+    # Info.plist; XML format triggers Code=35 PackageInspectionFailed.
+    info_path.write_bytes(plistlib.dumps(info, fmt=plistlib.FMT_BINARY, sort_keys=False))
     return written
 
 
