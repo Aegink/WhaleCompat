@@ -78,6 +78,17 @@ def ensure_source(source: Path, offline: bool) -> Path:
 
 def compile_arch(source: Path, out: Path, sdk: str, min_os: str, arch: str) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
+    extra_objs = []
+    lookup = source / "lookup2.c"
+    if lookup.exists():
+        lookup_obj = out.parent / f"lookup2-{arch}.o"
+        run([
+            "xcrun", "--sdk", "iphoneos", "clang",
+            "-arch", arch, "-isysroot", sdk,
+            f"-miphoneos-version-min={min_os}", "-O2",
+            "-c", str(lookup), "-o", str(lookup_obj),
+        ])
+        extra_objs.append(str(lookup_obj))
     cmd = [
         "xcrun", "--sdk", "iphoneos", "clang++",
         "-arch", arch,
@@ -87,22 +98,11 @@ def compile_arch(source: Path, out: Path, sdk: str, min_os: str, arch: str) -> N
         "-DLDID_NOSMIME", "-DLDID_NOPLIST", "-Dauto_ptr=unique_ptr",
         f"-I{source}",
         str(source / "ldid.cpp"),
-        "-x", "c", str(source / "lookup2.c"),
+    ] + extra_objs + [
         "-framework", "CoreFoundation",
         "-o", str(out),
     ]
-    try:
-        run(cmd)
-        return
-    except RuntimeError as first:
-        # Some ldid versions factor lookup2.c out of ldid.cpp.  The normal
-        # pinned build does not need this, but adding it as a fallback keeps
-        # the script useful across minor source layout changes.
-        lookup = source / "lookup2.c"
-        if not lookup.exists() or "lookup2" not in str(first).lower():
-            raise
-        cmd.insert(-2, str(lookup))
-        run(cmd)
+    run(cmd)
 
 
 def main(argv: list[str] | None = None) -> int:
