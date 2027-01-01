@@ -233,7 +233,12 @@ extern int posix_spawnattr_set_persona_gid_np(const posix_spawnattr_t *__restric
         ^(NSMutableData *fullData, NSMutableData *lineBuffer, dispatch_data_t data,
           dispatch_semaphore_t doneSemaphore) {
         if (data) {
-            NSData *chunk = (__bridge NSData *)data;
+            NSMutableData *chunkBuffer = [NSMutableData data];
+            dispatch_data_apply(data, ^bool(dispatch_data_t region, size_t offset, const void *buffer, size_t size) {
+                [chunkBuffer appendBytes:buffer length:size];
+                return true;
+            });
+            NSData *chunk = [chunkBuffer copy];
             [fullData appendData:chunk];
             [lineBuffer appendData:chunk];
 
@@ -278,13 +283,14 @@ extern int posix_spawnattr_set_persona_gid_np(const posix_spawnattr_t *__restric
     };
 
     if (outPipeOK) {
-        dispatch_io_t io = dispatch_io_create(DISPATCH_IO_STREAM, outPipe[0], readerQueue, ^(int error) {
-            close(outPipe[0]);
+        int outFD = outPipe[0];
+        dispatch_io_t io = dispatch_io_create(DISPATCH_IO_STREAM, outFD, readerQueue, ^(int error) {
+            close(outFD);
         });
-        dispatch_io_read(io, 0, SIZE_MAX, ^(bool done, dispatch_data_t data, int error) {
+        dispatch_io_read(io, 0, SIZE_MAX, readerQueue, ^(bool done, dispatch_data_t data, int error) {
             consume(stdoutData, stdoutLineBuffer, data, stdoutDone);
             if (done) {
-                dispatch_io_close(io, DISPATCH_IO_STRICT);
+                dispatch_io_close(io, 0);
             }
         });
     } else {
@@ -292,13 +298,14 @@ extern int posix_spawnattr_set_persona_gid_np(const posix_spawnattr_t *__restric
     }
 
     if (errPipeOK) {
-        dispatch_io_t io = dispatch_io_create(DISPATCH_IO_STREAM, errPipe[0], readerQueue, ^(int error) {
-            close(errPipe[0]);
+        int errFD = errPipe[0];
+        dispatch_io_t io = dispatch_io_create(DISPATCH_IO_STREAM, errFD, readerQueue, ^(int error) {
+            close(errFD);
         });
-        dispatch_io_read(io, 0, SIZE_MAX, ^(bool done, dispatch_data_t data, int error) {
+        dispatch_io_read(io, 0, SIZE_MAX, readerQueue, ^(bool done, dispatch_data_t data, int error) {
             consume(stderrData, stderrLineBuffer, data, stderrDone);
             if (done) {
-                dispatch_io_close(io, DISPATCH_IO_STRICT);
+                dispatch_io_close(io, 0);
             }
         });
     } else {

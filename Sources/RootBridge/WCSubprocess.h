@@ -12,6 +12,13 @@
 
 #import <Foundation/Foundation.h>
 
+#ifdef stdout
+#undef stdout
+#endif
+#ifdef stderr
+#undef stderr
+#endif
+
 NS_ASSUME_NONNULL_BEGIN
 
 typedef void (^WCSubprocessOutputHandler)(NSString *line);
