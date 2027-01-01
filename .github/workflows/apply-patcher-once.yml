@@ -1,4 +1,4 @@
-name: Apply ID Return Patch
+name: Apply Darwin Header Patch
 on:
   push:
     branches:
@@ -19,15 +19,15 @@ jobs:
           import base64
           p = Path("Scripts/roothelper/build_install_helper.py")
           s = p.read_text()
-          for o, n in [("ImV4dGVybiB2b2lkICp3aGFsZV94cGNfY29ubl9jcmVhdGVfbWFjaF9zdmMo", "ImV4dGVybiBpZCB3aGFsZV94cGNfY29ubl9jcmVhdGVfbWFjaF9zdmMo"), ("ICAgICAgICBjb252ZXJ0ZWQgPSBhbGlhc19kZWNsICsgY29udmVydGVkLnJlcGxhY2UoInhwY19jb25uZWN0aW9uX2NyZWF0ZV9tYWNoX3NlcnZpY2UiLCAid2hhbGVfeHBjX2Nvbm5fY3JlYXRlX21hY2hfc3ZjIikK", "ICAgICAgICBjb252ZXJ0ZWQgPSBjb252ZXJ0ZWQucmVwbGFjZSgieHBjX2Nvbm5lY3Rpb25fY3JlYXRlX21hY2hfc2VydmljZSIsICJ3aGFsZV94cGNfY29ubl9jcmVhdGVfbWFjaF9zdmMiKQogICAgICAgIF9pID0gY29udmVydGVkLmluZGV4KCJcbiIpICsgMQogICAgICAgIGNvbnZlcnRlZCA9IGNvbnZlcnRlZFs6X2ldICsgYWxpYXNfZGVjbCArIGNvbnZlcnRlZFtfaTpdCg==")]:
+          for o, n in [("ICAgICAgICBoZHIgPSAnRGFyd2luLmgnIGlmIG1vZCA9PSAnRGFyd2luJyBlbHNlIG1vZCArICcvJyArIG1vZCArICcuaCcKICAgICAgICByZXR1cm4gJyNpbXBvcnQgPCcgKyBoZHIgKyAnPicK", "ICAgICAgICBpZiBtb2QgPT0gJ0Rhcndpbic6CiAgICAgICAgICAgIHJldHVybiAnI2ltcG9ydCA8c3lzL3R5cGVzLmg+XG4jaW1wb3J0IDxzeXMvc3lzY3RsLmg+XG4jaW1wb3J0IDxlcnJuby5oPlxuI2ltcG9ydCA8dW5pc3RkLmg+JwogICAgICAgIGlmIG1vZCA9PSAnQ29yZVNlcnZpY2VzJzoKICAgICAgICAgICAgcmV0dXJuICcjaW1wb3J0IDxGb3VuZGF0aW9uL0ZvdW5kYXRpb24uaD4nCiAgICAgICAgaGRyID0gbW9kICsgJy8nICsgbW9kICsgJy5oJwogICAgICAgIHJldHVybiAnI2ltcG9ydCA8JyArIGhkciArICc+Jwo="), ("ICAgIGZvciBzb3VyY2UgaW4gc291cmNlcyArIGV4dHJhX3NvdXJjZXM6Cg==", "ICAgIGlmIG5vdCBhcmdzLmRyeV9ydW46CiAgICAgICAgX2hwYXQgPSByZS5jb21waWxlKHInKD9tKV5bIFx0XSpAaW1wb3J0XHMrKFtBLVphLXowLTlfXSspXHMqO1sgXHRdKiQnKSkKICAgICAgICBkZWYgX2hkc19yZXBsKG0pOgogICAgICAgICAgICBtb2QgPSBtLmdyb3VwKDEpCiAgICAgICAgICAgIGlmIG1vZCA9PSAnRGFyd2luJzoKICAgICAgICAgICAgICAgIHJldHVybiAnI2ltcG9ydCA8c3lzL3R5cGVzLmg+XFxuI2ltcG9ydCA8ZXJybm8uaD4nCiAgICAgICAgICAgIHJldHVybiAnI2ltcG9ydCA8JyArIG1vZCArICcvJyArIG1vZCArICcuaD4nCiAgICAgICAgZm9yIF9oIGluIHZlbmRvci5yZ2xvYignKi5oJyk6CiAgICAgICAgICAgIF9odCA9IF9oLnJlYWRfdGV4dChlbmNvZGluZz0ndXRmLTgnKQogICAgICAgICAgICBpZiAnQGltcG9ydCcgaW4gX2h0OgogICAgICAgICAgICAgICAgX2gud3JpdGVfdGV4dChfaHBhdC5zdWIgIHsiZm9yX3BhdHRlcm4iOiJ9KSwgX2h0KSwgZW5jb2Rpbmc9J3V0Zi04JykKICAgIGZvciBzb3VyY2UgaW4gc291cmNlcyArIGV4dHJhX3NvdXJjZXM6Cg==")]:
               ob = base64.b64decode(o).decode()
               nb = base64.b64decode(n).decode()
-              assert s.count(ob) == 1
+              assert s.count(ob) == 1, "count mismatch"
               s = s.replace(ob, nb, 1)
           p.write_text(s)
-          print("ID_RETURN_PATCH_OK")
+          print("DARWIN_HDR_PATCH_OK")
           PY
           git config user.name "github-actions[bot]"
           git config user.email "github-actions@users.noreply.github.com"
-          git commit -am "Return id from install-helper AMFI asm alias to satisfy ARC"
+          git commit -am "Map Darwin and CoreServices modules to textual SDK headers"
           git push origin HEAD:main
