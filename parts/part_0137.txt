@@ -1,4 +1,4 @@
-    Plist np; np.root = *Json::parse(R"({"CFBundleExecutable":"TestApp","MinimumOSVersion":"15.0"})"));
+    Plist np; np.root = *Json::parse(R"({"CFBundleExecutable":"TestApp","MinimumOSVersion":"15.0"})");
     np.write_file(noBidDir + "/Payload/N.app/Info.plist");
     sign_macho_file(noBidDir + "/Payload/N.app/TestApp", readEntXml(gRoot + "/fixtures/clean_ent.plist"), "TestApp", "");
     create_zip(noBidDir + "/Payload", gRoot + "/nobid.ipa");
