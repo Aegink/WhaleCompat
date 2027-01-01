@@ -87,6 +87,7 @@ def compile_arch(source: Path, out: Path, sdk: str, min_os: str, arch: str) -> N
         "-DLDID_NOSMIME", "-DLDID_NOPLIST", "-Dauto_ptr=unique_ptr",
         f"-I{source}",
         str(source / "ldid.cpp"),
+        "-x", "c", str(source / "lookup2.c"),
         "-framework", "CoreFoundation",
         "-o", str(out),
     ]
