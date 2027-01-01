@@ -351,6 +351,11 @@ def nonmodule_compile_source(source: Path, obj_dir: Path) -> Path:
         return '#import ' + chr(60) + hdr + chr(62)
     pattern = r'(?m)^[ 	]*@import\s+([A-Za-z0-9_]+)\s*;[ 	]*$'
     converted, n = re.subn(pattern, _repl, text)
+    if 'SpringBoardServices/SpringBoardServices.h' in converted:
+        sb_decl = '@interface FBSSystemService : NSObject' + chr(10) + '+ (id)sharedService;' + chr(10) + '- (void)reboot;' + chr(10) + '@end'
+        converted = converted.replace('#import ' + chr(60) + 'SpringBoardServices/SpringBoardServices.h' + chr(62), sb_decl)
+        converted = converted.replace('#import ' + chr(60) + 'FrontBoardServices/FBSSystemService.h' + chr(62), '')
+        n = max(n, 1)
     if 'xpc_connection_create_mach_service' in converted:
         alias_decl = "extern id whale_xpc_conn_create_mach_svc(const char *, void *, unsigned long long) __asm__(\"_xpc_connection_create_mach_service\");\n"
         converted = converted.replace("xpc_connection_create_mach_service", "whale_xpc_conn_create_mach_svc")
