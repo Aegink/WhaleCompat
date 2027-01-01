@@ -1,0 +1,25 @@
+    f<<data; return f?Result::success():Result::failure("追加失败");
+}
+bool file_exists(const string& p){ std::error_code ec; return fs::exists(p,ec); }
+bool is_dir(const string& p){ std::error_code ec; return fs::is_directory(p,ec); }
+bool is_file(const string& p){ std::error_code ec; return fs::is_regular_file(p,ec); }
+uint64_t file_size(const string& p){ std::error_code ec; return fs::file_size(p,ec); }
+Result mkdirs(const string& p){ std::error_code ec; fs::create_directories(p,ec); return ec?Result::failure(ec.message()):Result::success(); }
+Result remove_all(const string& p){ std::error_code ec; fs::remove_all(p,ec); return ec?Result::failure(ec.message()):Result::success(); }
+Result copy_file(const string& from, const string& to, bool preserve_mode) {
+    if(auto r=mkdirs(dir_name(to));!r) return r;
+    std::error_code ec; fs::copy_file(from,to,fs::copy_options::overwrite_existing,ec);
+    if(ec) return Result::failure("复制失败 "+from+" -> "+to+": "+ec.message());
+    if(preserve_mode){ struct stat st{}; if(::stat(from.c_str(),&st)==0) ::chmod(to.c_str(),st.st_mode & 07777); }
+    return Result::success();
+}
+Result copy_tree(const string& from, const string& to) {
+    std::error_code ec; fs::create_directories(to,ec);
+    for(auto& e: fs::recursive_directory_iterator(from,ec)) {
+        string rel=relative_path(from,e.path().string());
+        string dst=join_path(to,rel);
+        if(e.is_directory()){ if(auto r=mkdirs(dst);!r) return r; }
+        else if(e.is_regular_file()){ if(auto r=copy_file(e.path().string(),dst);!r) return r; }
+    }
+    return Result::success();
+}

@@ -1,0 +1,42 @@
+        if private_frameworks.exists():
+            link_cmd.extend(["-F", str(private_frameworks)])
+    for framework in PRIVATE_FRAMEWORKS:
+        link_cmd.extend(["-framework", framework])
+
+    # libarchive resolves from the iPhoneOS SDK (system libarchive.tbd).
+    # libcrypto is the ChOma-bundled OpenSSL 3.2.1 iOS static archive
+    # (Apache-2.0), linked by absolute path; no Homebrew -L is used.
+    link_cmd.extend(["-larchive", str(crypto_static)])
+    link_cmd.extend(args.extra_ldflag)
+    link_cmd.extend(["-o", str(output)])
+
+    sign_cmd: list[str] = []
+    signer = args.signer
+    if signer == "auto":
+        signer = "ldid" if shutil_which(args.ldid) else ("codesign" if shutil_which("codesign") else "none")
+
+    if signer == "ldid":
+        sign_cmd = [args.ldid, f"-S{entitlements}", "-Cadhoc", str(output)]
+    elif signer == "codesign":
+        sign_cmd = [
+            "codesign", "--force", "--sign", "-",
+            "--entitlements", str(entitlements),
+            "--generate-entitlement-der", str(output),
+        ]
+    elif signer == "none":
+        sign_cmd = []
+    else:
+        raise SystemExit(f"unknown signer: {signer}")
+
+    report: dict[str, Any] = {
+        "ok": False,
+        "upstreamCommit": PINNED_COMMIT,
+        "vendor": str(vendor),
+        "output": str(output),
+        "minos": args.minos,
+        "arch": args.arch,
+        "sources": [str(p) for p in sources + extra_sources],
+        "warnings": warnings,
+        "compileCommands": compile_commands,
+        "linkCommand": link_cmd,
+        "signCommand": sign_cmd,

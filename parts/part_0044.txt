@@ -1,0 +1,35 @@
+        atPath path: String,
+        isDirectory: Bool,
+        activeTempPaths: [String] = []
+    ) -> Bool {
+        let name = (path as NSString).lastPathComponent
+        let isDebWorkDir = isDirectory && name.hasPrefix("deb-")
+        let isEngineTempDeb = !isDirectory
+            && name.hasPrefix("engine-")
+            && name.hasSuffix(".deb")
+        guard isDebWorkDir || isEngineTempDeb else { return false }
+
+        let normalized = SafePath.standardized(path)
+        for active in activeTempPaths {
+            if SafePath.standardized(active) == normalized { return false }
+        }
+        return true
+    }
+}
+
+// MARK: - CoreKit 错误码中文解释
+
+enum SafeCoreKitMessages {
+    /// 对 CoreKit 硬拦截码给出中文说明；非 28/29/30/31 返回 nil（由调用方使用原始错误）。
+    static func blockMessage(code: Int?, rawError: String?, bundleId: String?) -> String? {
+        guard let code else { return nil }
+        let detail = rawError?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        switch code {
+        case 28:
+            return "磁盘空间不足（CoreKit 错误 28）：转换/安装需要足够的峰值空间与安全底线，否则可能在覆盖写入时失败（178）或耗尽系统存储。请清理空间后重试。\(detail.isEmpty ? "" : "\n底层信息：\(detail)")"
+        case 29:
+            let id = bundleId?.isEmpty == false ? "（Bundle ID：\(bundleId!)）" : ""
+            return "目标属于受保护的系统内置 App 或 TrollStore 本体（CoreKit 错误 29），小鲸已拒绝转换/覆盖以保护设备。\(id)\(detail.isEmpty ? "" : "\n底层信息：\(detail)")"
+        case 30:
+            return "高危扩展禁止注入（CoreKit 错误 30）：键盘、凭证、VPN、文件提供等扩展可能被系统跨 App 拉起，CoreKit 已硬拦截。请在方案中移除相关扩展后重试。\(detail.isEmpty ? "" : "\n底层信息：\(detail)")"
+        case 31:

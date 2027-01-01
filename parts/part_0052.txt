@@ -1,0 +1,60 @@
+// WhaleCompat CoreKit common implementation.
+#include "wc_common.h"
+
+#include <array>
+#include <cerrno>
+#include <cmath>
+#include <cctype>
+#include <cstdlib>
+#include <cstring>
+#include <fcntl.h>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <limits>
+#include <sstream>
+#include <sys/stat.h>
+#include <sys/statvfs.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#include <signal.h>
+#include <poll.h>
+
+#if defined(__APPLE__)
+#include <spawn.h>
+extern "C" char** environ;
+#endif
+
+namespace wc {
+
+string lower(string s) {
+    for (char& c : s) c = static_cast<char>(tolower(static_cast<unsigned char>(c)));
+    return s;
+}
+string upper(string s) {
+    for (char& c : s) c = static_cast<char>(toupper(static_cast<unsigned char>(c)));
+    return s;
+}
+string trim(const string& s) {
+    size_t a = 0, b = s.size();
+    while (a < b && isspace(static_cast<unsigned char>(s[a]))) ++a;
+    while (b > a && isspace(static_cast<unsigned char>(s[b - 1]))) --b;
+    return s.substr(a, b - a);
+}
+string replace_all(string s, const string& from, const string& to) {
+    if (from.empty()) return s;
+    size_t p = 0;
+    while ((p = s.find(from, p)) != string::npos) {
+        s.replace(p, from.size(), to);
+        p += to.size();
+    }
+    return s;
+}
+vector<string> split(const string& s, const string& sep) {
+    vector<string> out;
+    if (sep.empty()) { out.push_back(s); return out; }
+    size_t p = 0;
+    while (true) {
+        size_t q = s.find(sep, p);
+        if (q == string::npos) { out.push_back(s.substr(p)); break; }

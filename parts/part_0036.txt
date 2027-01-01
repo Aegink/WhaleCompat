@@ -1,0 +1,28 @@
+        var shouldRun = false
+
+        if action == "switchToHybrid" {
+            workspace.pendingPlan?.mode = .hybrid
+            shouldRun = true
+        } else if action == "enableStrongerRPath" {
+            if var plan = workspace.pendingPlan {
+                let additions = ["@executable_path/Frameworks", "@executable_path/../../Frameworks", "@loader_path/Frameworks"]
+                plan.rpathAdds = Array(Set(plan.rpathAdds + additions))
+                workspace.pendingPlan = plan
+            }
+            shouldRun = true
+        } else if action.hasPrefix("stripProblemPlugin:") {
+            let hint = String(action.dropFirst("stripProblemPlugin:".count))
+            workspace.selectedPluginIDs.removeAll { id in
+                appState.plugins.first(where: { $0.id == id })?.name.localizedCaseInsensitiveContains(hint) ?? false
+            }
+            workspace.pluginOrder.removeAll { id in
+                appState.plugins.first(where: { $0.id == id })?.name.localizedCaseInsensitiveContains(hint) ?? false
+            }
+            shouldRun = true
+        } else if action == "stripRiskyPlugins" {
+            workspace.selectedPluginIDs.removeAll { id in
+                guard let plugin = appState.plugins.first(where: { $0.id == id }) else { return false }
+                return plugin.requiresJailbreak || plugin.usesSubstrate || plugin.usesElleKit
+            }
+            workspace.pluginOrder = workspace.pluginOrder.filter { id in
+                guard let plugin = appState.plugins.first(where: { $0.id == id }) else { return false }

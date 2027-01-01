@@ -1,0 +1,44 @@
+        return UInt64(trimmed, radix: 8)
+    }
+
+    /// 校验单个条目（根目录标记 "." 跳过）。
+    static func validateEntry(_ header: SafeTarHeader) throws {
+        if isRootMarker(header.fullName) { return }
+        guard AppSafetyPolicy.isSafeArchiveEntryName(header.fullName) else {
+            throw SafeTarError.unsafeEntryName(header.fullName)
+        }
+
+        switch header.typeFlag {
+        case 0, 48, 7, 5:
+            // 普通文件（0/48）、连续文件（7）、目录（5）。
+            break
+        case 2:
+            guard AppSafetyPolicy.isSafeArchiveSymlinkTarget(
+                header.linkName,
+                entryName: header.fullName
+            ) else {
+                throw SafeTarError.unsafeSymlinkTarget(header.linkName)
+            }
+        case 1:
+            // hardlink：deb 正常不需要，且可能被用来引用包外路径，一律拒绝。
+            throw SafeTarError.unsupportedTypeFlag(1)
+        default:
+            // 3 字符设备、4 块设备、6 FIFO 等特殊类型。
+            throw SafeTarError.unsupportedTypeFlag(header.typeFlag)
+        }
+    }
+
+    static func isRootMarker(_ name: String) -> Bool {
+        let trimmed = name.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        return trimmed.isEmpty || trimmed == "."
+    }
+
+    /// 用 lstat 判断路径自身是否为符号链接（不跟随）。路径不存在返回 false。
+    static func isSymlink(atPath path: String) -> Bool {
+        var st = stat()
+        guard lstat(path, &st) == 0 else { return false }
+        return (st.st_mode & S_IFMT) == S_IFLNK
+    }
+
+    /// 从 child 的父目录向上到 root，逐级检查是否存在符号链接；返回首个越界链接路径。
+    static func firstSymlinkAncestor(of childPath: String, root: String) -> String? {

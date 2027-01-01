@@ -1,0 +1,56 @@
+//
+//  SafetyPolicyExtra.swift
+//  WhaleCompat
+//
+//  安全收尾阶段新增的纯 Foundation 工具与可在 Linux 编译测试的安全解包核心。
+//  不依赖 UIKit / AppPaths / 工程内其它类型，便于 Tests/security/app_runtime 直接编译。
+//
+//  说明：
+//  - 归档条目名 / 符号链接目标的词法校验复用 AppSafetyPolicy；
+//  - 真正的文件系统落盘（两阶段解包、父目录非链接检查、硬链接拒绝、解压炸弹上限）
+//    集中在 SafeTarExtractor，EnginePackRuntime.TarArchive.extract 仅做薄封装；
+//  - 178 恢复、磁盘边界、孤儿临时目录、基线去重、CoreKit 错误文案等决策均为无副作用纯函数。
+//
+
+import Foundation
+
+#if canImport(Darwin)
+import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#endif
+
+// MARK: - 路径包含判定
+
+enum SafePath {
+    /// 词法标准化后判断 child 是否位于 root 之内（root 自身也视为包含）。
+    /// 注意：本函数只做路径字符串归一化，不解析符号链接；解析真实路径请用
+    /// URL.resolvingSymlinksInPath 后再调用本函数。
+    static func isWithin(_ root: String, child: String) -> Bool {
+        let r = (root as NSString).standardizingPath
+        let c = (child as NSString).standardizingPath
+        guard !r.isEmpty, !c.isEmpty else { return false }
+        if c == r { return true }
+        let prefix = r.hasSuffix("/") ? r : r + "/"
+        return c.hasPrefix(prefix)
+    }
+
+    /// 标准化后的绝对路径（用于拼接后二次确认）。
+    static func standardized(_ path: String) -> String {
+        (path as NSString).standardizingPath
+    }
+}
+
+// MARK: - 引擎版本 / 目录名
+
+extension AppSafetyPolicy {
+    /// 校验通过后返回安全的 engineID 目录名（encore-<version>），否则 nil。
+    static func safeEngineDirectoryName(version: String) -> String? {
+        let trimmed = version.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard isSafeEngineVersion(trimmed) else { return nil }
+        return "encore-\(trimmed)"
+    }
+}
+
+// MARK: - 磁盘预检决策
+
