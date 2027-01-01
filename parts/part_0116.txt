@@ -1,0 +1,31 @@
+ios_obj "$SCRIPT_DIR/fixtures/hello.c" "$FIX/hello.o"
+ios_exe "$FIX/Example" "$FIX/hello.o"
+ios_obj "$SCRIPT_DIR/fixtures/injected.c" "$FIX/injected.o"
+ios_dylib "$FIX/libInjected.dylib" "$FIX/injected.o"
+
+# Optional ObjC selector fixture.  The C string fixture is sufficient for the
+# behavior-tag assertions; this additionally verifies the ObjC frontend path.
+if ios_obj "$SCRIPT_DIR/fixtures/hover.m" "$FIX/hover.o" \
+        -fobjc-arc -I"$SCRIPT_DIR/fixtures/objc/include" 2>"$FIX/hover.log"; then
+    ios_dylib "$FIX/libHover.dylib" "$FIX/hover.o"
+    echo "ObjC fixture: $FIX/libHover.dylib"
+else
+    echo "WARNING: ObjC fixture compilation skipped; see $FIX/hover.log"
+fi
+
+# Fat arm64 + arm64e executable for probe aggregation tests.  The cross
+# linker available on Linux labels both slices CPU_SUBTYPE_ARM64_ALL, so
+# build a real FAT_MAGIC_64 container and mark the second slice's header
+# subtype as arm64e.  The parser only needs valid fat offsets and Mach-O
+# headers.
+ios_obj "$SCRIPT_DIR/fixtures/hello.c" "$FIX/hello.arm64.o"
+ios_exe "$FIX/Example.arm64" "$FIX/hello.arm64.o"
+if [[ "$IS_DARWIN" == "1" ]]; then
+    xcrun --sdk iphoneos clang -arch arm64e -miphoneos-version-min=15.0 \
+      -fPIC -c "$SCRIPT_DIR/fixtures/hello.c" -o "$FIX/hello.arm64e.o"
+    xcrun --sdk iphoneos clang -arch arm64e -miphoneos-version-min=15.0 \
+      "$FIX/hello.arm64e.o" -o "$FIX/Example.arm64e"
+else
+    "$CLANG" -target arm64e-apple-ios15.0 -fPIC -c "$SCRIPT_DIR/fixtures/hello.c" \
+      -o "$FIX/hello.arm64e.o"
+    "$LLD" -flavor darwin -arch arm64e -platform_version ios 15.0 17.0 \

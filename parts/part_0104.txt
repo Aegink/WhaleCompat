@@ -1,0 +1,35 @@
+    for (NSUInteger i = 0; i < argv.count; i++) free(argvC[i]);
+    free(argvC);
+    for (NSUInteger i = 0; i < env.count; i++) free(envpC[i]);
+    free(envpC);
+
+    if (outPipeOK) close(outPipe[1]);
+    if (errPipeOK) close(errPipe[1]);
+
+    if (spawnError != 0) {
+        if (outPipeOK) close(outPipe[0]);
+        if (errPipeOK) close(errPipe[0]);
+        if (cancellationToken) cancellationToken.pid = -1;
+        NSString *error = [NSString stringWithFormat:@"posix_spawn failed: %s (%d)",
+                                                      strerror(spawnError), spawnError];
+        return [[WCSubprocessResult alloc] initWithExitCode:-spawnError
+                                                   stdout:@""
+                                                    stderr:error
+                                                 timedOut:NO
+                                             spawnFailed:YES
+                                              spawnError:spawnError];
+    }
+
+    if (cancellationToken) {
+        cancellationToken.pid = pid;
+        if (cancellationToken.cancelled) [cancellationToken cancel];
+    }
+
+    NSMutableData *stdoutData = [NSMutableData data];
+    NSMutableData *stderrData = [NSMutableData data];
+    NSMutableData *stdoutLineBuffer = [NSMutableData data];
+    NSMutableData *stderrLineBuffer = [NSMutableData data];
+
+    dispatch_queue_t readerQueue = dispatch_queue_create("com.whalecompat.subprocess-reader",
+                                                          DISPATCH_QUEUE_SERIAL);
+    dispatch_semaphore_t stdoutDone = dispatch_semaphore_create(0);

@@ -1,0 +1,44 @@
+        exitCode = -222;
+    } else if (WIFEXITED(status)) {
+        exitCode = WEXITSTATUS(status);
+    } else if (WIFSIGNALED(status)) {
+        exitCode = 128 + WTERMSIG(status);
+    } else {
+        exitCode = -200;
+    }
+
+    NSString *stdout = [[NSString alloc] initWithData:stdoutData encoding:NSUTF8StringEncoding];
+    if (!stdout) {
+        stdout = [[NSString alloc] initWithData:stdoutData encoding:NSISOLatin1StringEncoding] ?: @"";
+    }
+    NSString *stderr = [[NSString alloc] initWithData:stderrData encoding:NSUTF8StringEncoding];
+    if (!stderr) {
+        stderr = [[NSString alloc] initWithData:stderrData encoding:NSISOLatin1StringEncoding] ?: @"";
+    }
+
+    if (cancellationToken) cancellationToken.pid = -1;
+
+    return [[WCSubprocessResult alloc] initWithExitCode:exitCode
+                                               stdout:stdout
+                                                stderr:stderr
+                                             timedOut:timedOut
+                                         spawnFailed:NO
+                                          spawnError:0];
+}
+
+#pragma mark - Mach-O minimum OS parsing
+
+static uint32_t WCReadUInt32(const uint8_t *p, BOOL swap);
+
+static uint32_t WCCryptidForThinSlice(const uint8_t *base, NSUInteger size) {
+    if (size < sizeof(struct mach_header_64)) return 0;
+
+    uint32_t magic = WCReadUInt32(base, NO);
+    BOOL is64 = NO;
+    BOOL swap = NO;
+    if (magic == MH_MAGIC) {
+        is64 = NO;
+    } else if (magic == MH_CIGAM) {
+        is64 = NO;
+        swap = YES;
+    } else if (magic == MH_MAGIC_64) {

@@ -1,0 +1,39 @@
+    except Exception:
+        continue
+    if isinstance(j, dict) and ("injections" in j or "targets" in j or "engineMode" in j or "schemaVersion" in j):
+        if isinstance(j, dict) and "injections" in j:
+            j["allowLowDiskReserveForTests"] = True
+            f.write_text(json.dumps(j, indent=2))
+PYBYPASS
+
+"$BUILD/whale_core_cli" run-plan \
+    "$BUILD/src/Example.ipa" "$BUILD/work" "$BUILD/out.ipa" "$BUILD/plan.json" \
+    > "$BUILD/result.json" 2> "$BUILD/progress.log"
+
+python3 - "$BUILD" <<'PY'
+import json, sys, zipfile, pathlib
+b=pathlib.Path(sys.argv[1])
+j=json.loads((b/"result.json").read_text())
+assert j.get("ok") is True and j.get("passed") is True, j
+v=j["validation"]
+assert v["machOCount"] == 5, v
+assert v["signedMachOCount"] == 5, v
+assert not v["errors"], v["errors"]
+assert len(j["injections"]) == 3, j["injections"]
+z=zipfile.ZipFile(b/"out.ipa")
+assert z.testzip() is None
+names=set(z.namelist())
+for required in [
+  "Payload/Example.app/Frameworks/libInjected.dylib",
+  "Payload/Example.app/PlugIns/Note.appex/Frameworks/libInjected.dylib",
+  "Payload/Example.app/Frameworks/libInjected.dylib",
+  "Payload/Example.app/Frameworks/WhaleSimConfig.plist",
+  "Payload/Example.app/_CodeSignature/CodeResources",
+]:
+    assert required in names, required
+assert "Payload/Example.app/Frameworks/Frameworks/libInjected.dylib" not in names, \
+    "framework target created an extra Frameworks/Frameworks container"
+assert j["validation"]["passed"] is True, j["validation"]
+print("direct pipeline and ZIP round-trip passed")
+PY
+

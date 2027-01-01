@@ -1,0 +1,46 @@
+assert symbol_only["requiresJailbreak"] is True, symbol_only
+print("substrate classification regression passed")
+PY
+
+rm -f /tmp/wc-deb-preinst-ran
+"$BUILD/whale_core_cli" extract-deb "$BUILD/packages/plugin.deb" "$BUILD/deb-out" \
+    > "$BUILD/deb.json"
+python3 - "$BUILD/deb.json" <<'PY'
+import json,sys,pathlib
+j=json.load(open(sys.argv[1]))
+assert j["ok"] is True, j
+item=j["items"][0]
+assert item["usesSubstrate"] is True, item
+assert pathlib.Path(item["path"]).is_file()
+assert "MobileSubstrate/DynamicLibraries" in item["path"]
+print("deb extraction passed:", item["path"])
+PY
+if [ -e /tmp/wc-deb-preinst-ran ]; then
+    echo "ERROR: maintainer script was executed" >&2
+    exit 1
+fi
+echo "deb maintainer scripts were not executed"
+
+echo "== zip-slip rejection =="
+rm -f /tmp/wc-zip-slip-evil
+rm -rf "$BUILD/imported"
+if "$BUILD/whale_core_cli" import-plugin "$BUILD/packages/evil.zip" "$BUILD/imported" \
+        > "$BUILD/zip-slip.json" 2>"$BUILD/zip-slip.err"; then
+    echo "ERROR: malicious zip was accepted" >&2
+    exit 1
+fi
+grep -q "zip-slip" "$BUILD/zip-slip.json"
+[ ! -e /tmp/wc-zip-slip-evil ]
+[ ! -d "$BUILD/imported/evil" ]
+echo "zip-slip rejection passed"
+
+echo "== hybrid mock helper =="
+mkdir -p "$BUILD/engine"
+echo "mock engine pack" > "$BUILD/engine/engine.pack"
+python3 - "$BUILD" <<'PY'
+import json,sys,pathlib
+b=pathlib.Path(sys.argv[1])
+j=json.loads((b/"plan.json").read_text())
+j["mode"]="hybrid"
+j["patchHelperPath"]=str(pathlib.Path(__file__).parent) if False else "/usr/bin/true"
+# Replace below by shell substitution in the generated file.

@@ -1,0 +1,24 @@
+                                          "install accepts only one installation method");
+        }
+
+        return 0;
+    }
+
+    // Explicitly blocked official commands include, but are not limited to:
+    // uninstall, uninstall-path, install-persistence-helper,
+    // uninstall-persistence-helper, uninstall-trollstore, reboot,
+    // transfer-apps, modify-registration, refresh, refresh-all,
+    // url-scheme, enable-jit, install-trollstore, install-ldid,
+    // register-user-persistence-helper, check-dev-mode and arm-dev-mode.
+    return wc_helper_filter_reject(
+        errbuf,
+        errlen,
+        "unsupported or disallowed helper command (allowlist only)"
+    );
+}
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif // WC_COMMAND_FILTER_H

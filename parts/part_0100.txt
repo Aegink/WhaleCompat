@@ -1,0 +1,69 @@
+//
+//  WCSubprocess.m
+//  WhaleCompat
+//
+
+#import "WCSubprocess.h"
+
+#import <spawn.h>
+#import <sys/wait.h>
+#import <sys/stat.h>
+#import <signal.h>
+#import <errno.h>
+#import <mach-o/loader.h>
+#import <mach-o/fat.h>
+
+#define WC_POSIX_SPAWN_PERSONA_FLAGS_OVERRIDE 1
+
+extern int posix_spawnattr_set_persona_np(const posix_spawnattr_t *__restrict attr,
+                                          uid_t uid,
+                                          uint32_t flags);
+extern int posix_spawnattr_set_persona_uid_np(const posix_spawnattr_t *__restrict attr,
+                                              uid_t uid);
+extern int posix_spawnattr_set_persona_gid_np(const posix_spawnattr_t *__restrict attr,
+                                              gid_t gid);
+
+@implementation WCCancelToken {
+    pid_t _pid;
+    BOOL _cancelled;
+}
+
+- (instancetype)init {
+    self = [super init];
+    if (self) {
+        _pid = -1;
+        _cancelled = NO;
+    }
+    return self;
+}
+
+- (BOOL)cancelled {
+    @synchronized (self) {
+        return _cancelled;
+    }
+}
+
+- (pid_t)pid {
+    @synchronized (self) {
+        return _pid;
+    }
+}
+
+- (void)setPid:(pid_t)pid {
+    @synchronized (self) {
+        _pid = pid;
+    }
+}
+
+- (void)cancel {
+    pid_t pid;
+    @synchronized (self) {
+        if (_cancelled) return;
+        _cancelled = YES;
+        pid = _pid;
+    }
+
+    if (pid > 0) {
+        // POSIX_SPAWN_SETPGROUP makes the child a group leader with pgid == pid.
+        kill(-pid, SIGTERM);
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.0 * NSEC_PER_SEC)),

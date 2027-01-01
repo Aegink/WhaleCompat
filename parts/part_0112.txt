@@ -1,0 +1,39 @@
+                                            error:error];
+    if (!data) return nil;
+
+    if (data.length < sizeof(struct fat_header)) {
+        if (error) {
+            *error = [NSError errorWithDomain:@"WCSubprocess" code:1
+                                       userInfo:@{NSLocalizedDescriptionKey: @"file is too small to be a Mach-O"}];
+        }
+        return nil;
+    }
+
+    const uint8_t *bytes = data.bytes;
+    uint32_t magic = WCReadUInt32(bytes, NO);
+    uint32_t maxVersion = 0;
+
+    if (magic == FAT_MAGIC || magic == FAT_CIGAM) {
+        BOOL bigEndian = (magic == FAT_MAGIC);
+        uint32_t archCount = WCReadUInt32(bytes + 4, bigEndian);
+        NSUInteger archOffset = sizeof(struct fat_header);
+
+        for (uint32_t i = 0; i < archCount && archOffset + sizeof(struct fat_arch) <= data.length; i++) {
+            uint32_t sliceOffset = WCReadUInt32(bytes + archOffset + 8, bigEndian);
+            uint32_t sliceSize = WCReadUInt32(bytes + archOffset + 12, bigEndian);
+            uint32_t sliceVersion = 0;
+            if (WCParseMachOSlice(data, sliceOffset, sliceSize, &sliceVersion)) {
+                maxVersion = MAX(maxVersion, sliceVersion);
+            }
+            archOffset += sizeof(struct fat_arch);
+        }
+    } else {
+        uint32_t version = 0;
+        if (WCParseMachOSlice(data, 0, data.length, &version)) {
+            maxVersion = version;
+        }
+    }
+
+    if (maxVersion == 0) {
+        if (error) {
+            *error = [NSError errorWithDomain:@"WCSubprocess" code:2
