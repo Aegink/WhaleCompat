@@ -468,11 +468,32 @@ def test_build_dryrun(work: Path, upstream: Path) -> None:
           "apply_patch.py" in combined)
 
 
+def fetch_pinned_upstream(dest_parent: Path) -> Path:
+    """Download the pinned Encore-Lite commit archive on clean hosts (e.g. CI)."""
+    archive_url = (
+        "https://codeload.github.com/px86-dev/Encore-Lite/tar.gz/" + UPSTREAM_COMMIT
+    )
+    tarball = dest_parent / "encore-lite.tar.gz"
+    subprocess.run(["curl", "-fsSL", "--retry", "3", archive_url, "-o", str(tarball)],
+                   check=True)
+    subprocess.run(["tar", "-xzf", str(tarball), "-C", str(dest_parent)], check=True)
+    for entry in sorted(dest_parent.iterdir()):
+        if entry.is_dir() and (entry / "tweak/patcher/main.mm").is_file():
+            return entry
+    raise RuntimeError("pinned Encore-Lite archive missing tweak/patcher/main.mm")
+
+
 def main() -> int:
-    upstream = Path(os.environ.get("REF", str(DEFAULT_REF)))
+    default_candidate = Path(os.environ.get("REF", str(DEFAULT_REF)))
+    fetch_tmp = None
+    upstream = default_candidate
     if not (upstream / "tweak/patcher/main.mm").is_file():
-        print(f"FATAL: upstream not found at {upstream}", file=sys.stderr)
-        return 2
+        if os.environ.get("REF"):
+            print(f"FATAL: upstream not found at {upstream}", file=sys.stderr)
+            return 2
+        fetch_tmp = Path(tempfile.mkdtemp(prefix="wc-encore-ref-"))
+        upstream = fetch_pinned_upstream(fetch_tmp)
+        print(f"using fetched pinned upstream: {upstream}")
 
     work = Path(tempfile.mkdtemp(prefix="wc-patcher-test-"))
     print(f"work dir: {work}")
@@ -484,6 +505,8 @@ def main() -> int:
         test_build_dryrun(work, upstream)
     finally:
         shutil.rmtree(work, ignore_errors=True)
+        if fetch_tmp is not None:
+            shutil.rmtree(fetch_tmp, ignore_errors=True)
 
     print(f"\n{PASS} passed, {FAIL} failed")
     return 1 if FAIL else 0
