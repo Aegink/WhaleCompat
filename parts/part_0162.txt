@@ -1,0 +1,52 @@
+          "-lc++",
+        );
+        LD_RUNPATH_SEARCH_PATHS = (
+          "$(inherited)",
+          "@executable_path/Frameworks",
+        );
+        ENABLE_USER_SCRIPT_SANDBOXING = NO;
+        ENABLE_PREVIEWS = YES;
+        SWIFT_EMIT_LOC_STRINGS = YES;
+        PRODUCT_BUNDLE_IDENTIFIER = dev.whalecompat.app;
+        PRODUCT_NAME = "$(TARGET_NAME)";
+        DEBUG_INFORMATION_FORMAT = dwarf-with-dsym;
+        ENABLE_NS_ASSERTIONS = NO;
+        SWIFT_COMPILATION_MODE = wholemodule;
+        SWIFT_OPTIMIZATION_LEVEL = -O;
+      };
+      name = Release;
+    };
+			B66F5D3B843CB68F519F720B = {
+      isa = PBXFileReference;
+      lastKnownFileType = text;
+      name = module.modulemap;
+      path = module.modulemap;
+      sourceTree = "<group>";
+    };
+			B6F1863355D931CAE92911EE = {
+      isa = PBXFileReference;
+      lastKnownFileType = folder.assetcatalog;
+      name = Assets.xcassets;
+      path = Assets.xcassets;
+      sourceTree = "<group>";
+    };
+			BABCA73A574A71F7203C2A68 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = ConversionCoordinator.swift;
+      path = ConversionCoordinator.swift;
+      sourceTree = "<group>";
+    };
+			BAC0EFCDAABB46C37BC14386 = {
+      isa = PBXBuildFile;
+      fileRef = F89CA18AF7CF80A96281EA63;
+    };
+			BB7EE5AD0391556C9CD3AA44 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.cpp.cpp;
+      name = wc_archive.cpp;
+      path = wc_archive.cpp;
+      sourceTree = "<group>";
+    };
+			C02F1309AF4906C92F1EAD44 = {
+      isa = PBXResourcesBuildPhase;

@@ -1,0 +1,53 @@
+			F036A8C282053C24815DE2C5 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = InstalledAppsView.swift;
+      path = InstalledAppsView.swift;
+      sourceTree = "<group>";
+    };
+			F0373DDF7B1116937E355FBE = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = EnginePackManifest.swift;
+      path = EnginePackManifest.swift;
+      sourceTree = "<group>";
+    };
+			F3A2F40977637A8C04064E11 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.cpp.cpp;
+      name = wc_sign.cpp;
+      path = wc_sign.cpp;
+      sourceTree = "<group>";
+    };
+			F4BE20119F08555432814309 = {
+      isa = PBXBuildFile;
+      fileRef = 553CDF28D24FD74F786DD20C;
+    };
+			F726108F92534B222372247A = {
+      isa = PBXGroup;
+      children = (
+        2507A05C22B7C4C3C885D224,
+        053EB855577870B72F2975C6,
+        BABCA73A574A71F7203C2A68,
+        6F3F16153EB99E609F3AD6EF,
+        39CE1AD3719E2CACFBF49A20,
+        398D53E0E6720328F0DC54D1,
+        4D89D1D8BD1AF7CA35B396A8,
+        9964A911D3FD31D919A26669,
+        C3D5129D6ABB20F8D64B6555,
+        7ACD44ABF1D9F2FFC881F647,
+        CDF833115315132FC1B7E02F,
+        2A37F26C9A5235D8B8C11E47,
+        60A6CC7EEB1B9467EC5ABD74,
+      );
+      path = Services;
+      sourceTree = "<group>";
+    };
+			F89CA18AF7CF80A96281EA63 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = RecommendationEngine.swift;
+      path = RecommendationEngine.swift;
+      sourceTree = "<group>";
+    };
+			F938EF2BA399124CDF16A325 = {
