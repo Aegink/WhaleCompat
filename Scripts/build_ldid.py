@@ -84,7 +84,7 @@ def compile_arch(source: Path, out: Path, sdk: str, min_os: str, arch: str) -> N
         "-isysroot", sdk,
         f"-miphoneos-version-min={min_os}",
         "-O2", "-std=c++17",
-        "-DLDID_NOSMIME", "-DLDID_NOPLIST",
+        "-DLDID_NOSMIME", "-DLDID_NOPLIST", "-Dauto_ptr=unique_ptr",
         f"-I{source}",
         str(source / "ldid.cpp"),
         "-framework", "CoreFoundation",
