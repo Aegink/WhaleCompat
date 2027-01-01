@@ -1,0 +1,3 @@
+    std::cout << "plist/sibling security tests: " << gChecks << " checks, " << gFails << " failures\n";
+    return gFails ? 1 : 0;
+}

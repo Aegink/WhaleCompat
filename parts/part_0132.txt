@@ -1,0 +1,35 @@
+  echo "ERROR: host test build with WC_HOST_TESTS_ENABLED=1 should retain disk test switch" >&2
+  exit 1
+fi
+if ! grep -q "allowHighRiskExtensionTargets" "$PPH"; then
+  echo "ERROR: host test build with WC_HOST_TESTS_ENABLED=1 should retain extension debug switch" >&2
+  exit 1
+fi
+
+PPNO="$WORK/wc_ipa_no_test_flag.i"
+"$CXX" -std=c++17 -E -I"$COREKIT" \
+    "$COREKIT/wc_ipa.cpp" > "$PPNO"
+if grep -q "allowLowDiskReserveForTests" "$PPNO" || grep -q "allowHighRiskExtensionTargets" "$PPNO"; then
+  echo "ERROR: binary without WC_HOST_TESTS_ENABLED must NOT contain plan switch strings" >&2
+  exit 1
+fi
+echo "non-test builds compile both plan switches out completely"
+
+# Guard against test macro ever entering production Xcode target definitions
+if grep -q "WC_HOST_TESTS_ENABLED" "$ROOT/WhaleCompat.xcodeproj/project.pbxproj" "$ROOT/project.yml"; then
+  echo "ERROR: WC_HOST_TESTS_ENABLED must NEVER appear in production Xcode project settings" >&2
+  exit 1
+fi
+
+# ---------------------------------------------------------------------------
+# Run.
+# ---------------------------------------------------------------------------
+echo "== run security tests =="
+"$WORK/test_security" "$MACHO" "$FIX" "$WORK/run"
+RC=$?
+echo "test_security exit=$RC"
+# ---------------------------------------------------------------------------
+# Plist XML DOCTYPE / binary bplist00 / application-identifier / non-dict gate
+# regression tests (uses Python plistlib to emit genuine Apple formats).
+# ---------------------------------------------------------------------------
+echo "== build & run test_plist_bundleid =="

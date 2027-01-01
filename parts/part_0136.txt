@@ -1,0 +1,16 @@
+    // 2. Protected bundle gate with real XML and binary Info.plist.
+    string basePlan = R"({"mode":"directInject","targetMinOS":"15.0","modifyMachOMinOS":false,"allowLowDiskReserveForTests":true,"bundleIdStrategy":{"mode":"keep"},"injections":[],"plugins":[],"rpathAdds":[]})";
+    string pXml = makeApp("prot-xml", "com.apple.mobilesafari", gRoot + "/fixtures/safari_info.xml.plist", macho, gRoot + "/fixtures/clean_ent.plist", false);
+    Json rXml = runPlan(pXml, "prot-xml", basePlan);
+    ck(!rXml.boolean("ok", true) && rXml.integer("code") == 29, "protected XML Info.plist rejected with code 29");
+    string pBin1 = makeApp("prot-bin-safari", "com.apple.mobilesafari", gRoot + "/fixtures/safari_info.bin.plist", macho, gRoot + "/fixtures/clean_ent.plist", false);
+    Json rBin1 = runPlan(pBin1, "prot-bin1", basePlan);
+    ck(!rBin1.boolean("ok", true) && rBin1.integer("code") == 29, "protected binary bplist Safari Info.plist rejected with code 29");
+    string pBin2 = makeApp("prot-bin-ts", "com.opa334.trollstore", gRoot + "/fixtures/ts_info.bin.plist", macho, gRoot + "/fixtures/clean_ent.plist", false);
+    Json rBin2 = runPlan(pBin2, "prot-bin2", basePlan);
+    ck(!rBin2.boolean("ok", true) && rBin2.integer("code") == 29, "protected binary bplist TrollStore Info.plist rejected with code 29");
+
+    // 3. Missing bundleId Info.plist fails closed (code 31).
+    string noBidDir = gRoot + "/nobid";
+    mkdirs(noBidDir + "/Payload/N.app");
+    cpBin(macho, noBidDir + "/Payload/N.app/TestApp");

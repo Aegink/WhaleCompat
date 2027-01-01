@@ -1,0 +1,59 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+				0240D3FB32BF2FDAF3967169 = {
+      isa = PBXBuildFile;
+      fileRef = 2507A05C22B7C4C3C885D224;
+    };
+				0414E5E07ABB99EEB33CF7A5 = {
+      isa = PBXBuildFile;
+      fileRef = 8155C7C957C5C65F71B2C890;
+    };
+				0454E8F9CC5A4DC3463DBEE7 = {
+      isa = PBXBuildFile;
+      fileRef = 612C90C1DEDF6DB2BCC9662B;
+    };
+				04D847B9C384152025606FCB = {
+      isa = PBXBuildFile;
+      fileRef = E294AD8A5E93963D686DD691;
+    };
+				053EB855577870B72F2975C6 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = AppSupport.swift;
+      path = AppSupport.swift;
+      sourceTree = "<group>";
+    };
+				08C08D4D1798590A8BBABEA9 = {
+      isa = PBXBuildFile;
+      fileRef = 5AE0FA41C0905F5F4F64A546;
+    };
+				0B6144E398D2452F9295AA76 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = SettingsView.swift;
+      path = SettingsView.swift;
+      sourceTree = "<group>";
+    };
+				12D04D787E90C9B967248BFD = {
+      isa = XCConfigurationList;
+      buildConfigurations = (
+        C761B7D49C3C32C5F60E8010,
+        ACCCD85F61979F8ECCA377BC,
+      );
+      defaultConfigurationIsVisible = 0;
+      defaultConfigurationName = Release;
+    };
+				1CDF2F71A52B082132B04DFF = {
+      isa = PBXSourcesBuildPhase;
+      buildActionMask = 2147483647;
+      files = (
+        6EB927208EFB3EAF8EE3236B,
+        0240D3FB32BF2FDAF3967169,
+        68E50DE74CA246373C6FCAA7,
+        57CF4F2C2660F08C4BFB695F,
+        C7FFBC20A3FBE0420F33425F,

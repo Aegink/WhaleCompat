@@ -1,0 +1,38 @@
+            ftype = 0o100000
+        extattr = (ftype | (mode & 0o7777)) << 16
+        crc = crc32(data)
+        nlen = len(name)
+        lh = struct.pack('<IHHHHHIIIHH', 0x04034b50, 20, 0, 0, 0, 0,
+                         crc, len(data), len(data), nlen, 0)
+        out += lh + name + data
+        ch = struct.pack('<IHHHHHHIIIHHHHHII',
+                         0x02014b50, 20, 20, 0, 0, 0, 0,
+                         crc, len(data), len(data), nlen, 0, 0, 0, 0,
+                         extattr, offset)
+        central += ch + name
+        offset += len(lh) + nlen + len(data)
+    cd_off = len(out)
+    cd_size = len(central)
+    eocd = struct.pack('<IHHHHIIH', 0x06054b50, 0, 0, len(entries),
+                      len(entries), cd_size, cd_off, 0)
+    out += central + eocd
+    with open(path, 'wb') as f:
+        f.write(out)
+
+F = fix
+# Path traversal / special names.
+write_zip(os.path.join(F,'z_dotdot.zip'),
+          [(b'../evil.txt', b'x', 0o644, 'file')])
+write_zip(os.path.join(F,'z_abs.zip'),
+          [(b'/abs.txt', b'x', 0o644, 'file')])
+write_zip(os.path.join(F,'z_payload_dotdot.zip'),
+          [(b'Payload/../evil2.txt', b'x', 0o644, 'file')])
+write_zip(os.path.join(F,'z_backslash.zip'),
+          [(b'a\\..\\evil3', b'x', 0o644, 'file')])
+write_zip(os.path.join(F,'z_drive.zip'),
+          [(b'C:/evil', b'x', 0o644, 'file')])
+write_zip(os.path.join(F,'z_nul.zip'),
+          [(b'safe.txt\x00../evil_nul.txt', b'x', 0o644, 'file')])
+write_zip(os.path.join(F,'z_dotdot_dot.zip'),
+          [(b'././ok/../escape.txt', b'x', 0o644, 'file')])
+

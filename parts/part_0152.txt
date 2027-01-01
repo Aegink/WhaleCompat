@@ -1,0 +1,57 @@
+      name = EnginePackRuntime.swift;
+      path = EnginePackRuntime.swift;
+      sourceTree = "<group>";
+    };
+				3B99336754BBE9F4C77B7D60 = {
+      isa = PBXGroup;
+      children = (
+        48D78F686A34F5847FD4DFBC,
+        9C51E32931E4BE30E75B2CA7,
+        B66F5D3B843CB68F519F720B,
+      );
+      path = CoreBridge;
+      sourceTree = "<group>";
+    };
+				3F1273292C7445213C2A18E2 = {
+      isa = PBXFileReference;
+      lastKnownFileType = text.plist.xml;
+      name = WhaleCompat-Info.plist;
+      path = WhaleCompat-Info.plist;
+      sourceTree = "<group>";
+    };
+				4017A95A035CEDF556EE8E37 = {
+      isa = PBXBuildFile;
+      fileRef = BB7EE5AD0391556C9CD3AA44;
+    };
+				4023CEFCC799E9035871661D = {
+      isa = PBXFileReference;
+      lastKnownFileType = text.plist.xml;
+      name = whalecompat.app.entitlements.plist;
+      path = whalecompat.app.entitlements.plist;
+      sourceTree = "<group>";
+    };
+				423DBD66D4A0764CDD3C1383 = {
+      isa = PBXBuildFile;
+      fileRef = 98BF0AEDA9B453A7CF7ACB22;
+    };
+				44B74557C6D8E27E451A8BE4 = {
+      isa = PBXBuildFile;
+      fileRef = DFE964C9A030F1C6DECB60B9;
+    };
+				45A80661BC743C123D3C04B9 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.c.h;
+      name = wc_ipa.h;
+      path = wc_ipa.h;
+      sourceTree = "<group>";
+    };
+				4815DE60BB87488658DF3EA3 = {
+      isa = PBXBuildFile;
+      fileRef = 2C78DDE00FABDC2FD243300B;
+    };
+				483900770092DB0B1F9BEB5E = {
+      isa = PBXBuildFile;
+      fileRef = 58A6B4AA3A2B5EC6D321EDE5;
+    };
+				48D78F686A34F5847FD4DFBC = {
+      isa = PBXFileReference;
