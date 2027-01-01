@@ -417,18 +417,15 @@ def sign_bundle(
         else:
             counts["macho"] += 1
 
-    # Main executable last: the five canonical private entitlements plus the
-    # standard application/team identifier pair.  uicache.m only emits
-    # TeamIdentifier into the registration dictionary when
-    # com.apple.developer.team-identifier is a string; adding it and
-    # application-identifier mirrors TrollStore's own fallback entitlements
-    # and fixes registerApplicationDictionary: returning NO (181) on devices
-    # whose lsd expects an application/team identifier record.
+    # Main executable last: baseline registration test with standard
+    # App Store-style identifier entitlements only (no private sandbox,
+    # persona, or storage keys) so lsd registers it via the normal app path.
     if main_bin.exists() and is_macho(main_bin):
         bundle_id = plistlib.loads(find_info_plist(app_bundle).read_bytes())["CFBundleIdentifier"]
-        main_ent = dict(load_entitlements(app_ent)) if app_ent is not None else {}
-        main_ent["application-identifier"] = f"TROLLTROLL.{bundle_id}"
-        main_ent["com.apple.developer.team-identifier"] = "TROLLTROLL"
+        main_ent = {
+            "application-identifier": f"TROLLTROLL.{bundle_id}",
+            "com.apple.developer.team-identifier": "TROLLTROLL",
+        }
         tmp_fd, tmp_path = tempfile.mkstemp(prefix="whalecompat-main-ent-", suffix=".plist")
         os.close(tmp_fd)
         tmp_plist = Path(tmp_path)
