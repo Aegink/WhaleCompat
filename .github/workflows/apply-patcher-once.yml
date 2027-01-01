@@ -1,4 +1,4 @@
-name: Apply Swift build fixes 2
+name: Apply Swift build fix 3
 on:
   push:
     branches:
@@ -21,7 +21,7 @@ jobs:
           rm .ci_patch.py
           git config user.name "github-actions[bot]"
           git config user.email "github-actions@users.noreply.github.com"
-          git commit -am "Fix remaining 6 Swift compile errors batch 2"
+          git commit -am "Fix last WCCommandResult stdout/stderr usage"
           git fetch origin main
           git rebase origin/main
           git push origin HEAD:main
