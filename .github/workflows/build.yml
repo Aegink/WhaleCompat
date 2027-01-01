@@ -247,7 +247,6 @@ jobs:
             dist/THIRD-PARTY-LICENSES.tar.gz
             dist/THIRD-PARTY-SOURCE.txt
             THIRD_PARTY_NOTICES.md
-            THIRD-PARTY-SOURCE.txt
             Licenses/GPL-3.0.txt
             Licenses/AGPL-3.0-ldid-COPYING.txt
           if-no-files-found: error
@@ -290,7 +289,7 @@ jobs:
             dist/SHA256SUMS.txt
             dist/ldid-corresponding-source.tar.gz
             dist/THIRD-PARTY-LICENSES.tar.gz
-            dist/THIRD-PARTY-SOURCE.txt
+            THIRD_PARTY_NOTICES.md
             Licenses/GPL-3.0.txt
             Licenses/AGPL-3.0-ldid-COPYING.txt
 
