@@ -1,4 +1,4 @@
-name: Apply Patcher Test Patch
+name: Apply XZ Brew Patch
 on:
   push:
     branches:
@@ -13,26 +13,22 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Patch and verify blob
+      - name: Patch build.yml and verify blob
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import subprocess
-          p = Path('Tests/patcher/run_tests.py')
+          p = Path('.github/workflows/build.yml')
           s = p.read_text()
-          old = 'def main() -> int:\n    upstream = Path(os.environ.get("REF", str(DEFAULT_REF)))\n    if not (upstream / "tweak/patcher/main.mm").is_file():\n        print(f"FATAL: upstream not found at {upstream}", file=sys.stderr)\n        return 2\n\n'
-          new = 'def fetch_pinned_upstream(dest_parent: Path) -> Path:\n    """Download the pinned Encore-Lite commit archive on clean hosts (e.g. CI)."""\n    archive_url = (\n        "https://codeload.github.com/px86-dev/Encore-Lite/tar.gz/" + UPSTREAM_COMMIT\n    )\n    tarball = dest_parent / "encore-lite.tar.gz"\n    subprocess.run(["curl", "-fsSL", "--retry", "3", archive_url, "-o", str(tarball)],\n                   check=True)\n    subprocess.run(["tar", "-xzf", str(tarball), "-C", str(dest_parent)], check=True)\n    for entry in sorted(dest_parent.iterdir()):\n        if entry.is_dir() and (entry / "tweak/patcher/main.mm").is_file():\n            return entry\n    raise RuntimeError("pinned Encore-Lite archive missing tweak/patcher/main.mm")\n\n\ndef main() -> int:\n    default_candidate = Path(os.environ.get("REF", str(DEFAULT_REF)))\n    fetch_tmp = None\n    upstream = default_candidate\n    if not (upstream / "tweak/patcher/main.mm").is_file():\n        if os.environ.get("REF"):\n            print(f"FATAL: upstream not found at {upstream}", file=sys.stderr)\n            return 2\n        fetch_tmp = Path(tempfile.mkdtemp(prefix="wc-encore-ref-"))\n        upstream = fetch_pinned_upstream(fetch_tmp)\n        print(f"using fetched pinned upstream: {upstream}")\n\n'
-          ofin = '    finally:\n        shutil.rmtree(work, ignore_errors=True)'
-          nfin = '    finally:\n        shutil.rmtree(work, ignore_errors=True)\n        if fetch_tmp is not None:\n            shutil.rmtree(fetch_tmp, ignore_errors=True)'
+          old = 'for pkg in openssl@3 libarchive pkg-config; do'
+          new = 'for pkg in openssl@3 libarchive pkg-config xz; do'
           assert s.count(old) == 1
-          assert s.count(ofin) == 1
-          s = s.replace(old, new, 1).replace(ofin, nfin, 1)
-          p.write_text(s)
-          b = subprocess.check_output(['git','hash-object',str(p)], text=True).strip()
+          p.write_text(s.replace(old, new, 1))
+          b = subprocess.check_output(['git', 'hash-object', str(p)], text=True).strip()
           print('computed blob:', b)
-          assert b == 'b578481633b0bd4f296a0a1aaaeadec310ff4ee2', b
+          assert b == '1b6b0c85e123b1f9cd8bdbae684e522ed44b3b16', b
           PY
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git commit -am "Fetch pinned Encore-Lite archive for patcher tests on clean hosts"
+          git commit -am "Install xz via Homebrew for macOS lzma tests"
           git push origin HEAD:main
