@@ -57,7 +57,7 @@ struct WorkspaceDetailView: View {
                 Menu {
                     Button("恢复小鲸推荐", systemImage: "wand.and.stars") { restoreRecommendation() }
                     Button("导出工作区信息", systemImage: "square.and.arrow.up") { exportWorkspaceInfo() }
-                    Button("删除工作区草稿", role: .destructive, systemImage: "trash") { showingDeleteConfirm = true }
+                    Button("删除工作区草稿", systemImage: "trash", role: .destructive) { showingDeleteConfirm = true }
                 } label: {
                     Image(systemName: "ellipsis.circle")
                 }

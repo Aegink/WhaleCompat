@@ -168,7 +168,7 @@ public final class RootBridge {
         if let minOS, !minOS.isEmpty {
             let comparison = WCSubprocess.compareVersion(minOS, toVersion: hostVersion)
             return ExecutableStatus(path: path, exists: true, executable: true,
-                                    minOS: minOS, minOSCompatible: comparison != NSComparisonResult.orderedDescending)
+                                    minOS: minOS, minOSCompatible: comparison != ComparisonResult.orderedDescending)
         }
 
         // A missing minOS load command is not treated as a hard incompatibility.
@@ -445,8 +445,8 @@ public final class RootBridge {
             // the user can explicitly confirm overwrite or choose share.
             if WCInstallCommand.isEnvironmentUnsupported(
                 exitCode: result.exitCode,
-                stdout: wcSubprocessStream(result, false),
-                stderr: wcSubprocessStream(result, true),
+                stdout: result.stdout,
+                stderr: result.stderr,
                 spawnError: result.rawJSON["spawnError"] as? Int32 ?? 0
             ) {
                 let opened = self.installViaURLScheme(ipaPath: path)
@@ -631,7 +631,7 @@ public final class RootBridge {
                                 timeout: 30,
                                 onOutput: nil)
         if result.exitCode == 0,
-           let data = wcSubprocessStream(result, false).data(using: .utf8),
+           let data = result.stdout.data(using: .utf8),
            let apps = try? JSONDecoder().decode([WCInstalledApp].self, from: data),
            !apps.isEmpty {
             return apps
