@@ -1,4 +1,4 @@
-name: Apply XZ Brew Patch Push
+name: Apply Bash Array Fix
 on:
   push:
     branches:
@@ -13,32 +13,31 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Patch and push to main
+      - name: Patch build.sh and push to main
         run: |
           python3 - <<'PY'
-          import subprocess, traceback
           from pathlib import Path
-          try:
-              p = Path('.github/workflows/build.yml')
-              s = p.read_text()
-              old = 'for pkg in openssl@3 libarchive pkg-config; do'
-              new = 'for pkg in openssl@3 libarchive pkg-config xz; do'
-              if s.count(old) == 1:
-                  p.write_text(s.replace(old, new, 1))
-              b = subprocess.check_output(['git', 'hash-object', str(p)], text=True).strip()
-              assert b == '1b6b0c85e123b1f9cd8bdbae684e522ed44b3b16', b
-              subprocess.run(['git', 'config', 'user.name', 'github-actions[bot]'], check=True)
-              subprocess.run(['git', 'config', 'user.email', 'github-actions[bot]@users.noreply.github.com'], check=True)
-              c = subprocess.run(['git', 'commit', '-am', 'Install xz via Homebrew for macOS lzma tests'], capture_output=True, text=True)
-              out = 'COMMIT rc=' + str(c.returncode) + '\n' + c.stdout + '\n' + c.stderr + '\n'
-              if c.returncode == 0:
-                  pr = subprocess.run(['git', 'push', 'origin', 'HEAD:main'], capture_output=True, text=True)
-                  out += 'PUSH rc=' + str(pr.returncode) + '\n' + pr.stdout + '\n' + pr.stderr
-          except Exception:
-              out = traceback.format_exc()
-          Path('push-diag.txt').write_text(out)
+          import subprocess
+          p = Path('Scripts/build.sh')
+          s = p.read_text()
+          old0 = '"${ENGINE_DIR_ARGS[@]}"'
+          new0 = '"${ENGINE_DIR_ARGS[@]+"${ENGINE_DIR_ARGS[@]}"}"'
+          assert s.count(old0) == 1
+          s = s.replace(old0, new0, 1)
+          old1 = '"${PATCH_ENT_ARGS[@]}"'
+          new1 = '"${PATCH_ENT_ARGS[@]+"${PATCH_ENT_ARGS[@]}"}"'
+          assert s.count(old1) == 1
+          s = s.replace(old1, new1, 1)
+          old2 = '"${INSTALL_ENT_ARGS[@]}"'
+          new2 = '"${INSTALL_ENT_ARGS[@]+"${INSTALL_ENT_ARGS[@]}"}"'
+          assert s.count(old2) == 1
+          s = s.replace(old2, new2, 1)
+          p.write_text(s)
+          b = subprocess.check_output(['git', 'hash-object', str(p)], text=True).strip()
+          print('computed blob:', b)
+          assert b == 'd8c6440a2394f54badab2369e9171335b0a3c69e', b
           PY
-          git checkout -- .github/workflows/build.yml
-          git add push-diag.txt
-          git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" commit -qm "Add push diagnostics"
-          git push -f origin HEAD:refs/heads/upload/patch-debug
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions@users.noreply.github.com"
+          git commit -am "Fix bash 3.2 empty array unbound variable in build.sh"
+          git push origin HEAD:main
