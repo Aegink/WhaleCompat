@@ -1,4 +1,4 @@
-name: ldid lookup2 as c small
+name: Apply staged build_ldid to main
 on:
   push:
     branches:
@@ -12,14 +12,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Patch
+          fetch-depth: 0
+      - name: Checkout target file and push main
         run: |
-          python3 -c 'import base64; exec(base64.b64decode("ZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCnA9UGF0aCgiU2Ny" "aXB0cy9idWlsZF9sZGlkLnB5IikKcz1wLnJlYWRfdGV4dCgp" "Cng9IjIwMjAyMDIwMjAyMDIwMjA3Mzc0NzIyODczNmY3NTcy" "NjM2NTIwMmYyMDIyNmM2NDY5NjQyZTYzNzA3MDIyMjkyYzBh" "Igp5PSIyMDIwMjAyMDIwMjAyMDIwNzM3NDcyMjg3MzZmNzU3" "MjYzNjUyMDJmMjAyMjZjNjQ2OTY0MmU2MzcwNzAyMjI5MmMw" "YTIwMjAyMDIwMjAyMDIwMjAyMjJkNzgyMjJjMjAyMjYzMjIy" "YzIwNzM3NDcyMjg3MzZmNzU3MjYzNjUyMDJmMjAyMjZjNmY2" "ZjZiNzU3MDMyMmU2MzIyMjkyYzBhIgppZiBzLmNvdW50KGJ5" "dGVzLmZyb21oZXgoeCkuZGVjb2RlKCkpIT0xOiByYWlzZSBT" "eXN0ZW1FeGl0KDIpCnM9cy5yZXBsYWNlKGJ5dGVzLmZyb21o" "ZXgoeCkuZGVjb2RlKCksYnl0ZXMuZnJvbWhleCh5KS5kZWNv" "ZGUoKSwxKQpwLndyaXRlX3RleHQocykK"))'
-          test "$(git hash-object Scripts/build_ldid.py)" = "25ebb327df9c80ae0be5d82585d9a57d61c87f0b"
+          git fetch origin upload/patcher-fix
+          git checkout origin/upload/patcher-fix -- Scripts/build_ldid.py
+          test "$(git hash-object Scripts/build_ldid.py)" = "f8f75a54206eb45513d5c42772a7cb8e57fa0b39"
           python3 -m py_compile Scripts/build_ldid.py
           git config user.name "github-actions[bot]"
           git config user.email "github-actions@users.noreply.github.com"
-          git commit -am "Compile lookup2.c as C for ldid _hash symbol"
+          git commit -m "Build lookup2.c with C compiler and link into ldid"
           git fetch origin main
           git rebase origin/main
           git push origin HEAD:main
