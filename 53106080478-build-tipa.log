@@ -1,0 +1,240 @@
+
+===== test.log (tail 300) =====
+
+{
+  "ok": true,
+  "objects": 124,
+  "existing": 59,
+  "missing": []
+}
+WhaleCompat integration verification: /Users/runner/work/WhaleCompat/WhaleCompat
+[1/8] Python syntax
+  PASS 11 Python files compile
+[2/8] Shell syntax
+  PASS all top-level Scripts/*.sh pass bash -n
+[3/8] YAML workflow/project
+  PASS project.yml parses as YAML
+  PASS .github/workflows/build.yml parses as YAML
+[4/8] Generated Xcode project
+  PASS all 59 referenced files exist
+  PASS 40 compile-source references; no Patcher/Helper main targets
+  PASS Debug and Release OTHER_LDFLAGS include -llzma
+  PASS all 4 pbxproj configurations target iOS 17.0
+  PASS all pbxproj configurations use Swift 5.0
+  PASS project settings include bridging header, search paths and C++17
+[5/8] Info.plist and entitlements
+  PASS Info.plist parses and minimum OS is 17.0
+  PASS Sources/App/WhaleCompat.entitlements has exactly 5 canonical keys
+[6/8] License and docs
+  PASS LICENSE contains GPL-3.0 header
+  PASS third-party notices cover required projects and exclusions
+  PASS package script enforces canonical entitlements and ldid source files
+  PASS third-party notices document ldid commit and GPLv3 §13 combination
+[7/8] Dependency pins and cross-module interfaces
+  PASS UPSTREAM-PINS.json parses and contains required commits
+  PASS Patcher fetch present
+  PASS Patcher build present
+  PASS Patcher apply present
+  PASS Patcher sources present
+  PASS RootHelper vendor present
+  PASS RootHelper build present
+[extra] CI/build/license-layout contract
+  PASS build.sh has no hardcoded sandbox fallback
+  PASS build.sh logs EnginePack bundling decision
+  PASS workflow uses macOS-compatible hashing
+  PASS package_tipas.py stages Resources/Licenses and signs inner-first
+  PASS all license/source/icon/ldid files present
+  PASS generated app icon present
+  PASS no unexpected source-tree symlinks
+[extra] CI release / shard contract
+  PASS concurrency cancels superseded runs
+  PASS source-check runs on ubuntu-latest
+  PASS source-check runs the three static checks via python3
+  PASS full macOS build is skipped on pull_request
+  PASS tipa-latest is a stable latest release on tag tipa-latest
+  PASS tipa-latest release covers push main and workflow_dispatch
+  PASS build.sh emits and hashes fixed-name tipa aliases
+  PASS release notes include coexist mode, safety defaults and commits
+  PASS THIRD_PARTY_NOTICES.md records exact ChOma commit
+  PASS package_tipas.py stages both notice filenames
+  PASS Makefile test-security includes app_runtime suite
+  PASS Swift runner self-creates Tests/swift/Engine with ln -sfn
+  PASS .gitignore covers zip/tipa/icon/Engine artifacts
+[8/8] Integration test self-check
+  PASS integration test directory compiles
+
+Summary
+  checks passed: 44
+  warnings: 0
+  errors: 0
+python3 Tests/integration/verify_project.py
+WhaleCompat integration verification: /Users/runner/work/WhaleCompat/WhaleCompat
+[1/8] Python syntax
+  PASS 11 Python files compile
+[2/8] Shell syntax
+  PASS all top-level Scripts/*.sh pass bash -n
+[3/8] YAML workflow/project
+  PASS project.yml parses as YAML
+  PASS .github/workflows/build.yml parses as YAML
+[4/8] Generated Xcode project
+  PASS all 59 referenced files exist
+  PASS 40 compile-source references; no Patcher/Helper main targets
+  PASS Debug and Release OTHER_LDFLAGS include -llzma
+  PASS all 4 pbxproj configurations target iOS 17.0
+  PASS all pbxproj configurations use Swift 5.0
+  PASS project settings include bridging header, search paths and C++17
+[5/8] Info.plist and entitlements
+  PASS Info.plist parses and minimum OS is 17.0
+  PASS Sources/App/WhaleCompat.entitlements has exactly 5 canonical keys
+[6/8] License and docs
+  PASS LICENSE contains GPL-3.0 header
+  PASS third-party notices cover required projects and exclusions
+  PASS package script enforces canonical entitlements and ldid source files
+  PASS third-party notices document ldid commit and GPLv3 §13 combination
+[7/8] Dependency pins and cross-module interfaces
+  PASS UPSTREAM-PINS.json parses and contains required commits
+  PASS Patcher fetch present
+  PASS Patcher build present
+  PASS Patcher apply present
+  PASS Patcher sources present
+  PASS RootHelper vendor present
+  PASS RootHelper build present
+[extra] CI/build/license-layout contract
+  PASS build.sh has no hardcoded sandbox fallback
+  PASS build.sh logs EnginePack bundling decision
+  PASS workflow uses macOS-compatible hashing
+  PASS package_tipas.py stages Resources/Licenses and signs inner-first
+  PASS all license/source/icon/ldid files present
+  PASS generated app icon present
+  PASS no unexpected source-tree symlinks
+[extra] CI release / shard contract
+  PASS concurrency cancels superseded runs
+  PASS source-check runs on ubuntu-latest
+  PASS source-check runs the three static checks via python3
+  PASS full macOS build is skipped on pull_request
+  PASS tipa-latest is a stable latest release on tag tipa-latest
+  PASS tipa-latest release covers push main and workflow_dispatch
+  PASS build.sh emits and hashes fixed-name tipa aliases
+  PASS release notes include coexist mode, safety defaults and commits
+  PASS THIRD_PARTY_NOTICES.md records exact ChOma commit
+  PASS package_tipas.py stages both notice filenames
+  PASS Makefile test-security includes app_runtime suite
+  PASS Swift runner self-creates Tests/swift/Engine with ln -sfn
+  PASS .gitignore covers zip/tipa/icon/Engine artifacts
+[8/8] Integration test self-check
+  PASS integration test directory compiles
+
+Summary
+  checks passed: 44
+  warnings: 0
+  errors: 0
+== toolchain ==
+Apple clang version 17.0.0 (clang-1700.0.13.5)
+Apple clang version 17.0.0 (clang-1700.0.13.5)
+== build real arm64 Mach-O fixtures ==
+ld: warning: -undefined dynamic_lookup is deprecated on iOS
+ld: warning: -undefined dynamic_lookup is deprecated on iOS
+ObjC fixture: /tmp/wc-corekit-tests/fixtures/libHover.dylib
+Fat fixture: /tmp/wc-corekit-tests/fixtures/Example.fat
+ld: warning: -undefined dynamic_lookup is deprecated on iOS
+ld: warning: -undefined dynamic_lookup is deprecated on iOS
+ld: warning: -undefined dynamic_lookup is deprecated on iOS
+ld: warning: -undefined dynamic_lookup is deprecated on iOS
+== C++ unit tests ==
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreKit/wc_common.cpp:756:44: warning: explicitly assigning value of variable of type 'size_t' (aka 'unsigned long') to itself [-Wself-assign]
+  756 |         state[idx]=2; memo[idx]=result; pos=pos; return result;
+      |                                         ~~~^~~~
+1 warning generated.
+ok 34 MachoFile::parse_file(example,&mf)
+ok 35 !mf.info.fat
+ok 36 mf.info.archs.size()==1 && mf.info.archs[0]=="arm64"
+ok 37 mf.info.minOS=="15.0.0"
+FAIL /Users/runner/work/WhaleCompat/WhaleCompat/Tests/corekit/test_core.cpp:38 mf.info.sdk=="17.0.0"
+ok 39 mf.info.freeSpace>0
+ok 40 mf.info.featureFlags["hoverStyle"]
+ok 41 mf.info.featureFlags["concurrency"]
+ok 42 !mf.info.highRiskSymbols.empty()
+ok 46 copy_file(example,injected)
+ok 47 MachoFile::parse_file(injected,&m2)
+ok 49 m2.add_dylib("@rpath/libWhaleSim.dylib",false,&action)
+ok 50 action=="added"
+ok 51 m2.add_dylib("@rpath/libWhaleSim.dylib",true,&action)
+ok 52 action=="upgraded-weak"
+ok 53 m2.add_dylib("@rpath/libWhaleSim.dylib",true,&action)
+ok 54 action=="already"
+ok 55 m2.add_rpath("@executable_path/Frameworks",&action)
+ok 56 action=="added"
+ok 57 m2.add_rpath("@executable_path/Frameworks",&action)
+ok 58 action=="already"
+ok 59 m2.set_min_os("16.0")
+ok 60 m2.save_in_place()
+ok 62 MachoFile::parse_file(injected,&m3)
+ok 66 foundWeak
+ok 66 foundRpath
+ok 66 m3.info.minOS=="16.0.0"
+ok 70 copy_file(example,expanded)
+ok 71 MachoFile::parse_file(expanded,&m4)
+ok 75 firstSectionBefore>0
+ok 81 m4.refresh_info()
+ok 82 m4.save_in_place()
+ok 83 MachoFile::parse_file(expanded,&m5)
+ok 84 m5.info.rpaths.size()>=240
+ok 87 firstSectionAfter>=firstSectionBefore
+ok 88 m5.info.sizeofcmds>sizeofBefore
+ok 89 file_size(expanded)>file_size(example)
+ok 98 !ent.has("get-task-allow")
+ok 98 !ent.has("platform-application")
+ok 99 !ent.has("com.apple.private.cs.debugger")
+ok 100 ent.has("com.apple.security.application-groups")
+ok 101 ent.at("com.apple.security.application-groups").arr[0].as_string()=="group.dev.whalecompat"
+ok 102 !ent.has("no-sandbox")
+ok 102 !ent.has("persona-mgmt")
+ok 108 copy_file(injected,mainBin)
+ok 110 copy_file(plugin,dylib)
+ok 115 info.write_file(join_path(app,"Info.plist"))
+ok 118 sr.ok
+ok 118 sr.ok
+ok 120 generate_code_resources(app)
+ok 123 vr.passed
+ok 123 vr.machoCount==2
+ok 123 vr.signedCount==2
+ok 124 verify_code_resources(app,&crReport)
+ok 130 !bad.passed
+ok 137 copy_file(example,join_path(mainApp,"Host"))
+ok 138 copy_file(example,join_path(appex,"Note"))
+ok 139 copy_file(example,join_path(fw,"Foo"))
+ok 140 write_file(join_path(mainApp,"Frameworks/libFoo.dylib"),"fake")
+ok 141 write_file(join_path(mainApp,"Frameworks/libBar.dylib"),"fake")
+ok 143 MachoFile::parse_file(bin,&m)
+ok 144 m.add_dylib(name,false,nullptr)
+ok 145 m.add_rpath(rp,nullptr)
+ok 146 m.save_in_place()
+ok 143 MachoFile::parse_file(bin,&m)
+ok 144 m.add_dylib(name,false,nullptr)
+ok 145 m.add_rpath(rp,nullptr)
+ok 146 m.save_in_place()
+ok 143 MachoFile::parse_file(bin,&m)
+ok 144 m.add_dylib(name,false,nullptr)
+ok 145 m.add_rpath(rp,nullptr)
+ok 146 m.save_in_place()
+ok 152 check_binary_dependencies(join_path(mainApp,"Host"),mainApp,&errs,&warns,&visited)
+ok 153 errs.empty()
+ok 155 check_binary_dependencies(join_path(appex,"Note"),mainApp,&errs,&warns,&visited)
+ok 156 errs.empty()
+ok 158 check_binary_dependencies(join_path(fw,"Foo"),mainApp,&errs,&warns,&visited)
+ok 159 errs.empty()
+ok 162 compare_versions("9.0","15.0")<0
+ok 163 compare_versions("15.9","15.10")<0
+ok 164 compare_versions("15.10","15.9")>0
+ok 165 compare_versions("15.0","15.0.0")==0
+ok 166 compare_versions("17.4","17.4.1")<0
+ok 170 copy_file(example,join_path(normalApp,"Example"))
+ok 174 normalPlist.write_file(join_path(normalApp,"Info.plist"))
+ok 177 normalProbe.boolean("ok")
+ok 178 !normalProbe.boolean("isAppleApp")
+ok 182 copy_file(example,join_path(appleApp,"Example"))
+ok 186 applePlist.write_file(join_path(appleApp,"Info.plist"))
+ok 188 appleProbe.boolean("ok")
+ok 189 appleProbe.boolean("isAppleApp")
+CORE_TEST_FAILED failures=1
+make: *** [test] Error 1
