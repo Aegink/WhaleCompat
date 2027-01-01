@@ -1,0 +1,34 @@
+    string ipa = rootDir + ".ipa";
+    create_zip(payload, ipa);
+    return ipa;
+}
+
+static Json runPlan(const string& ipa, const string& tag, const string& planJson) {
+    ConvertOptions co;
+    co.inputIPA = ipa;
+    co.workDir = gRoot + "/cw-" + tag;
+    co.outputIPA = gRoot + "/out-" + tag + ".ipa";
+    co.plan = *Json::parse(planJson);
+    return run_conversion(co);
+}
+
+int main(int argc, char** argv) {
+    string macho = argv[1];
+    gRoot = argv[2];
+    mkdirs(gRoot);
+    mkdirs(gRoot + "/fixtures");
+    // copy fixture inputs into gRoot/fixtures
+    const char* fnames[] = {"safari_info.xml.plist","normal_info.xml.plist","ext_info.xml.plist",
+                            "safari_info.bin.plist","ts_info.bin.plist","normal_info.bin.plist",
+                            "main_ent.plist","ext_ent.plist","clean_ent.plist"};
+    for (auto f : fnames) cpBin(string(argv[3]) + "/" + f, gRoot + "/fixtures/" + f);
+
+    // 1. Plist parser directly on real XML DOCTYPE and bplist00 files.
+    auto px = Plist::parse_file(gRoot + "/fixtures/safari_info.xml.plist");
+    ck(px && px->root.is_object() && px->root.getStr("CFBundleIdentifier") == "com.apple.mobilesafari",
+       "XML DOCTYPE Info.plist parses to dict with real bundleId");
+    auto pb = Plist::parse_file(gRoot + "/fixtures/normal_info.bin.plist");
+    ck(pb && pb->root.is_object() && pb->root.getStr("CFBundleIdentifier") == "com.example.app" &&
+       pb->root.getStr("CFBundleName") == "普通测试App",
+       "bplist00 binary Info.plist (incl UTF-16 string) parses to dict");
+

@@ -1,0 +1,56 @@
+      name = wc_ipa.cpp;
+      path = wc_ipa.cpp;
+      sourceTree = "<group>";
+    };
+			98BF0AEDA9B453A7CF7ACB22 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = RootBridge.swift;
+      path = RootBridge.swift;
+      sourceTree = "<group>";
+    };
+			9964A911D3FD31D919A26669 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = SimpleZip.swift;
+      path = SimpleZip.swift;
+      sourceTree = "<group>";
+    };
+			9C51E32931E4BE30E75B2CA7 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.cpp.objcpp;
+      name = WhaleCore.mm;
+      path = WhaleCore.mm;
+      sourceTree = "<group>";
+    };
+			9F4C9360F210216EC9D533BC = {
+      isa = PBXBuildFile;
+      fileRef = C3D5129D6ABB20F8D64B6555;
+    };
+			9F6B94DBE5E8BCA21978CADD = {
+      isa = PBXBuildFile;
+      fileRef = 4D89D1D8BD1AF7CA35B396A8;
+    };
+			A069C8553E1EA64F8F9783DE = {
+      isa = PBXBuildFile;
+      fileRef = F0373DDF7B1116937E355FBE;
+    };
+			A1184C93B34BDD4B827675B6 = {
+      isa = PBXFileReference;
+      explicitFileType = wrapper.application;
+      includeInIndex = 0;
+      path = WhaleCompat.app;
+      sourceTree = BUILT_PRODUCTS_DIR;
+    };
+			A3D9B28ED507B8EE8C4F419C = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = AppModels.swift;
+      path = AppModels.swift;
+      sourceTree = "<group>";
+    };
+			A9012353AFD6A66EB75D4BE2 = {
+      isa = PBXGroup;
+      children = (
+        91468586F9881985D065A03B,
+        D0C5DD4DD7C5F744166D291D,

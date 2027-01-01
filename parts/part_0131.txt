@@ -1,0 +1,36 @@
+echo "== build test_security =="
+COREKIT="$ROOT/Sources/CoreKit"
+if [[ "$(uname -s)" == "Darwin" ]]; then
+    HOST_LIBS=(-lz)
+else
+    HOST_LIBS=(-lz -ldl)
+fi
+"$CXX" -std=c++17 -O2 -DWC_HOST_TESTS_ENABLED=1 -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable \
+    -I"$COREKIT" \
+    "$COREKIT"/wc_*.cpp \
+    "$SCRIPT_DIR/test_security.cpp" \
+    "${HOST_LIBS[@]}" -o "$WORK/test_security"
+
+# ---------------------------------------------------------------------------
+# Compile-time enforcement: on an iOS/Apple build the plan bypass fields are
+# preprocessed out of wc_ipa.cpp.  Positive control for the host build.
+# ---------------------------------------------------------------------------
+echo "== compile-time bypass removal check =="
+PP="$WORK/wc_ipa_ios.i"
+# iOS production build removes the fields EVEN IF WC_HOST_TESTS_ENABLED leaked in
+"$CXX" -std=c++17 -E -I"$COREKIT" -DWHALE_IOS_BUILD=1 -DWC_HOST_TESTS_ENABLED=1 \
+    "$COREKIT/wc_ipa.cpp" > "$PP"
+if grep -q "allowLowDiskReserveForTests" "$PP"; then
+  echo "ERROR: disk test bypass survived in WHALE_IOS_BUILD preprocessing" >&2
+  exit 1
+fi
+if grep -q "allowHighRiskExtensionTargets" "$PP"; then
+  echo "ERROR: extension debug switch survived in WHALE_IOS_BUILD preprocessing" >&2
+  exit 1
+fi
+echo "iOS preprocessing removes both test-only plan switches even with host flag present"
+
+PPH="$WORK/wc_ipa_host.i"
+"$CXX" -std=c++17 -E -I"$COREKIT" -DWC_HOST_TESTS_ENABLED=1 \
+    "$COREKIT/wc_ipa.cpp" > "$PPH"
+if ! grep -q "allowLowDiskReserveForTests" "$PPH"; then

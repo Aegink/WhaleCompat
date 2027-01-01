@@ -1,0 +1,23 @@
+        ck(een->root.getStr("application-identifier") == "TEAM1.com.example.app.whale.shareext", "ext signed application-identifier uses ext bundleId (not main id)");
+        ck(!een->root.has("get-task-allow") && !een->root.has("com.apple.private.security.container-required"), "ext get-task-allow and false container-required stripped");
+    }
+    bool sidecarLeft = false;
+    for (auto& f : list_files(uapp, true)) if (f.find(".whale-entitlements.plist") != string::npos) sidecarLeft = true;
+    ck(!sidecarLeft, "no .whale-entitlements.plist sidecar files remain in IPA");
+    auto vr = validate_app_bundle(uapp);
+    ck(vr.passed, "offline hard gate validate_app_bundle passes on sibling IPA");
+
+    // 5. Non-dict entitlements XML root must fail validate_app_bundle.
+    string ndDir = gRoot + "/nondict-app";
+    mkdirs(ndDir);
+    string ndBin = ndDir + "/TestApp";
+    cpBin(macho, ndBin);
+    sign_macho_file(ndBin, "<?xml version=\"1.0\"?><plist version=\"1.0\"><string></string></plist>", "TestApp", "");
+    Plist crp; crp.root = *Json::parse(R"({"CFBundleIdentifier":"com.example.app","CFBundleExecutable":"TestApp"})");
+    crp.write_file(ndDir + "/Info.plist");
+    generate_code_resources(ndDir);
+    auto vrBad = validate_app_bundle(ndDir);
+    bool foundNonDict = false;
+    for (auto& e : vrBad.errors) if (e.find("non-dict entitlements") != string::npos) foundNonDict = true;
+    ck(!vrBad.passed && foundNonDict, "non-dict (<string>) entitlements root fails offline gate");
+

@@ -1,0 +1,55 @@
+      lastKnownFileType = sourcecode.cpp.cpp;
+      name = wc_macho.cpp;
+      path = wc_macho.cpp;
+      sourceTree = "<group>";
+    };
+			24D6BC729F9F42727E4CBB4E = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.c.h;
+      name = WCSubprocess.h;
+      path = WCSubprocess.h;
+      sourceTree = "<group>";
+    };
+			2507A05C22B7C4C3C885D224 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = AppState.swift;
+      path = AppState.swift;
+      sourceTree = "<group>";
+    };
+			254EF9A3B409C9FDFD22055B = {
+      isa = PBXBuildFile;
+      fileRef = FD41B05DEC736C9991A034B0;
+    };
+			28CD8D5CB7EDE2DBCB2026E6 = {
+      isa = PBXBuildFile;
+      fileRef = 65D3AA558A4F2D0FED21DDE8;
+    };
+			2A37F26C9A5235D8B8C11E47 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.c.h;
+      name = WCZlibInflate.h;
+      path = WCZlibInflate.h;
+      sourceTree = "<group>";
+    };
+			2B32D93DAEE73C2A41A264C0 = {
+      isa = PBXBuildFile;
+      fileRef = 39CE1AD3719E2CACFBF49A20;
+    };
+			2C78DDE00FABDC2FD243300B = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = WorkspaceDetailView.swift;
+      path = WorkspaceDetailView.swift;
+      sourceTree = "<group>";
+    };
+			398D53E0E6720328F0DC54D1 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = SafetyPolicy.swift;
+      path = SafetyPolicy.swift;
+      sourceTree = "<group>";
+    };
+			39CE1AD3719E2CACFBF49A20 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
