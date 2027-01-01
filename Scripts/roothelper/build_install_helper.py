@@ -344,7 +344,7 @@ def nonmodule_compile_source(source: Path, obj_dir: Path) -> Path:
     def _repl(m):
         mod = m.group(1)
         if mod == 'Darwin':
-            return '#import ' + chr(60) + 'sys/types.h' + chr(62) + nl + '#import ' + chr(60) + 'sys/sysctl.h' + chr(62) + nl + '#import ' + chr(60) + 'errno.h' + chr(62) + nl + '#import ' + chr(60) + 'unistd.h' + chr(62)
+            return '#import ' + chr(60) + 'sys/types.h' + chr(62) + chr(10) + '#import ' + chr(60) + 'sys/sysctl.h' + chr(62) + chr(10) + '#import ' + chr(60) + 'errno.h' + chr(62) + chr(10) + '#import ' + chr(60) + 'unistd.h' + chr(62)
         if mod == 'CoreServices':
             return '#import ' + chr(60) + 'Foundation/Foundation.h' + chr(62)
         hdr = mod + '/' + mod + '.h'
