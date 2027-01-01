@@ -1,0 +1,55 @@
+        E063D10E065766020786D9AB,
+        3B99336754BBE9F4C77B7D60,
+        1F1A64C078F069A3BE170290,
+      );
+      path = Sources;
+      sourceTree = "<group>";
+    };
+				AA6CDB66114EEAEE41246D1F = {
+      isa = PBXBuildFile;
+      fileRef = 7E083F40E6EDF2FB1C64E6CB;
+    };
+				AC2AAB263CEC11C29FFB4BD3 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = PluginPickerSheet.swift;
+      path = PluginPickerSheet.swift;
+      sourceTree = "<group>";
+    };
+				ACCCD85F61979F8ECCA377BC = {
+      isa = XCBuildConfiguration;
+      buildSettings = {
+        ALWAYS_SEARCH_USER_PATHS = NO;
+        CLANG_ANALYZER_NONNULL = YES;
+        CLANG_ENABLE_MODULES = YES;
+        CLANG_ENABLE_OBJC_ARC = YES;
+        CLANG_ENABLE_OBJC_WEAK = YES;
+        COPY_PHASE_STRIP = YES;
+        DEBUG_INFORMATION_FORMAT = dwarf-with-dsym;
+        ENABLE_NS_ASSERTIONS = NO;
+        ENABLE_STRICT_OBJC_MSGSEND = YES;
+        GCC_C_LANGUAGE_STANDARD = gnu17;
+        GCC_NO_COMMON_BLOCKS = YES;
+        IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+        SDKROOT = iphoneos;
+        SWIFT_VERSION = 5.0;
+      };
+      name = Release;
+    };
+				AF72704F30033C1F5F341436 = {
+      isa = PBXBuildFile;
+      fileRef = B6F1863355D931CAE92911EE;
+      settings = {
+        ATTRIBUTES = (
+          RemoveHeadersOnCopy,
+        );
+      };
+    };
+				B120543165201CD01FE38942 = {
+      isa = XCBuildConfiguration;
+      buildSettings = {
+        ALWAYS_SEARCH_USER_PATHS = NO;
+        CLANG_ANALYZER_NONNULL = YES;
+        CLANG_ENABLE_MODULES = YES;
+        CLANG_ENABLE_OBJC_ARC = YES;
+        CLANG_CXX_LANGUAGE_STANDARD = "c++17";

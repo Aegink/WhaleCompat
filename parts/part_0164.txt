@@ -1,0 +1,56 @@
+      isa = PBXBuildFile;
+      fileRef = FF7B3F05B987835A08DBD669;
+    };
+				CC7C1E67D19FAF3254A0CB52 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = CompatibilityArchive.swift;
+      path = CompatibilityArchive.swift;
+      sourceTree = "<group>";
+    };
+				CD60212AD944CBC9564B741F = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.c.h;
+      name = wc_common.h;
+      path = wc_common.h;
+      sourceTree = "<group>";
+    };
+				CDF833115315132FC1B7E02F = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.c.c;
+      name = WCZlibInflate.c;
+      path = WCZlibInflate.c;
+      sourceTree = "<group>";
+    };
+				CF5BDB0BEAFE176F9629192A = {
+      isa = PBXFrameworksBuildPhase;
+      buildActionMask = 2147483647;
+      files = ();
+      runOnlyForDeploymentPostprocessing = 0;
+    };
+				CFAA81F53990AD2165B90F6B = {
+      isa = PBXBuildFile;
+      fileRef = 398D53E0E6720328F0DC54D1;
+    };
+				D05B617CDE7409DFD98AE6DB = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.c.objc;
+      name = WCSubprocess.m;
+      path = WCSubprocess.m;
+      sourceTree = "<group>";
+    };
+				D0C5DD4DD7C5F744166D291D = {
+      isa = PBXGroup;
+      children = (
+        CC7C1E67D19FAF3254A0CB52,
+        8155C7C957C5C65F71B2C890,
+        F0373DDF7B1116937E355FBE,
+        49689BEF96A58EFD6772B6DF,
+        8155FB210CC32E6C4293F72E,
+        F89CA18AF7CF80A96281EA63,
+        612C90C1DEDF6DB2BCC9662B,
+        FD41B05DEC736C9991A034B0,
+      );
+      path = Engine;
+      sourceTree = "<group>";
+    };

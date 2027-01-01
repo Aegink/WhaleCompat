@@ -1,0 +1,56 @@
+# 小鲸兼容（WhaleCompat）安装与使用说明
+
+这份说明面向第一次使用的手机端用户。你不需要懂 Xcode、命令行或 Mach-O；只需要按步骤把 `.tipa` 装进 TrollStore，然后让小鲸带你做自检和转换。
+
+> 小鲸不会帮你下载盗版应用，也不能把 FairPlay 加密的商店包变成可修改的 IPA。请只处理你合法持有、已经解密并有权修改的应用和插件。
+
+## 一、适用前提
+
+### 推荐环境
+
+- 设备：iPhone 15 Pro（arm64e）或相近的 TrollStore 支持设备；
+- 系统：iOS 17.0；
+- TrollStore：官方 TrollStore 2.x；
+- 磁盘：建议至少预留输入 IPA 大小的 3.5 倍再加 500 MB，大型游戏请预留更多；
+- 网络：首次下载引擎包时需要通过 HTTPS 访问 `https://repo.px86.dev/Packages`（按 Packages 索引 SHA-256 校验），也可以改用本地自行下载的 `.deb`。
+
+### 其他系统版本
+
+- iOS 17.0：外壳 App 的最低部署目标就是 **iOS 17.0**，首发面向 iPhone 15 Pro / iOS 17.0；
+- iOS 16.0–16.6.1、16.7 RC：外壳无法安装（部署目标 17.0）；
+- iOS 15.x：随包的 `patch-helper`、`install-helper`、`ldid`、`WhaleSim.dylib` 最低系统仍为 15.0，但**外壳 App 本身要求 iOS 17.0**，因此 iOS 15 设备不能安装当前版本；
+- iOS 17.0.1 及以上：官方 TrollStore 2.x 通常不支持，不要把“能通过别的方式装上”理解为小鲸已完成适配。
+
+如果你的系统不在上述范围，自检页会给出黄色或红色提示。
+
+## 二、把 `.tipa` 安装到手机
+
+`.tipa` 本质上是 TrollStore 使用的 IPA 安装包。选择你方便的一种方式即可。
+
+### 从公开 Release 下载（无需登录 GitHub）
+
+- Release 页面：<https://github.com/Aegink/WhaleCompat/releases/tag/tipa-latest>
+- 固定直链（文件名始终为 `WhaleCompat.tipa`）：
+  <https://github.com/Aegink/WhaleCompat/releases/download/tipa-latest/WhaleCompat.tipa>
+
+下载后可对照同 Release 的 `SHA256SUMS.txt` 校验。滚动版 `tipa-latest` 为预发布；打 `v*` tag 时另有正式 Release。
+
+### 方式 1：从“文件”App 分享
+
+1. 把 `WhaleCompat.tipa` 保存到“文件”App；
+2. 长按文件，选择“共享”；
+3. 在分享面板中选择 **TrollStore**；
+4. 在 TrollStore 中确认安装。
+
+### 方式 2：Safari 下载后自动打开
+
+1. 在 iPhone 的 Safari 中打开下载地址或 GitHub Actions artifact 页面；
+2. 下载完成后，在下载弹窗中选择“在 TrollStore 中打开”；
+3. 按 TrollStore 的安装提示完成。
+
+如果 Safari 只把文件存到“文件”，回到方式 1。
+
+### 方式 3：在 TrollStore 内导入
+
+1. 打开 TrollStore；
+2. 点右上角或底部的 **+ / 导入**；
