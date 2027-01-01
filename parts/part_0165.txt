@@ -1,0 +1,56 @@
+			D11DFF4B5FEAFFAEB271D291 = {
+      isa = PBXBuildFile;
+      fileRef = F3A2F40977637A8C04064E11;
+    };
+			D6083A220DF5EE1775B006C9 = {
+      isa = PBXBuildFile;
+      fileRef = CDF833115315132FC1B7E02F;
+    };
+			D9CD229CAB70F26A16DA7BA1 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.c.h;
+      name = wc_core_c.h;
+      path = wc_core_c.h;
+      sourceTree = "<group>";
+    };
+			DFE964C9A030F1C6DECB60B9 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = WhaleCompatApp.swift;
+      path = WhaleCompatApp.swift;
+      sourceTree = "<group>";
+    };
+			E063D10E065766020786D9AB = {
+      isa = PBXGroup;
+      children = (
+        65D3AA558A4F2D0FED21DDE8,
+        E605FDCC688FD1961698D257,
+        98BF0AEDA9B453A7CF7ACB22,
+        24D6BC729F9F42727E4CBB4E,
+        D05B617CDE7409DFD98AE6DB,
+      );
+      path = RootBridge;
+      sourceTree = "<group>";
+    };
+			E294AD8A5E93963D686DD691 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.cpp.cpp;
+      name = wc_core_c.cpp;
+      path = wc_core_c.cpp;
+      sourceTree = "<group>";
+    };
+			E605FDCC688FD1961698D257 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.c.h;
+      name = RootBridge-Bridging-Header.h;
+      path = RootBridge-Bridging-Header.h;
+      sourceTree = "<group>";
+    };
+			EBF69B0957E4A1565924648B = {
+      isa = PBXBuildFile;
+      fileRef = 9964A911D3FD31D919A26669;
+    };
+			F020C292A191D577023C8193 = {
+      isa = PBXBuildFile;
+      fileRef = CC7C1E67D19FAF3254A0CB52;
+    };
