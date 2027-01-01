@@ -362,6 +362,9 @@ def nonmodule_compile_source(source: Path, obj_dir: Path) -> Path:
         _i = converted.index("\n") + 1
         converted = converted[:_i] + alias_decl + converted[_i:]
         n = max(n, 1)
+    if 'kCFCoreFoundationVersionNumber_iOS_15_0' in converted:
+        converted = '#define kCFCoreFoundationVersionNumber_iOS_15_0 1800.0' + chr(10) + converted
+        n = max(n, 1)
     if n == 0:
         return source
     obj_dir.mkdir(parents=True, exist_ok=True)
