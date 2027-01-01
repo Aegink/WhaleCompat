@@ -1,4 +1,4 @@
-name: Apply WhaleSim fix to main
+name: Apply build.sh WhaleSim fix
 on:
   push:
     branches:
@@ -13,14 +13,17 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Checkout target file and push main
+      - name: Run patch script and push main
         run: |
           git fetch origin upload/patcher-fix
-          git checkout origin/upload/patcher-fix -- Sources/Plugins/WhaleSim/WhaleSim.m
-          test "$(git hash-object Sources/Plugins/WhaleSim/WhaleSim.m)" = "5b4783bb11f77c981bad8727d2b5c325872a4b4d"
+          git checkout origin/upload/patcher-fix -- .ci_patch.py
+          python3 .ci_patch.py
+          rm .ci_patch.py
+          test "$(git hash-object Scripts/build.sh)" = "2be7807d395e0a92b143dba9a429b89d254ac0f1"
+          bash -n Scripts/build.sh
           git config user.name "github-actions[bot]"
           git config user.email "github-actions@users.noreply.github.com"
-          git commit -m "Fix WhaleSim.m objc runtime import and C array loop"
+          git commit -am "Compile WhaleSimConfig.c into WhaleSim.dylib"
           git fetch origin main
           git rebase origin/main
           git push origin HEAD:main
