@@ -308,7 +308,7 @@ def stage_legal_files(app_bundle: Path) -> List[str]:
 
     for source_name, destination_name in [
         ("LICENSE", "LICENSE"),
-        ("THIRD_PARTY_NOTICES.md", "THIRD-PARTY_NOTICES.md"),
+        ("THIRD_PARTY_NOTICES.md", "THIRD_PARTY_NOTICES.md"),
     ]:
         source = ROOT / source_name
         if source.exists():
