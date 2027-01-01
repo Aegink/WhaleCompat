@@ -1,0 +1,34 @@
+            report += "详细说明：\(diagnosis.detailZH)\n"
+            if let matched = diagnosis.matchedLibraryOrSymbol {
+                report += "\n匹配符号/库：\(matched)\n"
+            }
+        }
+        if let workspace {
+            report += "\n应用：\(workspace.displayName) (\(workspace.bundleId))\n"
+            report += "版本：\(workspace.displayVersion)\n"
+            report += "原始 SHA-256：\(workspace.originalSHA256)\n"
+            report += "输出 SHA-256：\(task?.outputSHA256 ?? \"\")\n"
+            report += "模式：\(workspace.pendingPlan?.mode.rawValue ?? \"\")\n"
+            report += "错误：\(workspace.lastError ?? \"\")\n"
+        }
+        if let task {
+            report += "\n转换日志（最近 1000 行）：\n"
+            report += task.logs.joined(separator: "\n")
+        }
+        report += "\n历史记录：\n"
+        for entry in history.prefix(50) {
+            report += "- \(entry.startedAt) \(entry.bundleId) \(entry.status) \(entry.mode) exit=\(entry.installExitCode ?? -1)\n"
+        }
+        let redacted = DiagnosticRedactor.redact(report)
+        try redacted.write(to: dir.appendingPathComponent("diagnostic.txt"), atomically: true, encoding: .utf8)
+
+        let manifest: [String: Any] = [
+            "schemaVersion": 1,
+            "generatedAt": ISO8601DateFormatter().string(from: Date()),
+            "app": "WhaleCompat",
+            "diagnosis": diagnosis.map { [
+                "category": $0.category.rawValue,
+                "summary": $0.summaryZH,
+                "detail": $0.detailZH,
+                "matched": $0.matchedLibraryOrSymbol ?? ""
+            ] } ?? [:],
