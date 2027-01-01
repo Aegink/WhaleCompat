@@ -1,4 +1,4 @@
-name: Run Verified XPC Patch
+name: Apply ID Return Patch
 on:
   push:
     branches:
@@ -12,24 +12,22 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Fetch and apply verified patch
+      - name: Patch and push
         run: |
-          curl -fsSL https://raw.githubusercontent.com/Aegink/WhaleCompat/858060c08597250cef74506565f5f9f19c5953dc/.github/workflows/apply-patcher-once.yml -o /tmp/w.yml
-          python3 - <<'EOF'
-          lines = open("/tmp/w.yml").read().splitlines()
-          i = next(k for k, l in enumerate(lines) if "python3 - <<'PY'" in l)
-          body = []
-          for l in lines[i+1:]:
-              s = l.strip()
-              if s == "PY":
-                  break
-              body.append(l[10:] if l.startswith("          ") else l)
-          open("/tmp/p.py", "w").write("\n".join(body) + "\n")
-          EOF
-          python3 /tmp/p.py
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64
+          p = Path("Scripts/roothelper/build_install_helper.py")
+          s = p.read_text()
+          for o, n in [("ImV4dGVybiB2b2lkICp3aGFsZV94cGNfY29ubl9jcmVhdGVfbWFjaF9zdmMo", "ImV4dGVybiBpZCB3aGFsZV94cGNfY29ubl9jcmVhdGVfbWFjaF9zdmMo"), ("ICAgICAgICBjb252ZXJ0ZWQgPSBhbGlhc19kZWNsICsgY29udmVydGVkLnJlcGxhY2UoInhwY19jb25uZWN0aW9uX2NyZWF0ZV9tYWNoX3NlcnZpY2UiLCAid2hhbGVfeHBjX2Nvbm5fY3JlYXRlX21hY2hfc3ZjIikK", "ICAgICAgICBjb252ZXJ0ZWQgPSBjb252ZXJ0ZWQucmVwbGFjZSgieHBjX2Nvbm5lY3Rpb25fY3JlYXRlX21hY2hfc2VydmljZSIsICJ3aGFsZV94cGNfY29ubl9jcmVhdGVfbWFjaF9zdmMiKQogICAgICAgIF9pID0gY29udmVydGVkLmluZGV4KCJcbiIpICsgMQogICAgICAgIGNvbnZlcnRlZCA9IGNvbnZlcnRlZFs6X2ldICsgYWxpYXNfZGVjbCArIGNvbnZlcnRlZFtfaTpdCg==")]:
+              ob = base64.b64decode(o).decode()
+              nb = base64.b64decode(n).decode()
+              assert s.count(ob) == 1
+              s = s.replace(ob, nb, 1)
+          p.write_text(s)
+          print("ID_RETURN_PATCH_OK")
+          PY
           git config user.name "github-actions[bot]"
           git config user.email "github-actions@users.noreply.github.com"
-          git commit -am "Link AMFI mach service via asm alias"
-          git fetch origin main
-          git rebase origin/main || true
+          git commit -am "Return id from install-helper AMFI asm alias to satisfy ARC"
           git push origin HEAD:main
