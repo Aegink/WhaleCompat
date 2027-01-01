@@ -20,12 +20,13 @@ got = subprocess.check_output(["git", "hash-object", "Scripts/build.sh"], text=T
 if got != "1d51ee8e9107368704cd8778a92137be33b395b0": raise SystemExit("blob mismatch: " + got)
 print("BLOB VERIFIED OK")
 
+
 p2 = Path("Sources/App/Services/AppSupport.swift")
 s2 = p2.read_text(encoding="utf-8")
 x2 = base64.b64decode("ICAgICAgICBXaGFsZUNvcmUuc2hhMjU2KG9mRmlsZTogdXJsLnBhdGgp").decode("utf-8")
-y2 = base64.b64decode("ICAgICAgICBsZXQgY29yZTogV2hhbGVDb3JlLlR5cGUgPSBXaGFsZUNvcmUKICAg" "ICAgICByZXR1cm4gY29yZS5zaGEyNTYob2ZGaWxlOiB1cmwucGF0aCk=").decode("utf-8")
+y2 = base64.b64decode("ICAgICAgICBsZXQgY29yZSA9IHR5cGUob2Y6IFdoYWxlQ29yZSkKICAgICAgICBy" "ZXR1cm4gY29yZS5zaGEyNTYob2ZGaWxlOiB1cmwucGF0aCk=").decode("utf-8")
 if s2.count(x2) != 1: raise SystemExit("app anchor count mismatch")
 p2.write_text(s2.replace(x2, y2), encoding="utf-8")
 got2 = subprocess.check_output(["git", "hash-object", "Sources/App/Services/AppSupport.swift"], text=True).strip()
-if got2 != "54288ebd26cdcf9413f3f4e7d16c83bb1b5b4ca8": raise SystemExit("app blob mismatch: " + got2)
+if got2 != "8bd83d9395cd5a53e3ecdd9205c374a3b90bcaca": raise SystemExit("app blob mismatch: " + got2)
 print("APP BLOB VERIFIED OK")
