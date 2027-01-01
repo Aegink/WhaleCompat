@@ -513,11 +513,13 @@ def _png_bytes_from_rgba(rgba: bytes, size: int) -> bytes:
 
 
 def ensure_icon_and_version(app_bundle: Path, build_number: str) -> List[str]:
-    """Guarantee readable standalone icon PNGs + CFBundleIcons before signing.
+    """Stage plain filesystem PNG icons and minimal registration metadata.
 
-    Some Xcode asset-catalog configurations only emit Assets.car without a
-    CFBundleIcons entry; explicit standalone icons keep icon-cache registration
-    deterministic on TrollStore.  Runs before ldid so CodeResources covers them.
+    TrollStore error 181 (ERR_ICON_CACHE_FAILED) happens when
+    LSApplicationWorkspace registerApplicationDictionary: returns NO.  Keep
+    the packaged Info.plist and icons free of asset-catalog lookups (no
+    Assets.car / AccentColor reference) and free of UTI / document-type
+    claims, matching bundles known to register cleanly on TrollStore.
     """
     written: List[str] = []
     info_path = app_bundle / "Info.plist"
@@ -526,9 +528,8 @@ def ensure_icon_and_version(app_bundle: Path, build_number: str) -> List[str]:
     source_png = (
         ROOT / "Sources" / "App" / "Assets.xcassets" / "AppIcon.appiconset" / "icon-1024.png"
     )
-    icon_pngs = ("AppIcon60x60@2x.png", "AppIcon60x60@3x.png")
-    need_pngs = any(not (app_bundle / name).is_file() for name in icon_pngs)
-    if source_png.is_file() and need_pngs:
+    icon_pngs = ("AppIcon60x60.png", "AppIcon60x60@2x.png", "AppIcon60x60@3x.png")
+    if source_png.is_file():
         raw = source_png.read_bytes()
         pos, idat = 8, bytearray()
         width = height = 0
@@ -549,48 +550,34 @@ def ensure_icon_and_version(app_bundle: Path, build_number: str) -> List[str]:
                 decoded[y * (1 + width * 4) + 1:(y + 1) * (1 + width * 4)]
                 for y in range(height)
             )
-            for size, name in ((120, "AppIcon60x60@2x.png"), (180, "AppIcon60x60@3x.png")):
+            for size, name in ((60, "AppIcon60x60.png"), (120, "AppIcon60x60@2x.png"), (180, "AppIcon60x60@3x.png")):
                 (app_bundle / name).write_bytes(_png_bytes_from_rgba(_downscale_rgba(pixels, width, size), size))
                 written.append(name)
 
-    # Assets.car built by this project contains AccentColor only (no AppIcon
-    # rendition). Advertising CFBundleIconName="AppIcon" makes icon lookup ask
-    # CoreUI for a nonexistent asset-catalog icon, so stick to CFBundleIconFiles
-    # backed by the standalone PNGs (same layout as TrollStore's own bundle).
+    # Remove Assets.car from the staged bundle so neither LaunchServices icon
+    # cache nor UILaunchScreen resolution consults the asset catalog.
+    assets_car = app_bundle / "Assets.car"
+    if assets_car.exists():
+        assets_car.unlink()
+
     if all((app_bundle / name).is_file() for name in icon_pngs):
-        icon_entry = {"CFBundleIconFiles": ["AppIcon60x60"]}
+        icon_entry = {"CFBundleIconFiles": ["AppIcon60x60"], "UIPrerenderedIcon": True}
         info["CFBundleIcons"] = {"CFBundlePrimaryIcon": icon_entry}
         info["CFBundleIconFiles"] = ["AppIcon60x60"]
 
+    # No document types or imported/exported UTIs during initial registration.
+    for key in (
+        "UTExportedTypeDeclarations",
+        "UTImportedTypeDeclarations",
+        "CFBundleDocumentTypes",
+        "LSApplicationQueriesSchemes",
+    ):
+        info.pop(key, None)
+    info["UILaunchScreen"] = {}
+    info["CFBundleDevelopmentRegion"] = "zh-Hans"
 
-    # Keep UTI / document declarations minimal and non-overlapping: duplicate
-    # claims on com.apple.itunes.ipa or generic extensions like json can make
-    # LaunchServices reject bundle registration (TrollStore error 181).
-    info["CFBundleDocumentTypes"] = [
-        {
-            "CFBundleTypeName": "iOS App Package",
-            "CFBundleTypeRole": "Viewer",
-            "LSHandlerRank": "Alternate",
-            "LSItemContentTypes": ["com.apple.itunes.ipa"],
-        }
-    ]
-    info.pop("UTExportedTypeDeclarations", None)
-    info["UTImportedTypeDeclarations"] = [
-        {
-            "UTTypeIdentifier": "com.apple.itunes.ipa",
-            "UTTypeDescription": "iOS App Package",
-            "UTTypeConformsTo": ["public.data", "public.archive"],
-            "UTTypeTagSpecification": {
-                "public.filename-extension": ["ipa", "tipa"],
-                "public.mime-type": ["application/octet-stream"],
-            },
-        }
-    ]
-
-    # Fresh bundle identity for TrollStore registration: repeated 181 failures
-    # under dev.whalecompat.app left an orphaned MCM data container that custom
-    # installs keep reusing, plus per-bundle-id cached state (such as the fork's
-    # JIT flag file). Keeping the rest of the bundle identical isolates that state.
+    # Keep the fresh bundle identity to stay isolated from the orphaned
+    # data container recorded under dev.whalecompat.app.
     info["CFBundleIdentifier"] = "dev.whalecompat.app.v2"
 
     if build_number:
