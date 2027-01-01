@@ -1,0 +1,10 @@
+name: Apply XPC Alias Helper Fix
+on:
+  push:
+    branches:
+      - upload/patcher-fix
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on-ubuntu: false
