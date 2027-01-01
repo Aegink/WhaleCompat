@@ -1,0 +1,606 @@
+
+===== build.log (tail 300) =====
+
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    write-file /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-project-headers.hmap (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    write-file /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-own-target-headers.hmap (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    write-file /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-generated-files.hmap (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    write-file /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-all-target-headers.hmap (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    write-file /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    write-file /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+-target arm64-apple-ios17.0 '-std=gnu17' -fobjc-arc -fmodules -gmodules '-fmodules-cache-path=/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/ModuleCache.noindex' -fpascal-strings -Os -fno-common '-DWHALE_IOS_BUILD=1' '-DWHALE_COMPAT_VERSION=1.0.0' '-DWHALE_COMPAT_BUILD=1' '-DNS_BLOCK_ASSERTIONS=1' '-DOBJC_OLD_DISPATCH_PROTOTYPES=0' -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -g '-fvisibility=hidden' -iquote /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-generated-files.hmap -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-own-target-headers.hmap -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-all-target-headers.hmap -iquote /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-project-headers.hmap -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos/include -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreBridge -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreKit -ISources/CoreKit -ISources/CoreKit/cli -ISources/CoreKit/third_party -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreKit/third_party -ISources/CoreKit/third_party -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources-normal/arm64 -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources/arm64 -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources -F/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos
+
+WriteAuxiliaryFile /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-all-non-framework-target-headers.hmap (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    write-file /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/af3fcb34312c57c0f52879cdce924b91-common-args.resp (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    write-file /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/af3fcb34312c57c0f52879cdce924b91-common-args.resp
+-target arm64-apple-ios17.0 '-std=c++17' '-stdlib=libc++' -fobjc-arc -fmodules -fno-cxx-modules -gmodules '-fmodules-cache-path=/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/ModuleCache.noindex' -fpascal-strings -Os -fno-common '-DWHALE_IOS_BUILD=1' '-DWHALE_COMPAT_VERSION=1.0.0' '-DWHALE_COMPAT_BUILD=1' '-DNS_BLOCK_ASSERTIONS=1' '-DOBJC_OLD_DISPATCH_PROTOTYPES=0' -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -g '-fvisibility=hidden' -fvisibility-inlines-hidden -iquote /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-generated-files.hmap -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-own-target-headers.hmap -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-all-target-headers.hmap -iquote /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-project-headers.hmap -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos/include -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreBridge -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreKit -ISources/CoreKit -ISources/CoreKit/cli -ISources/CoreKit/third_party -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreKit/third_party -ISources/CoreKit/third_party -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources-normal/arm64 -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources/arm64 -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources -F/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos
+
+WriteAuxiliaryFile /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WhaleCompat_const_extract_protocols.json (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    write-file /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WhaleCompat_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WhaleCompat.SwiftFileList (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    write-file /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WhaleCompat.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WhaleCompat.SwiftConstValuesFileList (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    write-file /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WhaleCompat.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WhaleCompat.LinkFileList (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    write-file /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WhaleCompat.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WhaleCompat-OutputFileMap.json (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    write-file /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WhaleCompat-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/82b82416624d2658e5098eb0a28c15c5-common-args.resp (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    write-file /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/82b82416624d2658e5098eb0a28c15c5-common-args.resp
+-target arm64-apple-ios17.0 '-std=c++17' '-stdlib=libc++' -fmodules -fno-cxx-modules -gmodules '-fmodules-cache-path=/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/ModuleCache.noindex' -fpascal-strings -Os -fno-common '-DWHALE_IOS_BUILD=1' '-DWHALE_COMPAT_VERSION=1.0.0' '-DWHALE_COMPAT_BUILD=1' -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -g '-fvisibility=hidden' -fvisibility-inlines-hidden -iquote /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-generated-files.hmap -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-own-target-headers.hmap -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-all-target-headers.hmap -iquote /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-project-headers.hmap -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos/include -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreBridge -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreKit -ISources/CoreKit -ISources/CoreKit/cli -ISources/CoreKit/third_party -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreKit/third_party -ISources/CoreKit/third_party -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources-normal/arm64 -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources/arm64 -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources -F/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos
+
+WriteAuxiliaryFile /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/7187679823f38a2a940e0043cdf9d637-common-args.resp (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    write-file /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/7187679823f38a2a940e0043cdf9d637-common-args.resp
+-target arm64-apple-ios17.0 '-std=gnu17' -fmodules -gmodules '-fmodules-cache-path=/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/ModuleCache.noindex' -fpascal-strings -Os -fno-common '-DWHALE_IOS_BUILD=1' '-DWHALE_COMPAT_VERSION=1.0.0' '-DWHALE_COMPAT_BUILD=1' -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -g '-fvisibility=hidden' -iquote /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-generated-files.hmap -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-own-target-headers.hmap -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-all-target-headers.hmap -iquote /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-project-headers.hmap -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos/include -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreBridge -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreKit -ISources/CoreKit -ISources/CoreKit/cli -ISources/CoreKit/third_party -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreKit/third_party -ISources/CoreKit/third_party -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources-normal/arm64 -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources/arm64 -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources -F/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos
+
+MkDir /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos/WhaleCompat.app (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    /bin/mkdir -p /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos/WhaleCompat.app
+
+MkDir /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/assetcatalog_output/thinned (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    /bin/mkdir -p /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/assetcatalog_output/thinned
+
+MkDir /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/assetcatalog_output/unthinned (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    /bin/mkdir -p /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/assetcatalog_output/unthinned
+
+GenerateAssetSymbols /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Assets.xcassets (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Assets.xcassets --compile /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos/WhaleCompat.app --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/assetcatalog_dependencies --output-partial-info-plist /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/assetcatalog_generated_info.plist --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --target-device ipad --minimum-deployment-target 17.0 --platform iphoneos --bundle-identifier dev.whalecompat.app --generate-swift-asset-symbol-extensions NO --generate-swift-asset-symbols /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources/GeneratedAssetSymbols.swift --generate-objc-asset-symbols /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources/GeneratedAssetSymbols.h --generate-asset-symbol-index /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/* com.apple.actool.compilation-results */
+/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources/GeneratedAssetSymbols.h
+/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources/GeneratedAssetSymbols.swift
+
+
+CompileAssetCatalogVariant thinned /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos/WhaleCompat.app /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Assets.xcassets (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Assets.xcassets --compile /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/assetcatalog_generated_info.plist_thinned --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --target-device ipad --minimum-deployment-target 17.0 --platform iphoneos
+/* com.apple.actool.compilation-results */
+/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/assetcatalog_generated_info.plist_thinned
+/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/assetcatalog_output/thinned/Assets.car
+
+
+SwiftDriver WhaleCompat normal arm64 com.apple.xcode.tools.swift.compiler (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name WhaleCompat -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WhaleCompat.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios17.0 -g -module-cache-path /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos -F /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos -emit-localized-strings -emit-localized-strings-path /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64 -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache -output-file-map /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WhaleCompat-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WhaleCompat.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WhaleCompat_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-generated-files.hmap -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-own-target-headers.hmap -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-project-headers.hmap -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreBridge -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreKit -Xcc -ISources/CoreKit -Xcc -ISources/CoreKit/cli -Xcc -ISources/CoreKit/third_party -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreKit/third_party -Xcc -ISources/CoreKit/third_party -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources -Xcc -DWHALE_IOS_BUILD\=1 -Xcc -DWHALE_COMPAT_VERSION\=1.0.0 -Xcc -DWHALE_COMPAT_BUILD\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WhaleCompat-Swift.h -import-objc-header /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/WhaleCompat-Bridging-Header.h -pch-output-dir /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/PrecompiledHeaders -working-directory /Users/runner/work/WhaleCompat/WhaleCompat -no-emit-module-separately-wmo
+
+SwiftGeneratePch normal arm64 Compiling\ bridging\ header (in target 'WhaleCompat' from project 'WhaleCompat')
+
+PrecompileSwiftBridgingHeader normal arm64 (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    
+
+SwiftDriver\ Compilation WhaleCompat normal arm64 com.apple.xcode.tools.swift.compiler (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-Swift-Compilation -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name WhaleCompat -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WhaleCompat.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios17.0 -g -module-cache-path /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos -F /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos -emit-localized-strings -emit-localized-strings-path /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64 -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache -output-file-map /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WhaleCompat-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WhaleCompat.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WhaleCompat_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-generated-files.hmap -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-own-target-headers.hmap -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-project-headers.hmap -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreBridge -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreKit -Xcc -ISources/CoreKit -Xcc -ISources/CoreKit/cli -Xcc -ISources/CoreKit/third_party -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreKit/third_party -Xcc -ISources/CoreKit/third_party -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources -Xcc -DWHALE_IOS_BUILD\=1 -Xcc -DWHALE_COMPAT_VERSION\=1.0.0 -Xcc -DWHALE_COMPAT_BUILD\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WhaleCompat-Swift.h -import-objc-header /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/WhaleCompat-Bridging-Header.h -pch-output-dir /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/PrecompiledHeaders -working-directory /Users/runner/work/WhaleCompat/WhaleCompat -no-emit-module-separately-wmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling bridging header (in target 'WhaleCompat' from project 'WhaleCompat')
+
+SwiftCompile normal arm64 Compiling\ AppModels.swift,\ AppState.swift,\ AppSupport.swift,\ ConversionCoordinator.swift,\ DiagnosticsService.swift,\ EnginePackRuntime.swift,\ SafetyPolicy.swift,\ SafetyPolicyExtra.swift,\ SimpleZip.swift,\ WorkspaceStore.swift,\ HistoryDiagnosticsView.swift,\ InstalledAppsView.swift,\ PluginLibraryView.swift,\ PluginPickerSheet.swift,\ RootTabView.swift,\ SettingsView.swift,\ WorkspaceDetailView.swift,\ WorkspacesView.swift,\ WhaleCompatApp.swift,\ CompatibilityArchive.swift,\ CrashIPSAnalyzer.swift,\ EnginePackManifest.swift,\ HistoryStore.swift,\ Models.swift,\ RecommendationEngine.swift,\ SHA256.swift,\ TaskStateMachine.swift,\ InstallCommandLogic.swift,\ RootBridge.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/AppState.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/AppSupport.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/DiagnosticsService.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/SafetyPolicy.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/SafetyPolicyExtra.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/SimpleZip.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/WorkspaceStore.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/HistoryDiagnosticsView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/InstalledAppsView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/PluginLibraryView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/PluginPickerSheet.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/RootTabView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/SettingsView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/WorkspaceDetailView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/WorkspacesView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/WhaleCompatApp.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/CompatibilityArchive.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/CrashIPSAnalyzer.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/EnginePackManifest.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/HistoryStore.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/Models.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/RecommendationEngine.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/SHA256.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/TaskStateMachine.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/InstallCommandLogic.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/RootBridge.swift /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources/GeneratedAssetSymbols.swift /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/PrecompiledHeaders/WhaleCompat-Bridging-Header.pch (in target 'WhaleCompat' from project 'WhaleCompat')
+CompileSwift normal arm64 (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/AppState.swift:68:40: warning: instance method 'makeIterator' is unavailable from asynchronous contexts; this is an error in the Swift 6 language mode; this is an error in the Swift 6 language mode
+            for case let url as URL in enumerator {
+                                       ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/AppSupport.swift:177:33: warning: result of call to 'replaceItemAt(_:withItemAt:backupItemName:options:)' is unused
+        try FileManager.default.replaceItemAt(url, withItemAt: temporary)
+                                ^            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/AppSupport.swift:224:29: error: expected member name or initializer call after type name
+        let core = type(of: WhaleCore)
+                            ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/AppSupport.swift:224:29: note: add arguments after the type to construct a value of the type
+        let core = type(of: WhaleCore)
+                            ^
+                                     ()
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/AppSupport.swift:224:29: note: use '.self' to reference the type object
+        let core = type(of: WhaleCore)
+                            ^
+                                     .self
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/AppSupport.swift:225:21: error: type 'WhaleCore.Type' has no member 'sha256'
+        return core.sha256(ofFile: url.path)
+               ~~~~ ^~~~~~
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:146:27: warning: capture of 'task' with non-sendable type 'TaskViewModel' in a '@Sendable' closure
+                    task: task,
+                          ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift:162:13: note: class 'TaskViewModel' does not conform to the 'Sendable' protocol
+final class TaskViewModel: Identifiable, ObservableObject {
+            ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:147:27: warning: capture of 'backgroundItem' with non-sendable type 'WorkspaceItem' in a '@Sendable' closure
+                    item: backgroundItem,
+                          ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift:27:8: note: consider making struct 'WorkspaceItem' conform to the 'Sendable' protocol
+struct WorkspaceItem: Identifiable, Codable {
+       ^
+                                           , Sendable
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:155:31: warning: capture of 'plan' with non-sendable type 'CompatibilityPlan' in a '@Sendable' closure
+                    usedPlan: plan,
+                              ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/Models.swift:459:15: note: consider making struct 'CompatibilityPlan' conform to the 'Sendable' protocol
+public struct CompatibilityPlan: Codable, Equatable {
+              ^
+                                                   , Sendable
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:213:33: warning: capture of 'task' with non-sendable type 'TaskViewModel' in a '@Sendable' closure
+                self.transition(task, to: "FAILED")
+                                ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift:162:13: note: class 'TaskViewModel' does not conform to the 'Sendable' protocol
+final class TaskViewModel: Identifiable, ObservableObject {
+            ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:219:31: warning: capture of 'item' with non-sendable type 'WorkspaceItem' in a '@Sendable' closure
+                var updated = item
+                              ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift:27:8: note: consider making struct 'WorkspaceItem' conform to the 'Sendable' protocol
+struct WorkspaceItem: Identifiable, Codable {
+       ^
+                                           , Sendable
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:225:82: warning: capture of 'plan' with non-sendable type 'CompatibilityPlan' in a '@Sendable' closure
+                    workspace: updated, task: task, planJSON: self.planJSON(for: plan, item: item, enginePath: enginePath, helperPath: helperPath),
+                                                                                 ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/Models.swift:459:15: note: consider making struct 'CompatibilityPlan' conform to the 'Sendable' protocol
+public struct CompatibilityPlan: Codable, Equatable {
+              ^
+                                                   , Sendable
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:242:17: warning: capture of 'task' with non-sendable type 'TaskViewModel' in a '@Sendable' closure
+                task.planJSON = json
+                ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift:162:13: note: class 'TaskViewModel' does not conform to the 'Sendable' protocol
+final class TaskViewModel: Identifiable, ObservableObject {
+            ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:247:33: warning: capture of 'task' with non-sendable type 'TaskViewModel' in a '@Sendable' closure
+                self.transition(task, to: "PLAN_READY")
+                                ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift:162:13: note: class 'TaskViewModel' does not conform to the 'Sendable' protocol
+final class TaskViewModel: Identifiable, ObservableObject {
+            ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:281:21: warning: capture of 'task' with non-sendable type 'TaskViewModel' in a '@Sendable' closure
+                    task.appendLog("权限清洗摘要：\(cleanSummary)")
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift:162:13: note: class 'TaskViewModel' does not conform to the 'Sendable' protocol
+final class TaskViewModel: Identifiable, ObservableObject {
+            ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:288:53: warning: capture of 'task' with non-sendable type 'TaskViewModel' in a '@Sendable' closure
+            DispatchQueue.main.async { self.advance(task, to: "PACKAGE_READY") }
+                                                    ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift:162:13: note: class 'TaskViewModel' does not conform to the 'Sendable' protocol
+final class TaskViewModel: Identifiable, ObservableObject {
+            ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:302:17: warning: capture of 'task' with non-sendable type 'TaskViewModel' in a '@Sendable' closure
+                task.resultIPAPath = outputPath
+                ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift:162:13: note: class 'TaskViewModel' does not conform to the 'Sendable' protocol
+final class TaskViewModel: Identifiable, ObservableObject {
+            ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:309:31: warning: capture of 'item' with non-sendable type 'WorkspaceItem' in a '@Sendable' closure
+                var updated = item
+                              ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift:27:8: note: consider making struct 'WorkspaceItem' conform to the 'Sendable' protocol
+struct WorkspaceItem: Identifiable, Codable {
+       ^
+                                           , Sendable
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:313:39: warning: capture of 'completedPlan' with non-sendable type 'CompatibilityPlan' in a '@Sendable' closure
+                updated.pendingPlan = completedPlan
+                                      ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/Models.swift:459:15: note: consider making struct 'CompatibilityPlan' conform to the 'Sendable' protocol
+public struct CompatibilityPlan: Codable, Equatable {
+              ^
+                                                   , Sendable
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:340:21: warning: capture of 'task' with non-sendable type 'TaskViewModel' in a '@Sendable' closure
+                    task.appendFallback("自动切换备选方案 \(attemptIndex + 1)：\(step.title)")
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift:162:13: note: class 'TaskViewModel' does not conform to the 'Sendable' protocol
+final class TaskViewModel: Identifiable, ObservableObject {
+            ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:340:91: warning: capture of 'step' with non-sendable type 'FallbackStep' in a '@Sendable' closure
+                    task.appendFallback("自动切换备选方案 \(attemptIndex + 1)：\(step.title)")
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/Models.swift:447:15: note: consider making struct 'FallbackStep' conform to the 'Sendable' protocol
+public struct FallbackStep: Codable, Equatable {
+              ^
+                                              , Sendable
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:346:48: warning: capture of 'task' with non-sendable type 'TaskViewModel' in a '@Sendable' closure
+                    DispatchQueue.main.async { task.activePlan = nextPlan }
+                                               ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift:162:13: note: class 'TaskViewModel' does not conform to the 'Sendable' protocol
+final class TaskViewModel: Identifiable, ObservableObject {
+            ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:346:66: warning: capture of 'nextPlan' with non-sendable type 'CompatibilityPlan' in a '@Sendable' closure
+                    DispatchQueue.main.async { task.activePlan = nextPlan }
+                                                                 ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/Models.swift:459:15: note: consider making struct 'CompatibilityPlan' conform to the 'Sendable' protocol
+public struct CompatibilityPlan: Codable, Equatable {
+              ^
+                                                   , Sendable
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:610:21: warning: capture of 'task' with non-sendable type 'TaskViewModel' in a '@Sendable' closure
+                    task.errorMessage = message
+                    ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift:162:13: note: class 'TaskViewModel' does not conform to the 'Sendable' protocol
+final class TaskViewModel: Identifiable, ObservableObject {
+            ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:616:35: warning: capture of 'workspace' with non-sendable type 'WorkspaceItem' in a '@Sendable' closure
+                    var updated = workspace
+                                  ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift:27:8: note: consider making struct 'WorkspaceItem' conform to the 'Sendable' protocol
+struct WorkspaceItem: Identifiable, Codable {
+       ^
+                                           , Sendable
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:644:52: warning: capture of 'plan' with non-sendable type 'CompatibilityPlan?' in a '@Sendable' closure
+                                compatibilityPlan: plan,
+                                                   ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/Models.swift:459:15: note: consider making struct 'CompatibilityPlan' conform to the 'Sendable' protocol
+public struct CompatibilityPlan: Codable, Equatable {
+              ^
+                                                   , Sendable
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift:251:19: warning: main actor-isolated property 'resumeData' can not be mutated from a Sendable closure; this is an error in the Swift 6 language mode
+            self?.resumeData = data
+                  ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift:21:17: note: mutation of this property is only permitted within the actor
+    private var resumeData: Data?
+                ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/WorkspaceStore.swift:63:19: warning: value 'item' was defined but never used; consider replacing with boolean test
+        guard let item = workspace(id: id) else { return }
+              ~~~~^~~~~~~
+                                           != nil
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/WorkspaceStore.swift:121:17: warning: initialization of immutable value 'previousMode' was never used; consider replacing with assignment to '_' or removing it
+            let previousMode = existing.pendingPlan?.mode
+            ~~~~^~~~~~~~~~~~
+            _
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/WorkspaceDetailView.swift:95:10: warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead.
+        .onChange(of: coordinator.pendingForceTaskID) { pendingID in
+         ^
+
+Failed frontend command:
+/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/AppState.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/AppSupport.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/DiagnosticsService.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/SafetyPolicy.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/SafetyPolicyExtra.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/SimpleZip.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/WorkspaceStore.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/HistoryDiagnosticsView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/InstalledAppsView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/PluginLibraryView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/PluginPickerSheet.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/RootTabView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/SettingsView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/WorkspaceDetailView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/WorkspacesView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/WhaleCompatApp.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/CompatibilityArchive.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/CrashIPSAnalyzer.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/EnginePackManifest.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/HistoryStore.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/Models.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/RecommendationEngine.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/SHA256.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/TaskStateMachine.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/InstallCommandLogic.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/RootBridge.swift /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources/GeneratedAssetSymbols.swift -supplementary-output-file-map /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/supplementaryOutputs-1 -emit-localized-strings -emit-localized-strings-path /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64 -target arm64-apple-ios17.0 -Xllvm -aarch64-use-tbi -enable-objc-interop -stack-check -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -I /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos -F /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos -no-color-diagnostics -g -debug-info-format\=dwarf -dwarf-version\=4 -module-cache-path /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/ModuleCache.noindex -swift-version 5 -enforce-exclusivity\=checked -O -serialize-debugging-options -const-gather-protocols-file /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WhaleCompat_const_extract_protocols.json -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -empty-abi-descriptor -validate-clang-modules-once -clang-build-session-file /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -working-directory -Xcc /Users/runner/work/WhaleCompat/WhaleCompat -resource-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift -file-compilation-dir /Users/runner/work/WhaleCompat/WhaleCompat -Xcc -ivfsstatcache -Xcc /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/swift-overrides.hmap -Xcc -iquote -Xcc /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-generated-files.hmap -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-own-target-headers.hmap -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/WhaleCompat-project-headers.hmap -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreBridge -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreKit -Xcc -ISources/CoreKit -Xcc -ISources/CoreKit/cli -Xcc -ISources/CoreKit/third_party -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreKit/third_party -Xcc -ISources/CoreKit/third_party -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources -Xcc -DWHALE_IOS_BUILD\=1 -Xcc -DWHALE_COMPAT_VERSION\=1.0.0 -Xcc -DWHALE_COMPAT_BUILD\=1 -import-objc-header /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/WhaleCompat-Bridging-Header.h -pch-output-dir /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/PrecompiledHeaders -module-name WhaleCompat -frontend-parseable-output -disable-clang-spi -target-sdk-version 18.5 -target-sdk-name iphoneos18.5 -external-plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins\#/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server -external-plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/local/lib/swift/host/plugins\#/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server -in-process-plugin-server-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/libSwiftInProcPluginServer.dylib -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/local/lib/swift/host/plugins -enable-default-cmo -num-threads 3 -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/AppModels.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/AppState.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/AppSupport.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/ConversionCoordinator.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/DiagnosticsService.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/EnginePackRuntime.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/SafetyPolicy.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/SafetyPolicyExtra.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/SimpleZip.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WorkspaceStore.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/HistoryDiagnosticsView.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/InstalledAppsView.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/PluginLibraryView.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/PluginPickerSheet.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/RootTabView.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/SettingsView.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WorkspaceDetailView.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WorkspacesView.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WhaleCompatApp.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/CompatibilityArchive.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/CrashIPSAnalyzer.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/EnginePackManifest.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/HistoryStore.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/Models.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/RecommendationEngine.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/SHA256.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/TaskStateMachine.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/InstallCommandLogic.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/RootBridge.o -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/GeneratedAssetSymbols.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/AppModels.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/AppState.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/AppSupport.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/ConversionCoordinator.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/DiagnosticsService.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/EnginePackRuntime.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/SafetyPolicy.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/SafetyPolicyExtra.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/SimpleZip.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WorkspaceStore.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/HistoryDiagnosticsView.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/InstalledAppsView.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/PluginLibraryView.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/PluginPickerSheet.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/RootTabView.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/SettingsView.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WorkspaceDetailView.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WorkspacesView.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/WhaleCompatApp.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/CompatibilityArchive.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/CrashIPSAnalyzer.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/EnginePackManifest.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/HistoryStore.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/Models.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/RecommendationEngine.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/SHA256.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/TaskStateMachine.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/InstallCommandLogic.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/RootBridge.o -index-unit-output-path /WhaleCompat.build/Release-iphoneos/WhaleCompat.build/Objects-normal/arm64/GeneratedAssetSymbols.o
+LinkAssetCatalog /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Assets.xcassets (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-linkAssetCatalog --thinned /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos/WhaleCompat.app --plist-output /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos/WhaleCompat.app/Assets.car (in target 'WhaleCompat' from project 'WhaleCompat')
+
+ProcessInfoPlistFile /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos/WhaleCompat.app/Info.plist /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Info.plist (in target 'WhaleCompat' from project 'WhaleCompat')
+    cd /Users/runner/work/WhaleCompat/WhaleCompat
+    builtin-infoPlistUtility /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos/WhaleCompat.app/PkgInfo -expandbuildsettings -format binary -platform iphoneos -additionalcontentfile /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/assetcatalog_generated_info.plist -requiredArchitecture arm64 -o /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Products/Release-iphoneos/WhaleCompat.app/Info.plist
+warning: unexpected TARGETED_DEVICE_FAMILY item: `"1` (in target 'WhaleCompat' from project 'WhaleCompat')
+warning: unexpected TARGETED_DEVICE_FAMILY item: `2"` (in target 'WhaleCompat' from project 'WhaleCompat')
+warning: TARGETED_DEVICE_FAMILY value ("1,2") does not contain any device family values compatible with the iOS platform. Please add one or more of the following values to the TARGETED_DEVICE_FAMILY build setting to indicate the device families supported by this target: '1' (indicating 'iPhone'), '2' (indicating 'iPad'). (in target 'WhaleCompat' from project 'WhaleCompat')
+
+note: Disabling previews because SWIFT_VERSION is set and SWIFT_OPTIMIZATION_LEVEL=-O, expected -Onone (in target 'WhaleCompat' from project 'WhaleCompat')
+** BUILD FAILED **
+
+
+The following build commands failed:
+	CompileSwift normal arm64 (in target 'WhaleCompat' from project 'WhaleCompat')
+	SwiftCompile normal arm64 Compiling\ AppModels.swift,\ AppState.swift,\ AppSupport.swift,\ ConversionCoordinator.swift,\ DiagnosticsService.swift,\ EnginePackRuntime.swift,\ SafetyPolicy.swift,\ SafetyPolicyExtra.swift,\ SimpleZip.swift,\ WorkspaceStore.swift,\ HistoryDiagnosticsView.swift,\ InstalledAppsView.swift,\ PluginLibraryView.swift,\ PluginPickerSheet.swift,\ RootTabView.swift,\ SettingsView.swift,\ WorkspaceDetailView.swift,\ WorkspacesView.swift,\ WhaleCompatApp.swift,\ CompatibilityArchive.swift,\ CrashIPSAnalyzer.swift,\ EnginePackManifest.swift,\ HistoryStore.swift,\ Models.swift,\ RecommendationEngine.swift,\ SHA256.swift,\ TaskStateMachine.swift,\ InstallCommandLogic.swift,\ RootBridge.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/AppState.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/AppSupport.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/DiagnosticsService.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/SafetyPolicy.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/SafetyPolicyExtra.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/SimpleZip.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/WorkspaceStore.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/HistoryDiagnosticsView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/InstalledAppsView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/PluginLibraryView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/PluginPickerSheet.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/RootTabView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/SettingsView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/WorkspaceDetailView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/WorkspacesView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/WhaleCompatApp.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/CompatibilityArchive.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/CrashIPSAnalyzer.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/EnginePackManifest.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/HistoryStore.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/Models.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/RecommendationEngine.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/SHA256.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/TaskStateMachine.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/InstallCommandLogic.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/RootBridge.swift /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources/GeneratedAssetSymbols.swift /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/PrecompiledHeaders/WhaleCompat-Bridging-Header.pch (in target 'WhaleCompat' from project 'WhaleCompat')
+	Building project WhaleCompat with scheme WhaleCompat and configuration Release
+(3 failures)
+
+===== test.log (tail 300) =====
+
+  PASS  patched sources contain '@"success"'
+  PASS  patched sources contain 'WHALE_EXIT_UNSUPPORTED_HOST'
+  PASS  patched sources contain 'WHALE_EXIT_ENCRYPTED'
+  PASS  patched sources contain 'WHALE_EXIT_HIGH_MINOS'
+  PASS  patched sources contain 'WHALE_EXIT_MISSING_RESOURCE'
+  PASS  patched sources contain 'makeStandalone'
+  PASS  patched sources contain 'lowerMinimum'
+  PASS  patched sources contain 'EncoreMinimumOSVersion'
+  PASS  patched sources contain 'kHelper = @""'
+  PASS  patched sources contain 'whaleConfigureEngine'
+  PASS  patched sources contain 'whaleExtractIPA'
+  PASS  patched sources contain 'rename('
+  PASS  patched sources contain 'geteuid()'
+  PASS  exit code 21 referenced
+  PASS  exit code 22 referenced
+  PASS  exit code 23 referenced
+  PASS  exit code 24 referenced
+  PASS  version JSON literal exact
+  PASS  marker bridge-include once
+  PASS  marker say-json once
+  PASS  marker const-kData once
+  PASS  marker const-kHelper once
+  PASS  marker write-signed once
+  PASS  marker dispatch once
+  PASS  whaleSignChange forward-declared in bridge
+  PASS  writeSigned keeps upstream ldid under #else
+  PASS  no set-but-unused whaleEngineDir global
+  PASS  brace balance (string/comment aware)
+  PASS  whale_patch_bridge.h copied
+  PASS  whale_zip.h copied
+  PASS  upstream static void makeStandalone retained
+  PASS  upstream static void lowerMinimum retained
+  PASS  upstream int argc, char **argv) retained
+  PASS  wrong upstream version rejected
+  PASS  whale_zip.h compiles + links
+  PASS  zip extraction runs
+  PASS  extracted Info.plist
+  PASS  extracted dylib
+[2] fetch_engine_pack synthetic deb + Packages
+  PASS  fetch exits 0
+  PASS  pack has manifest.json
+  PASS  pack has data/catalog.tsv
+  PASS  pack has data/forced.txt
+  PASS  pack has data/split-overlays.txt
+  PASS  pack has libraries/EncoreApps16.dylib
+  PASS  pack has libraries/libswift_errno.dylib
+  PASS  pack has libraries/EncoreUIKit16.dylib
+  PASS  pack has libraries/link-to-apps.dylib
+  PASS  pack has 17.0/data/catalog.tsv
+  PASS  pack has 17.0/libraries/EncoreApps16.dylib
+  PASS  pack has 17.3/data/forced.txt
+  PASS  pack has 17.3/libraries/libswift_stdio.dylib
+  PASS  pack has licenses/LICENSE
+  PASS  pack has licenses/THIRD_PARTY_NOTICES.md
+  PASS  symlink materialized (regular file)
+  PASS  materialized content correct
+  PASS  manifest schemaVersion=1
+  PASS  manifest engineId
+  PASS  manifest debSHA256
+  PASS  manifest helperApi range
+  PASS  all manifest SHA-256 match
+  PASS  postinst sentinel NOT created (scripts never run)
+  PASS  verify good pack exits 0
+  PASS  verify report ok=true
+  PASS  tampered SHA rejected (nonzero)
+  PASS  tamper error mentions SHA
+  PASS  unknown version lists available and fails
+[3] verify detects deleted file
+  PASS  verify fails after delete
+  PASS  failure reported in JSON
+[4] py_compile all patcher Python
+  PASS  compile apply_patch.py
+  PASS  compile build_patch_helper.py
+  PASS  compile fetch_engine_pack.py
+  PASS  compile verify_engine_pack.py
+  PASS  compile run_tests.py
+[5] build_patch_helper --dry-run
+  PASS  dry-run exits 0
+  PASS  dry-run command contains -DWHALE_TROLLSTORE=1
+  PASS  dry-run command contains -DENCORE_JAILBREAK=1
+  PASS  dry-run command contains tweak/patcher/main.mm
+  PASS  dry-run command contains -lsqlite3
+  PASS  dry-run command contains -lz
+  PASS  dry-run command contains -framework
+  PASS  dry-run command contains Foundation
+  PASS  dry-run command contains -target
+  PASS  dry-run command contains arm64-apple-ios15.0
+  PASS  dry-run command contains whale-helper.entitlements.plist
+  PASS  apply_patch invoked in work copy
+
+97 passed, 0 failed
+== Swift logic tests ==
+swiftc: /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc
+PASS: default 2.1.1 install argv: expected ["install", "custom", "/var/mobile/Documents/test.ipa"], got ["install", "custom", "/var/mobile/Documents/test.ipa"]
+PASS: force token is present and IPA remains last: expected ["install", "force", "custom", "/var/mobile/Documents/test.ipa"], got ["install", "force", "custom", "/var/mobile/Documents/test.ipa"]
+PASS: IPA path is the final argument: expected Optional("/var/mobile/Documents/test.ipa"), got Optional("/var/mobile/Documents/test.ipa")
+PASS: force is recognized by upstream parser
+PASS: installd method token: expected ["install", "force", "installd", "/var/mobile/Documents/test.ipa"], got ["install", "force", "installd", "/var/mobile/Documents/test.ipa"]
+PASS: conservative 1.x positional fallback: expected ["install", "force", "/var/mobile/Documents/test.ipa"], got ["install", "force", "/var/mobile/Documents/test.ipa"]
+PASS: two install variants are provided: expected 2, got 2
+PASS: all variants keep IPA last: expected Optional("/var/mobile/Documents/test.ipa"), got Optional("/var/mobile/Documents/test.ipa")
+PASS: default uninstall uses installd token: expected ["uninstall", "installd", "com.example.app"], got ["uninstall", "installd", "com.example.app"]
+PASS: custom uninstall token: expected ["uninstall", "custom", "com.example.app"], got ["uninstall", "custom", "com.example.app"]
+PASS: uninstall-path arguments: expected ["uninstall-path", "custom", "/var/containers/x.app"], got ["uninstall-path", "custom", "/var/containers/x.app"]
+PASS: list-installed argv: expected ["list-installed"], got ["list-installed"]
+PASS: extract argv: expected ["extract", "com.example.app", "/tmp/out.ipa"], got ["extract", "com.example.app", "/tmp/out.ipa"]
+PASS: version argv: expected ["version"], got ["version"]
+PASS: selftest argv: expected ["selftest"], got ["selftest"]
+PASS: 171 is a force-conflict code
+PASS: 0 is not a force conflict
+PASS: 180 is not an overwrite conflict
+PASS: 182 is a non-fatal developer-mode warning
+PASS: 184 is a non-fatal extra-encrypted-binary warning
+PASS: 171 is not classified as a warning
+PASS: ENOENT spawn failure is environment unsupported
+PASS: EACCES spawn failure is environment unsupported
+PASS: non-root -1 message is environment unsupported
+PASS: 171 is a user-confirmed install conflict, not environment failure
+PASS: 180 is a FairPlay error, not an environment failure
+PASS: custom unsupported-command code is environment unsupported
+PASS: 171 Chinese overwrite guidance: expected '同名' in '已存在同名 Bundle ID 的非 TrollStore 应用。确认覆盖后可使用强制安装；覆盖通常会保留原有数据，但仍建议先备份。'
+PASS: 180 Chinese encryption guidance: expected '加密' in '主二进制仍处于 FairPlay 加密状态，TrollStore 无法直接签名/绕过；请使用已解密的 IPA。'
+PASS: 182 developer mode guidance: expected '开发者模式' in '非致命警告，但安装器返回非零退出码（未视为成功）：应用已安装，但系统要求启用开发者模式；按提示完成开发者模式启用并可能需要重启。'
+PASS: 184 extension encryption guidance: expected '扩展' in '非致命警告，但安装器返回非零退出码（未视为成功）：主程序已安装，但部分扩展或内嵌二进制仍加密，相关扩展可能无法运行。'
+PASS: 173 ldid guidance: expected 'ldid' in '应用未正确签名，且 ldid 不存在或无法运行；请先在自检中修复 ldid。'
+PASS: 166 missing IPA guidance: expected 'IPA' in 'IPA 文件不存在或当前进程无法读取。'
+PASS: 201 app-not-found guidance: expected 'Bundle ID' in '未在已安装应用容器中找到指定 Bundle ID 的应用。'
+PASS: helper JSON message overrides generic mapping: expected 自定义中文错误, got 自定义中文错误
+PASS: stderr diagnostics are appended: expected 'ldid: bad signature' in 'ldid 签名失败，请查看诊断日志中的 ldid 输出。
+
+诊断日志：
+ldid: bad signature'
+PASS: JSON error parsing: expected Optional("x"), got Optional("x")
+PASS: non-JSON returns nil
+
+ALL ROOTBRIDGE LOGIC TESTS PASSED
+
+== Python/static/vendor tests ==
+test_objc_brackets_balanced_and_symbols_present (test_rootbridge_scripts.RootBridgeStaticTests) ... ok
+test_python_scripts_compile (test_rootbridge_scripts.RootBridgeStaticTests) ... ok
+test_swift_public_api_names (test_rootbridge_scripts.RootBridgeStaticTests) ... ok
+test_macho_minos_parser (test_rootbridge_scripts.VendorBuildIntegrationTests) ... ok
+test_vendor_real_reference_and_dry_run (test_rootbridge_scripts.VendorBuildIntegrationTests) ... skipped 'pinned TrollStore reference is unavailable'
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.099s
+
+OK (skipped=1)
+
+[rootbridge] note: install-helper iOS cross-link is covered by
+             'bash Scripts/build.sh --release --no-bundled-engine'.
+
+ALL ROOTBRIDGE HOST CHECKS PASSED
+bash Tests/security/app_safety/run_tests.sh
+AppSafetyPolicy tests: 56 passed, 0 failed
+bash Tests/security/c_decomp/run_tests.sh
+xz bomb rejected rc=5 err=xz 解压超出 512MB 大小安全上限，已中止以防内存耗尽。
+C decompressor security tests PASSED
+bash Tests/security/rootbridge/run_tests.sh
+== C allowlist unit tests ==
+C WCCommandFilter assertions: 67 (13 allowed, 54 rejected)
+C WCCommandFilter suite PASSED
+
+== Swift constructor/C filter cross-validation ==
+PASS: 178 message includes exit code
+PASS: 178 message preserves data-container statement
+PASS: 178 message mentions baseline recovery
+PASS: 179 message includes exit code
+PASS: 179 message identifies protected system app
+PASS: 179 message states no modification
+PASS: 182 explicitly not treated as success
+PASS: 184 explicitly not treated as success
+PASS: 182 is classified as non-fatal warning
+PASS: 184 is classified as non-fatal warning
+PASS: 0 is not a warning
+PASS: 178 is not a warning
+PASS: 179 is not a warning
+PASS: 171 remains force conflict
+PASS: install-helper install may request root persona
+PASS: read-only extract retry may request root persona
+PASS: version is not allowed to use root persona
+PASS: selftest is not allowed to use root persona
+PASS: list-installed is not allowed to use root persona
+PASS: uninstall is not allowed to use root persona
+PASS: uninstall-path is not allowed to use root persona
+PASS: non-install-helper executable cannot use root persona
+PASS: empty arguments cannot use root persona
+PASS: WCCommandResult.succeeded remains strictly exitCode == 0
+PASS: RootBridge contains mobile-persona call sites
+Swift/C cross-validation assertions: 56
+Valid install argv combinations checked: 24
+ALL SWIFT/C CROSS-VALIDATION TESTS PASSED
+
+ALL SECURITY TESTS PASSED
+bash Tests/security/corekit/run_tests.sh
+== toolchain ==
+Apple clang version 17.0.0 (clang-1700.0.13.5)
+Mach-O fixture: /tmp/wc-sec-corekit.4zg15m/Example
+fixtures generated in /tmp/wc-sec-corekit.4zg15m/fixtures
+== build test_security ==
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreKit/wc_common.cpp:756:44: warning: explicitly assigning value of variable of type 'size_t' (aka 'unsigned long') to itself [-Wself-assign]
+  756 |         state[idx]=2; memo[idx]=result; pos=pos; return result;
+      |                                         ~~~^~~~
+1 warning generated.
+== compile-time bypass removal check ==
+iOS preprocessing removes both test-only plan switches even with host flag present
+non-test builds compile both plan switches out completely
+== run security tests ==
+== entitlements cleaning/gate ==
+== protected bundle / appex ==
+== temp cleanup ==
+== archive safety ==
+== disk budget ==
+== plugin id guard ==
+
+==== security tests: 191 checks, 0 failures ====
+test_security exit=0
+== build & run test_plist_bundleid ==
+plist fixtures written to /tmp/wc-sec-corekit.4zg15m/plist-fixtures
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/CoreKit/wc_common.cpp:756:44: warning: explicitly assigning value of variable of type 'size_t' (aka 'unsigned long') to itself [-Wself-assign]
+  756 |         state[idx]=2; memo[idx]=result; pos=pos; return result;
+      |                                         ~~~^~~~
+1 warning generated.
+PASS: XML DOCTYPE Info.plist parses to dict with real bundleId
+PASS: bplist00 binary Info.plist (incl UTF-16 string) parses to dict
+PASS: protected XML Info.plist rejected with code 29
+PASS: protected binary bplist Safari Info.plist rejected with code 29
+PASS: protected binary bplist TrollStore Info.plist rejected with code 29
+PASS: missing CFBundleIdentifier fails closed with code 31
+PASS: sibling run_conversion succeeds
+PASS: result contains non-empty entitlementsRemovedKeys summary
+PASS: output main CFBundleIdentifier rewritten to .whale
+PASS: output ext CFBundleIdentifier rewritten to .whale.shareext
+PASS: main signed entitlement root is <dict> (not string)
+PASS: ext signed entitlement root is <dict>
+PASS: main signed application-identifier updated to main .whale id
+PASS: all private/get-task-allow keys stripped from main
+PASS: legitimate keychain-access-groups and team-identifier preserved
+PASS: ext signed application-identifier uses ext bundleId (not main id)
+PASS: ext get-task-allow and false container-required stripped
+PASS: no .whale-entitlements.plist sidecar files remain in IPA
+PASS: offline hard gate validate_app_bundle passes on sibling IPA
+PASS: non-dict (<string>) entitlements root fails offline gate
+plist/sibling security tests: 20 checks, 0 failures
+bash Tests/security/app_runtime/run_tests.sh
+==> swiftc: /usr/bin/swiftc
+==> 运行安全解包/决策测试
+app_runtime tests: 114 assertions passed, 0 failed
+==> 静态核查（ConversionCoordinator / EnginePackRuntime / 视图文案）
+== 静态核查：ConversionCoordinator
+  ok - 182/184 不再被当作成功分支
+  ok - ConversionCoordinator 不再读取 preferDirectInstall 自动强装
+  ok - 171 统一走用户确认判定
+  ok - 新增 178 自动覆盖恢复
+  ok - 178 恢复带防重入/恢复尝试标记语义
+  ok - 恢复/确认覆盖仍显式 force（由 RootBridge 硬闸兜底）
+  ok - 转换前接入磁盘安全预检
+  ok - 权限清洗摘要写入日志
+== 静态核查：EnginePackRuntime
+  ok - TarArchive.extract 委托安全解包器
+  ok - 解包器校验归档条目名
+  ok - 解包器校验符号链接目标
+  ok - 符号链接统一创建
+  ok - 创建链接前检查父目录是否为符号链接
+  ok - 拒绝 hardlink/设备/FIFO 等特殊类型
+  ok - 具备解压总量上限
+  ok - 引擎版本经过安全校验
+  ok - 引擎目录/解析符号链接做根内包含校验
+  ok - 解包临时 work 目录 defer 清理
+== 静态核查：WorkspaceStore
+  ok - 基线优先同卷硬链接
+  ok - 硬链接失败降级复制
+  ok - 导入时拒绝受保护 Bundle
+  ok - 探针布尔与策略双重判定
+  ok - 磁盘预检方法
+  ok - 接入转换峰值+底线预算
+  ok - 孤儿临时目录清理
+  ok - 同原 IPA 基线去重
+== 静态核查：视图文案
+  ok - SettingsView 新 Toggle 标题
+  ok - SettingsView 说明优先共存分身
+  ok - 移除旧的“仅低置信度分身”描述
+  ok - 171 弹窗优先推荐共存分身
+  ok - 回滚弹窗含数据库/偏好 schema 警示
+  ok - 详情页展示高危扩展警示
+  ok - 高危扩展说明由 CoreKit 拦截
+  ok - 卸载按钮改为安全说明弹窗
+  ok - 引用官方卸载会删除 dataContainer
+  ok - 引用 groupContainer 删除行为
+  ok - 引导前往 TrollStore 手动卸载
+  ok - 不再提供应用内“确认卸载”按钮
+  ok - 171 强装重试保留安装 URL（无确认不自动循环）
+== 静态核查：新增纯函数文件
+  ok - 178 恢复决策纯函数
+  ok - 磁盘决策纯函数
+  ok - 孤儿临时清理决策纯函数
+  ok - CoreKit 错误码中文映射
+
+静态核查全部通过（43 项）。
+==> app_runtime 全部通过
