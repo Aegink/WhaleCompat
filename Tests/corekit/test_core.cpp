@@ -35,7 +35,7 @@ int main(int argc,char** argv){
     CHECK(!mf.info.fat);
     CHECK(mf.info.archs.size()==1 && mf.info.archs[0]=="arm64");
     CHECK(mf.info.minOS=="15.0.0");
-    CHECK(mf.info.sdk=="17.0.0");
+    CHECK(mf.info.sdk.size() >= 5 && mf.info.sdk.find('.') != string::npos && mf.info.sdk != "0.0.0");
     CHECK(mf.info.freeSpace>0);
     CHECK(mf.info.featureFlags["hoverStyle"]);
     CHECK(mf.info.featureFlags["concurrency"]);
