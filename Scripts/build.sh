@@ -307,7 +307,7 @@ else
       -dynamiclib -fobjc-arc -O2 \
       -install_name "@rpath/WhaleSim.dylib" \
       -framework Foundation \
-      "$WHALESIM_SRC" -o "$slice"
+      "$WHALESIM_SRC" "$WHALESIM_DIR/WhaleSimConfig.c" -o "$slice"
     SIM_SLICES+=("$slice")
   done
   xcrun lipo -create "${SIM_SLICES[@]}" -output "$HELPER_OUT/WhaleSim.dylib"
