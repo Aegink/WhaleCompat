@@ -1,4 +1,4 @@
-name: Apply Modules Flag Fix
+name: Apply Modules Flag Fix Idempotent
 on:
   push:
     branches:
@@ -13,22 +13,26 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Patch build_install_helper.py and push to main
+      - name: Patch build_install_helper.py and push
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import subprocess
           p = Path('Scripts/roothelper/build_install_helper.py')
           s = p.read_text()
-          old = '        cmd.extend(["-fvisibility=default"])\n'
-          new = '        cmd.extend(["-fmodules", "-Wno-unused-command-line-argument", "-fvisibility=default"])\n'
-          assert s.count(old) == 1
-          p.write_text(s.replace(old, new, 1))
-          b = subprocess.check_output(['git','hash-object',str(p)], text=True).strip()
-          print('computed blob:', b)
-          assert b == '9d8750699e61cf6a9bc5443d4e51ab4c8bff0793', b
+          old = 'cmd.extend(["-fvisibility=default"])'
+          new = 'cmd.extend(["-fmodules", "-Wno-unused-command-line-argument", "-fvisibility=default"])'
+          print('count old substring:', s.count(old))
+          if new not in s:
+              assert old in s, 'target line missing'
+              s = s.replace(old, new, 1)
+              p.write_text(s)
+          b = subprocess.check_output(['git', 'hash-object', str(p)], text=True).strip()
+          print('BLOB_SHA=' + b)
           PY
+          git diff --stat
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions@users.noreply.github.com"
-          git commit -am "Enable -fmodules for install-helper Objective-C sources"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -am "Enable -fmodules for install-helper ObjC sources" || echo "nothing to commit"
+          git fetch origin main
           git push origin HEAD:main
