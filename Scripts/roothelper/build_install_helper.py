@@ -348,8 +348,10 @@ def nonmodule_compile_source(source: Path, obj_dir: Path) -> Path:
     pattern = r'(?m)^[ 	]*@import\s+([A-Za-z0-9_]+)\s*;[ 	]*$'
     converted, n = re.subn(pattern, _repl, text)
     if 'xpc_connection_create_mach_service' in converted:
-        alias_decl = "extern void *whale_xpc_conn_create_mach_svc(const char *, void *, unsigned long long) __asm__(\"_xpc_connection_create_mach_service\");\n"
-        converted = alias_decl + converted.replace("xpc_connection_create_mach_service", "whale_xpc_conn_create_mach_svc")
+        alias_decl = "extern id whale_xpc_conn_create_mach_svc(const char *, void *, unsigned long long) __asm__(\"_xpc_connection_create_mach_service\");\n"
+        converted = converted.replace("xpc_connection_create_mach_service", "whale_xpc_conn_create_mach_svc")
+        _i = converted.index("\n") + 1
+        converted = converted[:_i] + alias_decl + converted[_i:]
         n = max(n, 1)
     if n == 0:
         return source
