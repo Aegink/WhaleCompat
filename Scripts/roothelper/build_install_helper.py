@@ -344,11 +344,11 @@ def nonmodule_compile_source(source: Path, obj_dir: Path) -> Path:
     def _repl(m):
         mod = m.group(1)
         if mod == 'Darwin':
-            return '#import <sys/types.h>\n#import <sys/sysctl.h>\n#import <errno.h>\n#import <unistd.h>'
+            return '#import ' + chr(60) + 'sys/types.h' + chr(62) + nl + '#import ' + chr(60) + 'sys/sysctl.h' + chr(62) + nl + '#import ' + chr(60) + 'errno.h' + chr(62) + nl + '#import ' + chr(60) + 'unistd.h' + chr(62)
         if mod == 'CoreServices':
-            return '#import <Foundation/Foundation.h>'
+            return '#import ' + chr(60) + 'Foundation/Foundation.h' + chr(62)
         hdr = mod + '/' + mod + '.h'
-        return '#import <' + hdr + '>'
+        return '#import ' + chr(60) + hdr + chr(62)
     pattern = r'(?m)^[ 	]*@import\s+([A-Za-z0-9_]+)\s*;[ 	]*$'
     converted, n = re.subn(pattern, _repl, text)
     if 'xpc_connection_create_mach_service' in converted:
@@ -460,16 +460,18 @@ def main(argv: list[str] | None = None) -> int:
         obj_dir.mkdir(parents=True, exist_ok=True)
 
     if not args.dry_run:
-        _hpat = re.compile(r'(?m)^[ \t]*@import\s+([A-Za-z0-9_]+)\s*;[ \t]*$'))
-        def _hds_repl(m):
-            mod = m.group(1)
-            if mod == 'Darwin':
-                return '#import <sys/types.h>\\n#import <errno.h>'
-            return '#import <' + mod + '/' + mod + '.h>'
-        for _h in vendor.rglob('*.h'):
-            _ht = _h.read_text(encoding='utf-8')
-            if '@import' in _ht:
-                _h.write_text(_hpat.sub  {"for_pattern":"}), _ht), encoding='utf-8')
+        for _f in vendor.rglob('*.h'):
+            _t = _f.read_text()
+            if '@import' in _t:
+                _o = []
+                for _ln in _t.splitlines():
+                    _m = _ln.strip()
+                    if _m.startswith('@import') and _m.endswith(';'):
+                        _o.append('#import ' + chr(60) + 'Foundation/Foundation.h' + chr(62))
+                    else:
+                        _o.append(_ln)
+                _f.write_text(chr(10).join(_o) + chr(10))
+
     for source in sources + extra_sources:
         if not source.exists():
             continue
