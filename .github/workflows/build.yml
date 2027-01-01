@@ -34,6 +34,12 @@ jobs:
 
       # Every invocation is explicit `python3`; checked-out *.sh files have
       # mode 100644 (no execute bit), so this job must never call ./script.sh.
+      - name: Ensure PyYAML is available
+        run: |
+          python3 -m pip --version || python3 -m ensurepip --user
+          python3 -m pip install --quiet --user --break-system-packages pyyaml || python3 -m pip install --quiet --user pyyaml || python3 -m pip install --quiet --break-system-packages pyyaml
+          python3 -c "import yaml; print('PyYAML', yaml.__version__)"
+
       - name: Generate Xcode project (check only)
         run: python3 Scripts/generate_xcodeproj.py --check
 
@@ -110,6 +116,12 @@ jobs:
           # SDK libarchive.tbd, never macOS dylibs.
           echo "openssl include: $OPENSSL_PREFIX/include"
           echo "libarchive include: $LIBARCHIVE_PREFIX/include"
+
+      - name: Ensure PyYAML is available for integration checks
+        run: |
+          python3 -m pip --version || python3 -m ensurepip --user
+          python3 -m pip install --quiet --user --break-system-packages pyyaml || python3 -m pip install --quiet --user pyyaml || python3 -m pip install --quiet --break-system-packages pyyaml
+          python3 -c "import yaml; print('PyYAML', yaml.__version__)"
 
       - name: Static checks and host tests
         run: |
