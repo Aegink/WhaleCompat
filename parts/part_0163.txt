@@ -1,0 +1,56 @@
+      buildActionMask = 2147483647;
+      files = (
+        AF72704F30033C1F5F341436,
+      );
+      runOnlyForDeploymentPostprocessing = 0;
+    };
+			C068ED28EECFC9A83F64E797 = {
+      isa = PBXBuildFile;
+      fileRef = AC2AAB263CEC11C29FFB4BD3;
+    };
+			C25CB7707880452B6791F83B = {
+      isa = PBXFileReference;
+      lastKnownFileType = text;
+      name = WhaleCompat.entitlements;
+      path = WhaleCompat.entitlements;
+      sourceTree = "<group>";
+    };
+			C3BBE33D2D6E650AB8728D33 = {
+      isa = PBXGroup;
+      children = (
+        3F1273292C7445213C2A18E2,
+        4023CEFCC799E9035871661D,
+      );
+      path = Scripts;
+      sourceTree = "<group>";
+    };
+			C3D5129D6ABB20F8D64B6555 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.c.c;
+      name = WCXZExtract.c;
+      path = WCXZExtract.c;
+      sourceTree = "<group>";
+    };
+			C761B7D49C3C32C5F60E8010 = {
+      isa = XCBuildConfiguration;
+      buildSettings = {
+        ALWAYS_SEARCH_USER_PATHS = NO;
+        CLANG_ANALYZER_NONNULL = YES;
+        CLANG_ENABLE_MODULES = YES;
+        CLANG_ENABLE_OBJC_ARC = YES;
+        COPY_PHASE_STRIP = NO;
+        DEBUG_INFORMATION_FORMAT = dwarf;
+        ENABLE_STRICT_OBJC_MSGSEND = YES;
+        GCC_C_LANGUAGE_STANDARD = gnu17;
+        GCC_NO_COMMON_BLOCKS = YES;
+        IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+        SDKROOT = iphoneos;
+        SWIFT_VERSION = 5.0;
+      };
+      name = Debug;
+    };
+			C7FFBC20A3FBE0420F33425F = {
+      isa = PBXBuildFile;
+      fileRef = 6F3F16153EB99E609F3AD6EF;
+    };
+			CBD17C35248ED5E6A41B3EB8 = {

@@ -1,0 +1,31 @@
+      isa = PBXBuildFile;
+      fileRef = D05B617CDE7409DFD98AE6DB;
+    };
+			FA30A7BE426FDBC483053CD5 = {
+      isa = PBXBuildFile;
+      fileRef = 236CA934C8BC0A077E1D56BF;
+    };
+			FD41B05DEC736C9991A034B0 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = TaskStateMachine.swift;
+      path = TaskStateMachine.swift;
+      sourceTree = "<group>";
+    };
+			FDB35F240B9B13A26DF5A1ED = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.c.h;
+      name = wc_archive.h;
+      path = wc_archive.h;
+      sourceTree = "<group>";
+    };
+			FF7B3F05B987835A08DBD669 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = RootTabView.swift;
+      path = RootTabView.swift;
+      sourceTree = "<group>";
+    };
+		};
+	rootObject = 21716E2EAEE847770D23081A;
+}
