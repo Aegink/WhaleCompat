@@ -10,6 +10,7 @@
 //  * entry count, per-entry and total decompressed byte caps plus a disk
 //    reserve check prevent decompression bombs and disk-fill attacks.
 #include "wc_archive.h"
+#include <set>
 #include <zlib.h>
 #include <dlfcn.h>
 #include <cstring>
@@ -104,6 +105,9 @@ static Result safe_mkdir_p(const string& root,const string& target){
         } else {
             return Result::failure("检查目录失败: "+cur+": "+strerror(errno));
         }
+        // Always normalize directories to 0755 (never inherit 02770/0700/setgid
+        // from the input archive or a group container's umask).
+        if((st.st_mode & 07777)!=0755) (void)chmod(cur.c_str(),0755);
     }
     return Result::success();
 }
@@ -130,8 +134,9 @@ static Result safe_write_file(const string& root,const string& target,
         close(fd); unlink(target.c_str());
         return Result::failure("写入结果不是常规文件: "+target);
     }
-    uint32_t m=mode&0777; // strip 07000 setuid/setgid/sticky
-    if(m==0) m=0644;
+    // a+rX semantics for regular files: 0755 when executable, otherwise 0644.
+    // Always strip 07000 (setuid/setgid/sticky) and never emit 0660/0600 modes.
+    uint32_t m=(mode&0111)?0755:0644;
     if(fchmod(fd,m)!=0){
         close(fd); unlink(target.c_str());
         return Result::failure("设置权限失败: "+target);
@@ -368,27 +373,83 @@ Result extract_zip(const string& zip_path,const string& dest_dir,vector<string>*
     return extract_zip_bytes(bytes,dest_dir,extracted,limits);
 }
 
+static bool looks_like_macho_or_script(const vector<uint8_t>& d){
+    if(d.size()>=2 && d[0]=='#' && d[1]=='!') return true;
+    if(d.size()<4) return false;
+    const uint8_t m0=d[0],m1=d[1],m2=d[2],m3=d[3];
+    // 32/64-bit Mach-O (little or big endian) and fat Mach-O magic.
+    return (m0==0xFE&&m1==0xED&&m2==0xFA&&(m3==0xCE||m3==0xCF)) ||
+           ((m0==0xCE||m0==0xCF)&&m1==0xFA&&m2==0xED&&m3==0xFE) ||
+           (m0==0xCA&&m1==0xFE&&m2==0xBA&&m3==0xBE) ||
+           (m0==0xBE&&m1==0xBA&&m2==0xFE&&m3==0xCA);
+}
+
 Result create_zip(const string& source_dir,const string& zip_path,const string& base_prefix) {
     if(auto r=mkdirs(dir_name(zip_path));!r) return r;
     vector<string> files=list_files(source_dir,true);
     vector<uint8_t> out; vector<vector<uint8_t>> central;
     uint32_t offset=0;
+
+    // Emit explicit 0755 directory entries (a+rX) so extractors never create
+    // implicit directories with 02770/0700 permissions inherited from umask.
+    set<string> dirs;
+    string cleanPrefix=base_prefix;
+    while(!cleanPrefix.empty() && cleanPrefix.back()=='/') cleanPrefix.pop_back();
+    if(!cleanPrefix.empty()) dirs.insert(cleanPrefix);
+    // Walk non-symlink directories on disk so empty resource dirs are preserved.
+    vector<string> queue{source_dir};
+    for(size_t qi=0;qi<queue.size();++qi){
+        for(const string& sub:list_dirs(queue[qi])){
+            struct stat st{};
+            if(lstat(sub.c_str(),&st)!=0 || S_ISLNK(st.st_mode) || !S_ISDIR(st.st_mode)) continue;
+            string relDir=relative_path(source_dir,sub);
+            if(relDir.empty() || relDir=="." || starts_with(relDir,"..")) continue;
+            queue.push_back(sub);
+            string full=cleanPrefix.empty()?relDir:join_path(cleanPrefix,relDir);
+            dirs.insert(full);
+        }
+    }
+    vector<string> relPaths;
     for(const string& abs:files){
-        string rel=relative_path(source_dir,abs); if(!base_prefix.empty()) rel=join_path(base_prefix,rel);
+        string rel=relative_path(source_dir,abs);
+        if(!base_prefix.empty()) rel=join_path(base_prefix,rel);
+        relPaths.push_back(rel);
+        string cur;
+        vector<string> segs=split(rel,"/");
+        for(size_t i=0;i+1<segs.size();++i){
+            cur=cur.empty()?segs[i]:join_path(cur,segs[i]);
+            if(!cur.empty()) dirs.insert(cur);
+        }
+    }
+    auto writeEntry=[&](const string& name,const vector<uint8_t>& data,const vector<uint8_t>& comp,
+                        uint16_t method,uint32_t crc,uint32_t fullMode,uint32_t dosAttr){
+        vector<uint8_t> lh; wr32(lh,0x04034b50); wr16(lh,20); wr16(lh,0x0800); wr16(lh,method); wr16(lh,0); wr16(lh,0);
+        wr32(lh,crc); wr32(lh,(uint32_t)comp.size()); wr32(lh,(uint32_t)data.size()); wr16(lh,(uint16_t)name.size()); wr16(lh,0);
+        lh.insert(lh.end(),name.begin(),name.end()); lh.insert(lh.end(),comp.begin(),comp.end());
+        out.insert(out.end(),lh.begin(),lh.end());
+        vector<uint8_t> ch; wr32(ch,0x02014b50); wr16(ch,0x0314); wr16(ch,20); wr16(ch,0x0800); wr16(ch,method); wr16(ch,0); wr16(ch,0);
+        wr32(ch,crc); wr32(ch,(uint32_t)comp.size()); wr32(ch,(uint32_t)data.size()); wr16(ch,(uint16_t)name.size()); wr16(ch,0); wr16(ch,0); wr16(ch,0); wr16(ch,0);
+        wr32(ch,((fullMode&0xFFFF)<<16)|dosAttr); wr32(ch,offset); ch.insert(ch.end(),name.begin(),name.end()); central.push_back(ch);
+        offset += (uint32_t)lh.size();
+    };
+    for(const string& d:dirs){
+        string arc=d+"/";
+        // Best-effort on-disk directory mode normalization for source_dir.
+        writeEntry(arc,{}, {},0,0,0040755,0x10);
+    }
+    for(size_t idx=0;idx<files.size();++idx){
+        const string& abs=files[idx];
+        const string& rel=relPaths[idx];
         vector<uint8_t> data=read_bytes(abs); uint32_t crc=crc32_ieee(data.data(),data.size());
         vector<uint8_t> comp; uLongf cs=compressBound(data.size()); comp.resize(cs);
         z_stream z{}; if(deflateInit2(&z,Z_DEFAULT_COMPRESSION,Z_DEFLATED,-15,8,Z_DEFAULT_STRATEGY)!=Z_OK) return Result::failure("deflate init");
         z.next_in=data.data(); z.avail_in=(uInt)data.size(); z.next_out=comp.data(); z.avail_out=(uInt)comp.size();
         deflate(&z,Z_FINISH); cs=z.total_out; deflateEnd(&z); comp.resize(cs);
-        uint32_t mode=unix_mode(abs);
-        vector<uint8_t> lh; wr32(lh,0x04034b50); wr16(lh,20); wr16(lh,0x0800); wr16(lh,8); wr16(lh,0); wr16(lh,0);
-        wr32(lh,crc); wr32(lh,(uint32_t)comp.size()); wr32(lh,(uint32_t)data.size()); wr16(lh,(uint16_t)rel.size()); wr16(lh,0);
-        lh.insert(lh.end(),rel.begin(),rel.end()); lh.insert(lh.end(),comp.begin(),comp.end());
-        out.insert(out.end(),lh.begin(),lh.end());
-        vector<uint8_t> ch; wr32(ch,0x02014b50); wr16(ch,20); wr16(ch,20); wr16(ch,0x0800); wr16(ch,8); wr16(ch,0); wr16(ch,0);
-        wr32(ch,crc); wr32(ch,(uint32_t)comp.size()); wr32(ch,(uint32_t)data.size()); wr16(ch,(uint16_t)rel.size()); wr16(ch,0); wr16(ch,0); wr16(ch,0); wr16(ch,0);
-        wr32(ch,(mode<<16)); wr32(ch,offset); ch.insert(ch.end(),rel.begin(),rel.end()); central.push_back(ch);
-        offset += (uint32_t)lh.size();
+        // a+rX: executables/Mach-O/scripts get 0755, all other files get 0644.
+        bool execBit=(unix_mode(abs)&0111)!=0;
+        uint32_t perm=(execBit||looks_like_macho_or_script(data))?0755:0644;
+        (void)chmod(abs.c_str(),perm);
+        writeEntry(rel,data,comp,8,crc,0100000|perm,0);
     }
     uint32_t cd_off=(uint32_t)out.size();
     for(auto& c:central) out.insert(out.end(),c.begin(),c.end());
@@ -412,10 +473,10 @@ static string pax_field(const uint8_t* d,size_t n,const char* key){
         if(sp!=string::npos){
             string body=rec.substr(sp+1);
             string k=key;
-            if(body.size()>=k.size() && body.compare(0,k.size(),k)==0)
+            if(body.size()>k.size() && body.compare(0,k.size(),k)==0)
                 return body.substr(k.size());
         }
-        if(nl>=s.size()) break;
+        if(nl==s.size()) break;
         pos=nl+1;
     }
     return "";
