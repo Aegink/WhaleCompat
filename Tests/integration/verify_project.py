@@ -380,7 +380,7 @@ def check_build_contract() -> None:
     package_text = (ROOT / "Scripts/package_tipas.py").read_text(encoding="utf-8") \
         if (ROOT / "Scripts/package_tipas.py").exists() else ""
     for token in [
-        "Resources", "Licenses", "AGPL-3.0-ldid-COPYING.txt",
+        '"Licenses"', "AGPL-3.0-ldid-COPYING.txt",
         "THIRD-PARTY-SOURCE.txt", "THIRD-PARTY-NOTICES.md",
         "ldid-a23f0faadd29ec00a6b7fb2498c3d15af15a7100",
         "-depth(p)",  # inner-first signing ordering marker
@@ -388,7 +388,7 @@ def check_build_contract() -> None:
         if token not in package_text:
             fail(f"package_tipas.py missing license/signing token: {token}")
     if package_text:
-        ok("package_tipas.py stages Resources/Licenses and signs inner-first")
+        ok("package_tipas.py stages Licenses and signs inner-first")
 
     for rel in [
         "Licenses/GPL-3.0.txt",

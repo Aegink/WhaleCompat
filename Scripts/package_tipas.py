@@ -213,7 +213,7 @@ def build_ldid_source_info(pin: Dict[str, object]) -> str:
 This WhaleCompat .app distributes the independently built ldid executable in
 its root directory. ldid is licensed under the GNU Affero General Public
 License v3.0 (AGPL-3.0-only). The complete upstream license text is included
-as ldid-COPYING.txt and as Resources/Licenses/AGPL-3.0-ldid-COPYING.txt.
+as ldid-COPYING.txt and as Licenses/AGPL-3.0-ldid-COPYING.txt.
 
 Upstream repository:
   {repo}
@@ -284,7 +284,7 @@ AGPL source availability:
 """
 
 
-# Files copied into .app/Resources/Licenses/. Each entry is (source path
+# Files copied into .app/Licenses/. Each entry is (source path
 # relative to repo root, destination file name). Missing sources are hard
 # errors only for the core license set; optional upstream text is warned.
 LICENSE_RESOURCE_FILES: List[Tuple[str, str, bool]] = [
@@ -305,8 +305,17 @@ def stage_legal_files(app_bundle: Path) -> List[str]:
 
     Root-level files preserve the legacy layout (LICENSE,
     THIRD_PARTY_NOTICES.md, ldid-COPYING.txt, ldid-SOURCE-INFO.txt).  The full
-    license set is additionally collected under
-    .app/Resources/Licenses/ for in-app viewing.
+    license set is additionally collected under .app/Licenses/ for in-app
+    viewing.
+
+    IMPORTANT: never stage a top-level "Resources" directory inside .app.
+    CoreFoundation's _CFBundleGetBundleVersionForURL treats any non-framework
+    bundle containing a top-level Resources/ (or Contents/ or Support Files/)
+    directory as a legacy version-0/1/2 Mac bundle and looks for
+    Resources/Info.plist instead of root Info.plist.  That makes CFBundle
+    return an empty info dictionary, causing both MIBundle Code=35
+    (PackageInspectionFailed) and LaunchServices registration failure
+    (TrollStore error 181).
     """
     copied: List[str] = []
 
@@ -319,7 +328,7 @@ def stage_legal_files(app_bundle: Path) -> List[str]:
             shutil.copy2(source, app_bundle / destination_name)
             copied.append(destination_name)
 
-    licenses_dir = app_bundle / "Resources" / "Licenses"
+    licenses_dir = app_bundle / "Licenses"
     licenses_dir.mkdir(parents=True, exist_ok=True)
 
     for source_rel, dest_name, required in LICENSE_RESOURCE_FILES:
@@ -329,7 +338,7 @@ def stage_legal_files(app_bundle: Path) -> List[str]:
             source = ROOT / source_rel
         if source.exists():
             shutil.copy2(source, licenses_dir / dest_name)
-            copied.append(f"Resources/Licenses/{dest_name}")
+            copied.append(f"Licenses/{dest_name}")
         elif required:
             raise FileNotFoundError(
                 f"required license/source file missing: {source_rel}"
@@ -340,7 +349,7 @@ def stage_legal_files(app_bundle: Path) -> List[str]:
     notices_src = ROOT / "THIRD_PARTY_NOTICES.md"
     if notices_src.exists():
         shutil.copy2(notices_src, licenses_dir / "THIRD_PARTY_NOTICES.md")
-        copied.append("Resources/Licenses/THIRD_PARTY_NOTICES.md")
+        copied.append("Licenses/THIRD_PARTY_NOTICES.md")
 
     # The ldid license/source documentation is always staged even when the
     # ldid executable is not present in a local layout test, so a pure clone
@@ -351,14 +360,14 @@ def stage_legal_files(app_bundle: Path) -> List[str]:
     shutil.copy2(copying, app_bundle / "ldid-COPYING.txt")
     shutil.copy2(copying, licenses_dir / "AGPL-3.0-ldid-COPYING.txt")
     copied.append("ldid-COPYING.txt")
-    copied.append("Resources/Licenses/AGPL-3.0-ldid-COPYING.txt")
+    copied.append("Licenses/AGPL-3.0-ldid-COPYING.txt")
 
     pin = load_ldid_pin()
     info = build_ldid_source_info(pin)
     (app_bundle / "ldid-SOURCE-INFO.txt").write_text(info, encoding="utf-8")
     (licenses_dir / "ldid-SOURCE-INFO.txt").write_text(info, encoding="utf-8")
     copied.append("ldid-SOURCE-INFO.txt")
-    copied.append("Resources/Licenses/ldid-SOURCE-INFO.txt")
+    copied.append("Licenses/ldid-SOURCE-INFO.txt")
 
     return copied
 
@@ -592,19 +601,45 @@ def ensure_icon_and_version(app_bundle: Path, build_number: str) -> List[str]:
     info["UILaunchScreen"] = {}
     info["CFBundleDevelopmentRegion"] = "zh-Hans"
 
-    # Use a brand-new bundle identity to avoid reusing data container
-    # B3AE5BA6 (created in round 3 under different entitlement sets).
-    info["CFBundleIdentifier"] = "dev.whalecompat.app.v3"
+    # Use a fresh bundle identity so prior failed LS registrations for
+    # older bundle IDs are never consulted.
+    info["CFBundleIdentifier"] = "dev.whalecompat.app.v4"
 
     if build_number:
         info["CFBundleVersion"] = str(build_number)
-    # MobileInstallation's MIBundle requires binary plist (bplist00) for
-    # Info.plist; XML format triggers Code=35 PackageInspectionFailed.
+    # Write Info.plist as a standard binary plist (bplist00). The root cause
+    # of earlier Code=35 was the top-level Resources/ directory shadowing
+    # root Info.plist from CFBundle, not the XML vs binary encoding.
     info_path.write_bytes(plistlib.dumps(info, fmt=plistlib.FMT_BINARY, sort_keys=False))
     return written
 
 
+RESERVED_BUNDLE_TOP_DIRS = ("Resources", "Contents", "Support Files")
+
+
+def assert_no_reserved_bundle_dirs(app_bundle: Path) -> None:
+    """Ensure shallow iOS .app root has no legacy Mac bundle subdirectories.
+
+    Any top-level Resources/, Contents/ or Support Files/ directory (matched
+    case-insensitively) causes CFBundle to set _version != 3 and ignore root
+    Info.plist, breaking both MIBundle validation and LaunchServices
+    registration (TrollStore install error 181).
+    """
+    lowered = {name.lower() for name in RESERVED_BUNDLE_TOP_DIRS}
+    bad = sorted(
+        entry.name
+        for entry in app_bundle.iterdir()
+        if entry.is_dir() and entry.name.lower() in lowered
+    )
+    if bad:
+        raise RuntimeError(
+            f"reserved legacy bundle directories present at .app root: {bad}; "
+            "CFBundle would ignore root Info.plist (MIBundle Code=35 / LS 181)"
+        )
+
+
 def make_tipa(app_bundle: Path, output: Path, app_name: str) -> None:
+    assert_no_reserved_bundle_dirs(app_bundle)
     output.parent.mkdir(parents=True, exist_ok=True)
     if output.exists():
         output.unlink()
@@ -676,6 +711,16 @@ def verify_tipa(tipa: Path, app_name: str = "WhaleCompat.app") -> Dict[str, obje
         validate_zip_entries(zf.infolist())
         names = zf.namelist()
         prefix = f"Payload/{app_name}/"
+        lowered_reserved = {d.lower() for d in RESERVED_BUNDLE_TOP_DIRS}
+        for n in names:
+            if not n.startswith(prefix) or n.endswith("/"):
+                continue
+            rel = n[len(prefix):]
+            if "/" in rel:
+                top = rel.split("/", 1)[0]
+                # Only flag explicit directory entries or paths under a dir
+                if top.lower() in lowered_reserved and f"{prefix}{top}/" in names:
+                    raise RuntimeError(f"reserved directory in .app root: {top}")
         if not any(n.startswith(prefix) for n in names):
             raise RuntimeError(f"missing {prefix} entries")
         executable = f"{prefix}WhaleCompat"

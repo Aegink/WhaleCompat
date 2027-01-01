@@ -414,13 +414,24 @@ enum LicenseResources {
         let ext = (fileName as NSString).pathExtension
 
         var candidates: [URL] = []
+        // "Licenses" is a plain directory name; top-level "Resources" must
+        // never be used inside a shallow iOS .app because CFBundle would
+        // misclassify the bundle as a legacy Mac bundle layout.
         if let resourceDirectory {
-            candidates.append(resourceDirectory.appendingPathComponent("Resources/Licenses").appendingPathComponent(fileName))
+            candidates.append(resourceDirectory.appendingPathComponent("Licenses").appendingPathComponent(fileName))
             candidates.append(resourceDirectory.appendingPathComponent(fileName))
         }
-        candidates.append(bundleDirectory.appendingPathComponent("Resources/Licenses").appendingPathComponent(fileName))
+        candidates.append(bundleDirectory.appendingPathComponent("Licenses").appendingPathComponent(fileName))
         candidates.append(bundleDirectory.appendingPathComponent(fileName))
+        // Legacy fallbacks for older builds only.
+        if let resourceDirectory {
+            candidates.append(resourceDirectory.appendingPathComponent("Resources/Licenses").appendingPathComponent(fileName))
+        }
+        candidates.append(bundleDirectory.appendingPathComponent("Resources/Licenses").appendingPathComponent(fileName))
 
+        if let url = Bundle.main.url(forResource: name, withExtension: ext, subdirectory: "Licenses") {
+            candidates.append(url)
+        }
         if let url = Bundle.main.url(forResource: name, withExtension: ext, subdirectory: "Resources/Licenses") {
             candidates.append(url)
         }
