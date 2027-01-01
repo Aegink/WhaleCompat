@@ -1,4 +1,4 @@
-name: Patch Helper Headers
+name: Fix nl scope
 on:
   push:
     branches:
@@ -12,14 +12,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 0
-      - name: Patch and push
+      - name: Patch
         run: |
-          git checkout 27510598ed0d79021151a2b23f8779ab041eb669 -- Scripts/roothelper/build_install_helper.py
-          echo ZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCnAgPSBQYXRoKCJTY3JpcHRzL3Jvb3RoZWxwZXIvYnVpbGRfaW5zdGFsbF9oZWxwZXIucHkiKQpzID0gcC5yZWFkX3RleHQoKQpubCA9IGNocigxMCkKYSA9IHMuaW5kZXgoIiAgICAgICAgaGRyID0gIikKYiA9IHMuaW5kZXgoIiAgICBwYXR0ZXJuID0iLCBhKQpibGsgPSBubC5qb2luKFsiICAgICAgICBpZiBtb2QgPT0gJ0Rhcndpbic6IiwiICAgICAgICAgICAgcmV0dXJuICcjaW1wb3J0ICcgKyBjaHIoNjApICsgJ3N5cy90eXBlcy5oJyArIGNocig2MikgKyBubCArICcjaW1wb3J0ICcgKyBjaHIoNjApICsgJ3N5cy9zeXNjdGwuaCcgKyBjaHIoNjIpICsgbmwgKyAnI2ltcG9ydCAnICsgY2hyKDYwKSArICdlcnJuby5oJyArIGNocig2MikgKyBubCArICcjaW1wb3J0ICcgKyBjaHIoNjApICsgJ3VuaXN0ZC5oJyArIGNocig2MikiLCIgICAgICAgIGlmIG1vZCA9PSAnQ29yZVNlcnZpY2VzJzoiLCIgICAgICAgICAgICByZXR1cm4gJyNpbXBvcnQgJyArIGNocig2MCkgKyAnRm91bmRhdGlvbi9Gb3VuZGF0aW9uLmgnICsgY2hyKDYyKSIsIiAgICAgICAgaGRyID0gbW9kICsgJy8nICsgbW9kICsgJy5oJyIsIiAgICAgICAgcmV0dXJuICcjaW1wb3J0ICcgKyBjaHIoNjApICsgaGRyICsgY2hyKDYyKSIsIiJdKQpzID0gc1s6YV0gKyBibGsgKyBzW2I6XQpsb29wID0gIiAgICBmb3Igc291cmNlIGluIHNvdXJjZXMgKyBleHRyYV9zb3VyY2VzOiIgKyBubApoZHJfY29kZSA9IG5sLmpvaW4oWyIgICAgaWYgbm90IGFyZ3MuZHJ5X3J1bjoiLCIgICAgICAgIGZvciBfZiBpbiB2ZW5kb3Iucmdsb2IoJyouaCcpOiIsIiAgICAgICAgICAgIF90ID0gX2YucmVhZF90ZXh0KCkiLCIgICAgICAgICAgICBpZiAnQGltcG9ydCcgaW4gX3Q6IiwiICAgICAgICAgICAgICAgIF9vID0gW10iLCIgICAgICAgICAgICAgICAgZm9yIF9sbiBpbiBfdC5zcGxpdGxpbmVzKCk6IiwiICAgICAgICAgICAgICAgICAgICBfbSA9IF9sbi5zdHJpcCgpIiwiICAgICAgICAgICAgICAgICAgICBpZiBfbS5zdGFydHN3aXRoKCdAaW1wb3J0JykgYW5kIF9tLmVuZHN3aXRoKCc7Jyk6IiwiICAgICAgICAgICAgICAgICAgICAgICAgX28uYXBwZW5kKCcjaW1wb3J0ICcgKyBjaHIoNjApICsgJ0ZvdW5kYXRpb24vRm91bmRhdGlvbi5oJyArIGNocig2MikpIiwiICAgICAgICAgICAgICAgICAgICBlbHNlOiIsIiAgICAgICAgICAgICAgICAgICAgICAgIF9vLmFwcGVuZChfbG4pIiwiICAgICAgICAgICAgICAgIF9mLndyaXRlX3RleHQoY2hyKDEwKS5qb2luKF9vKSArIGNocigxMCkpIiwiIiwiIl0pCnMgPSBzLnJlcGxhY2UobG9vcCwgaGRyX2NvZGUgKyBsb29wLCAxKQpwLndyaXRlX3RleHQocykK | base64 -d | python3
-          test "$(git hash-object Scripts/roothelper/build_install_helper.py)" = "77c3239d633fff7844d7b632af8a4250a99c2793"
+          echo ZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCnAgPSBQYXRoKCJTY3JpcHRzL3Jvb3RoZWxwZXIvYnVpbGRfaW5zdGFsbF9oZWxwZXIucHkiKQpzID0gcC5yZWFkX3RleHQoKQpzID0gcy5yZXBsYWNlKCIgKyBubCArICIsICIgKyBjaHIoMTApICsgIikKcC53cml0ZV90ZXh0KHMpCg== | base64 -d | python3
+          test "$(git hash-object Scripts/roothelper/build_install_helper.py)" = "bf5465a752abbeda79797135f67093718e96622d"
           python3 -m py_compile Scripts/roothelper/build_install_helper.py
           git config user.name "github-actions[bot]"
           git config user.email "github-actions@users.noreply.github.com"
-          git commit -am "Apply verified nonmodule header fixes"
+          git commit -am "Use builtin chr(10) inside _repl"
           git push origin HEAD:main
