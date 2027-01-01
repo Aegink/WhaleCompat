@@ -1,0 +1,303 @@
+
+===== test.log (tail 300) =====
+
+PASS 67: core has patchHelperPath
+PASS 68: core has workSubdirName
+PASS 69: core has bundleIdStrategy
+PASS 70: core has extensionPolicy
+PASS 71: core has entitlements
+PASS 72: core has rpathAdds
+PASS 73: core has injections
+PASS 74: entitlement stripGetTaskAllow
+PASS 75: entitlement stripPlatformApplication
+PASS 76: entitlement stripRunUnsignedCode
+PASS 77: entitlement stripRestrictedIOS15
+PASS 78: entitlement stripDebugEntitlements
+PASS 79: bundle strategy mode follows safe sibling default
+PASS 80: sibling newBundleId non-empty
+PASS 81: unknown extension policy
+PASS 82: work subdir
+PASS 83: full plan includes reasons
+PASS 84: full plan includes fallback
+PASS 85: core plan excludes fallback metadata
+PASS 86: core plan excludes reason metadata
+PASS 87: sibling core mode
+PASS 88: sibling core id
+PASS 89: core sim Enabled
+PASS 90: core sim Version
+PASS 91: encore has fallback chain
+PASS 92: encore fallback 0 core parse
+PASS 93: encore fallback 0 injections
+PASS 94: encore fallback 1 core parse
+PASS 95: encore fallback 1 injections
+PASS 96: direct has fallback chain
+PASS 97: direct fallback 0 core parse
+PASS 98: direct fallback 0 injections
+PASS 99: direct fallback 1 core parse
+PASS 100: direct fallback 1 injections
+PASS 101: hybrid has fallback chain
+PASS 102: hybrid fallback 0 core parse
+PASS 103: hybrid fallback 0 injections
+PASS 104: hybrid fallback 1 core parse
+PASS 105: hybrid fallback 1 injections
+PASS 106: hybrid fallback 2 core parse
+PASS 107: hybrid fallback 2 injections
+PASS 108: legal IDLE->IMPORTED
+PASS 109: legal IMPORTED->PREFLIGHT
+PASS 110: legal PREFLIGHT->PLAN_READY
+PASS 111: legal PLAN_READY->QUEUED
+PASS 112: legal QUEUED->UNPACK
+PASS 113: legal UNPACK->ENCORE_PATCH
+PASS 114: legal ENCORE_PATCH->PLUGIN_INJECT
+PASS 115: legal PLUGIN_INJECT->MINOS_SYNC
+PASS 116: legal MINOS_SYNC->CLEAN_OLD_SIG
+PASS 117: legal CLEAN_OLD_SIG->SIGN
+PASS 118: legal SIGN->VERIFY_SIG
+PASS 119: legal VERIFY_SIG->PACKAGE
+PASS 120: legal PACKAGE->PACKAGE_READY
+PASS 121: legal PACKAGE_READY->INSTALLING
+PASS 122: legal INSTALLING->VERIFYING_INSTALL
+PASS 123: legal VERIFYING_INSTALL->SUCCEEDED
+PASS 124: legal UNPACK->CANCELLING
+PASS 125: legal CANCELLING->CANCELLED
+PASS 126: legal PACKAGE->FAILED
+PASS 127: legal FAILED->QUEUED
+PASS 128: legal CANCELLED->QUEUED
+PASS 129: legal INTERRUPTED->QUEUED
+PASS 130: illegal IDLE->SIGN
+PASS 131: illegal UNPACK->SUCCEEDED
+PASS 132: illegal SUCCEEDED->QUEUED
+PASS 133: illegal CANCELLED->INSTALLING
+PASS 134: illegal INTERRUPTED->PACKAGE
+PASS 135: transition throws
+PASS 136: persisted state
+PASS 137: persisted retry
+PASS 138: stage history
+PASS 139: recover count
+PASS 140: all recovered interrupted
+PASS 141: file rewritten interrupted
+PASS 142: dyld category
+PASS 143: dyld swift repair
+PASS 144: dyld match
+PASS 145: symbol category
+PASS 146: symbol repair hint
+PASS 147: amfi category
+PASS 148: amfi repair
+PASS 149: swift category
+PASS 150: swift repair
+PASS 151: encore category
+PASS 152: encore repair
+PASS 153: plain unknown
+PASS 154: redact username
+PASS 155: redact user path
+PASS 156: redact container
+PASS 157: redact email
+PASS 158: redact phone
+PASS 159: redact ip
+PASS 160: redact long token
+PASS 161: redacted report header
+PASS 162: redacted report hides name
+PASS 163: sha empty
+PASS 164: sha abc
+PASS 165: pack valid
+PASS 166: pack checked files
+PASS 167: tampered pack invalid
+PASS 168: tampered hash error
+PASS 169: helper api incompatible
+PASS 170: missing required dylib
+PASS 171: cancel validation
+PASS 172: matches sha256sum
+PASS 173: history filter bundle count
+PASS 174: history status filter
+PASS 175: last successful mode
+PASS 176: last successful confidence
+PASS 177: corrupt history resets
+PASS 178: corrupt backup created
+PASS 179: archive success count
+PASS 180: archive failure count
+PASS 181: archive rate
+PASS 182: archive mode
+PASS 183: archive file persisted
+PASS 184: generic archive rule matches
+
+TEST SUMMARY: passed=184, failed=0
+using fetched pinned upstream: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/wc-encore-ref-_fkupqqd/Encore-Lite-21b9b75374254f456eb44e32f0ff9b6282a5fef8
+work dir: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/wc-patcher-test-_h8dhyx3
+[1] apply_patch idempotency + content checks
+  PASS  first apply exits 0
+  PASS  second apply (idempotent) exits 0
+  PASS  patched sources contain 'whaleMainConvert'
+  PASS  patched sources contain 'WHALE_VERSION_JSON'
+  PASS  patched sources contain 'WHALE_TROLLSTORE'
+  PASS  patched sources contain '--allow-high-minos'
+  PASS  patched sources contain '--engine-dir'
+  PASS  patched sources contain '--remove-unknown-extensions'
+  PASS  patched sources contain 'NSJSONSerialization'
+  PASS  patched sources contain 'whaleEmitDone'
+  PASS  patched sources contain 'whaleEmitError'
+  PASS  patched sources contain '@"event"'
+  PASS  patched sources contain '@"success"'
+  PASS  patched sources contain 'WHALE_EXIT_UNSUPPORTED_HOST'
+  PASS  patched sources contain 'WHALE_EXIT_ENCRYPTED'
+  PASS  patched sources contain 'WHALE_EXIT_HIGH_MINOS'
+  PASS  patched sources contain 'WHALE_EXIT_MISSING_RESOURCE'
+  PASS  patched sources contain 'makeStandalone'
+  PASS  patched sources contain 'lowerMinimum'
+  PASS  patched sources contain 'EncoreMinimumOSVersion'
+  PASS  patched sources contain 'kHelper = @""'
+  PASS  patched sources contain 'whaleConfigureEngine'
+  PASS  patched sources contain 'whaleExtractIPA'
+  PASS  patched sources contain 'rename('
+  PASS  patched sources contain 'geteuid()'
+  PASS  exit code 21 referenced
+  PASS  exit code 22 referenced
+  PASS  exit code 23 referenced
+  PASS  exit code 24 referenced
+  PASS  version JSON literal exact
+  PASS  marker bridge-include once
+  PASS  marker say-json once
+  PASS  marker const-kData once
+  PASS  marker const-kHelper once
+  PASS  marker write-signed once
+  PASS  marker dispatch once
+  PASS  whaleSignChange forward-declared in bridge
+  PASS  writeSigned keeps upstream ldid under #else
+  PASS  no set-but-unused whaleEngineDir global
+  PASS  brace balance (string/comment aware)
+  PASS  whale_patch_bridge.h copied
+  PASS  whale_zip.h copied
+  PASS  upstream static void makeStandalone retained
+  PASS  upstream static void lowerMinimum retained
+  PASS  upstream int argc, char **argv) retained
+  PASS  wrong upstream version rejected
+  PASS  whale_zip.h compiles + links
+  PASS  zip extraction runs
+  PASS  extracted Info.plist
+  PASS  extracted dylib
+[2] fetch_engine_pack synthetic deb + Packages
+  PASS  fetch exits 0
+  PASS  pack has manifest.json
+  PASS  pack has data/catalog.tsv
+  PASS  pack has data/forced.txt
+  PASS  pack has data/split-overlays.txt
+  PASS  pack has libraries/EncoreApps16.dylib
+  PASS  pack has libraries/libswift_errno.dylib
+  PASS  pack has libraries/EncoreUIKit16.dylib
+  PASS  pack has libraries/link-to-apps.dylib
+  PASS  pack has 17.0/data/catalog.tsv
+  PASS  pack has 17.0/libraries/EncoreApps16.dylib
+  PASS  pack has 17.3/data/forced.txt
+  PASS  pack has 17.3/libraries/libswift_stdio.dylib
+  PASS  pack has licenses/LICENSE
+  PASS  pack has licenses/THIRD_PARTY_NOTICES.md
+  PASS  symlink materialized (regular file)
+  PASS  materialized content correct
+  PASS  manifest schemaVersion=1
+  PASS  manifest engineId
+  PASS  manifest debSHA256
+  PASS  manifest helperApi range
+  PASS  all manifest SHA-256 match
+  PASS  postinst sentinel NOT created (scripts never run)
+  PASS  verify good pack exits 0
+  PASS  verify report ok=true
+  PASS  tampered SHA rejected (nonzero)
+  PASS  tamper error mentions SHA
+  PASS  unknown version lists available and fails
+[3] verify detects deleted file
+  PASS  verify fails after delete
+  PASS  failure reported in JSON
+[4] py_compile all patcher Python
+  PASS  compile apply_patch.py
+  PASS  compile build_patch_helper.py
+  PASS  compile fetch_engine_pack.py
+  PASS  compile verify_engine_pack.py
+  PASS  compile run_tests.py
+[5] build_patch_helper --dry-run
+  PASS  dry-run exits 0
+  PASS  dry-run command contains -DWHALE_TROLLSTORE=1
+  PASS  dry-run command contains -DENCORE_JAILBREAK=1
+  PASS  dry-run command contains tweak/patcher/main.mm
+  PASS  dry-run command contains -lsqlite3
+  PASS  dry-run command contains -lz
+  PASS  dry-run command contains -framework
+  PASS  dry-run command contains Foundation
+  PASS  dry-run command contains -target
+  PASS  dry-run command contains arm64-apple-ios15.0
+  PASS  dry-run command contains whale-helper.entitlements.plist
+  PASS  apply_patch invoked in work copy
+
+97 passed, 0 failed
+== Swift logic tests ==
+swiftc: /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc
+PASS: default 2.1.1 install argv: expected ["install", "custom", "/var/mobile/Documents/test.ipa"], got ["install", "custom", "/var/mobile/Documents/test.ipa"]
+PASS: force token is present and IPA remains last: expected ["install", "force", "custom", "/var/mobile/Documents/test.ipa"], got ["install", "force", "custom", "/var/mobile/Documents/test.ipa"]
+PASS: IPA path is the final argument: expected Optional("/var/mobile/Documents/test.ipa"), got Optional("/var/mobile/Documents/test.ipa")
+PASS: force is recognized by upstream parser
+PASS: installd method token: expected ["install", "force", "installd", "/var/mobile/Documents/test.ipa"], got ["install", "force", "installd", "/var/mobile/Documents/test.ipa"]
+PASS: conservative 1.x positional fallback: expected ["install", "force", "/var/mobile/Documents/test.ipa"], got ["install", "force", "/var/mobile/Documents/test.ipa"]
+PASS: two install variants are provided: expected 2, got 2
+PASS: all variants keep IPA last: expected Optional("/var/mobile/Documents/test.ipa"), got Optional("/var/mobile/Documents/test.ipa")
+PASS: default uninstall uses installd token: expected ["uninstall", "installd", "com.example.app"], got ["uninstall", "installd", "com.example.app"]
+PASS: custom uninstall token: expected ["uninstall", "custom", "com.example.app"], got ["uninstall", "custom", "com.example.app"]
+PASS: uninstall-path arguments: expected ["uninstall-path", "custom", "/var/containers/x.app"], got ["uninstall-path", "custom", "/var/containers/x.app"]
+PASS: list-installed argv: expected ["list-installed"], got ["list-installed"]
+PASS: extract argv: expected ["extract", "com.example.app", "/tmp/out.ipa"], got ["extract", "com.example.app", "/tmp/out.ipa"]
+PASS: version argv: expected ["version"], got ["version"]
+PASS: selftest argv: expected ["selftest"], got ["selftest"]
+PASS: 171 is a force-conflict code
+PASS: 0 is not a force conflict
+PASS: 180 is not an overwrite conflict
+PASS: 182 is a non-fatal developer-mode warning
+PASS: 184 is a non-fatal extra-encrypted-binary warning
+PASS: 171 is not classified as a warning
+PASS: ENOENT spawn failure is environment unsupported
+PASS: EACCES spawn failure is environment unsupported
+PASS: non-root -1 message is environment unsupported
+PASS: 171 is a user-confirmed install conflict, not environment failure
+PASS: 180 is a FairPlay error, not an environment failure
+PASS: custom unsupported-command code is environment unsupported
+PASS: 171 Chinese overwrite guidance: expected '同名' in '已存在同名 Bundle ID 的非 TrollStore 应用。确认覆盖后可使用强制安装；覆盖通常会保留原有数据，但仍建议先备份。'
+PASS: 180 Chinese encryption guidance: expected '加密' in '主二进制仍处于 FairPlay 加密状态，TrollStore 无法直接签名/绕过；请使用已解密的 IPA。'
+PASS: 182 developer mode guidance: expected '开发者模式' in '非致命警告，但安装器返回非零退出码（未视为成功）：应用已安装，但系统要求启用开发者模式；按提示完成开发者模式启用并可能需要重启。'
+PASS: 184 extension encryption guidance: expected '扩展' in '非致命警告，但安装器返回非零退出码（未视为成功）：主程序已安装，但部分扩展或内嵌二进制仍加密，相关扩展可能无法运行。'
+PASS: 173 ldid guidance: expected 'ldid' in '应用未正确签名，且 ldid 不存在或无法运行；请先在自检中修复 ldid。'
+PASS: 166 missing IPA guidance: expected 'IPA' in 'IPA 文件不存在或当前进程无法读取。'
+PASS: 201 app-not-found guidance: expected 'Bundle ID' in '未在已安装应用容器中找到指定 Bundle ID 的应用。'
+PASS: helper JSON message overrides generic mapping: expected 自定义中文错误, got 自定义中文错误
+PASS: stderr diagnostics are appended: expected 'ldid: bad signature' in 'ldid 签名失败，请查看诊断日志中的 ldid 输出。
+
+诊断日志：
+ldid: bad signature'
+PASS: JSON error parsing: expected Optional("x"), got Optional("x")
+PASS: non-JSON returns nil
+
+ALL ROOTBRIDGE LOGIC TESTS PASSED
+
+== Python/static/vendor tests ==
+test_objc_brackets_balanced_and_symbols_present (test_rootbridge_scripts.RootBridgeStaticTests) ... ok
+test_python_scripts_compile (test_rootbridge_scripts.RootBridgeStaticTests) ... ok
+test_swift_public_api_names (test_rootbridge_scripts.RootBridgeStaticTests) ... ok
+test_macho_minos_parser (test_rootbridge_scripts.VendorBuildIntegrationTests) ... ok
+test_vendor_real_reference_and_dry_run (test_rootbridge_scripts.VendorBuildIntegrationTests) ... skipped 'pinned TrollStore reference is unavailable'
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.083s
+
+OK (skipped=1)
+
+[rootbridge] note: install-helper iOS cross-link is covered by
+             'bash Scripts/build.sh --release --no-bundled-engine'.
+
+ALL ROOTBRIDGE HOST CHECKS PASSED
+bash Tests/security/app_safety/run_tests.sh
+AppSafetyPolicy tests: 56 passed, 0 failed
+bash Tests/security/c_decomp/run_tests.sh
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/WCXZExtract.c:13:10: fatal error: 'lzma.h' file not found
+   13 | #include <lzma.h>
+      |          ^~~~~~~~
+1 error generated.
+/Users/runner/work/WhaleCompat/WhaleCompat/Tests/security/c_decomp/test_c_decomp.c:7:10: fatal error: 'lzma.h' file not found
+    7 | #include <lzma.h>
+      |          ^~~~~~~~
+1 error generated.
+make: *** [test-security] Error 1
