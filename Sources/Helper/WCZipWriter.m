@@ -238,7 +238,10 @@ static BOOL WCWriteEndOfCentralDirectory(NSFileHandle *output, NSUInteger count,
             NSDictionary *attributes = [fm attributesOfItemAtPath:absolutePath error:nil];
             WCZipEntry *entry = [[WCZipEntry alloc] init];
             entry.name = relativeName;
-            WCDOSDateTime(attributes[NSFileModificationDate], &entry.modTime, &entry.modDate);
+            uint16_t wcModTime = 0, wcModDate = 0;
+            WCDOSDateTime(attributes[NSFileModificationDate], &wcModTime, &wcModDate);
+            entry.modTime = wcModTime;
+            entry.modDate = wcModDate;
 
             if (directory) {
                 entry.externalAttributes = (040755u << 16);
@@ -251,7 +254,7 @@ static BOOL WCWriteEndOfCentralDirectory(NSFileHandle *output, NSUInteger count,
             }
 
             if (symlink) {
-                NSString *target = [fileURL destinationOfSymbolicLinkAndReturnError:error];
+                NSString *target = [[NSFileManager defaultManager] destinationOfSymbolicLinkAtPath:absolutePath error:error];
                 if (!target) {
                     @throw [NSException exceptionWithName:@"WCZipWriter" reason:@"read symlink" userInfo:nil];
                 }
@@ -259,9 +262,13 @@ static BOOL WCWriteEndOfCentralDirectory(NSFileHandle *output, NSUInteger count,
                 entry.crc = WCCRC32(targetData.bytes, targetData.length, 0);
                 entry.size = targetData.length;
             } else if (!directory) {
-                if (!WCCalculateFileCRC(fileURL, &entry.crc, &entry.size, error)) {
+                uint32_t wcCRC = 0;
+                uint64_t wcSize = 0;
+                if (!WCCalculateFileCRC(fileURL, &wcCRC, &wcSize, error)) {
                     @throw [NSException exceptionWithName:@"WCZipWriter" reason:@"calculate crc" userInfo:nil];
                 }
+                entry.crc = wcCRC;
+                entry.size = wcSize;
             }
 
             entry.offset = (uint32_t)output.offsetInFile;
@@ -271,7 +278,7 @@ static BOOL WCWriteEndOfCentralDirectory(NSFileHandle *output, NSUInteger count,
             }
 
             if (symlink) {
-                NSString *target = [fileURL destinationOfSymbolicLinkAndReturnError:error];
+                NSString *target = [[NSFileManager defaultManager] destinationOfSymbolicLinkAtPath:absolutePath error:error];
                 NSData *targetData = [target dataUsingEncoding:NSUTF8StringEncoding];
                 if (!WCWriteBytes(output, targetData.bytes, targetData.length, error)) {
                     @throw [NSException exceptionWithName:@"WCZipWriter" reason:@"symlink data" userInfo:nil];
