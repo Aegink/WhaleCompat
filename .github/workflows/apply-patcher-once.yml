@@ -1,4 +1,4 @@
-name: Define CF version constant
+name: Exclude UI only sources
 on:
   push:
     branches:
@@ -14,10 +14,10 @@ jobs:
           ref: main
       - name: Patch
         run: |
-          echo ZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCmltcG9ydCBiYXNlNjQKcCA9IFBhdGgoIlNjcmlwdHMvcm9vdGhlbHBlci9idWlsZF9pbnN0YWxsX2hlbHBlci5weSIpCnMgPSBwLnJlYWRfdGV4dCgpCm8gPSBiYXNlNjQuYjY0ZGVjb2RlKCJJQ0FnSUdsbUlHNGdQVDBnTURvS0lDQWdJQ0FnSUNCeVpYUjFjbTRnYzI5MWNtTmxDZz09IikuZGVjb2RlKCkKbiA9IGJhc2U2NC5iNjRkZWNvZGUoIklDQWdJR2xtSUNkclEwWkRiM0psUm05MWJtUmhkR2x2YmxabGNuTnBiMjVPZFcxaVpYSmZhVTlUWHpFMVh6QW5JR2x1SUdOdmJuWmxjblJsWkRvS0lDQWdJQ0FnSUNCamIyNTJaWEowWldRZ1BTQW5JMlJsWm1sdVpTQnJRMFpEYjNKbFJtOTFibVJoZEdsdmJsWmxjbk5wYjI1T2RXMWlaWEpmYVU5VFh6RTFYekFnTVRnd01DNHdKeUFySUdOb2NpZ3hNQ2tnS3lCamIyNTJaWEowWldRS0lDQWdJQ0FnSUNCdUlEMGdiV0Y0S0c0c0lERXBDaUFnSUNCcFppQnVJRDA5SURBNkNpQWdJQ0FnSUNBZ2NtVjBkWEp1SUhOdmRYSmpaUW89IikuZGVjb2RlKCkKYXNzZXJ0IHMuY291bnQobykgPT0gMQpwLndyaXRlX3RleHQocy5yZXBsYWNlKG8sIG4sIDEpKQo= | base64 -d | python3
-          test "$(git hash-object Scripts/roothelper/build_install_helper.py)" = "f0cd38d7b2dbcd75a87ec953289e43e8ef465b1f"
+          echo ZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCmltcG9ydCBiYXNlNjQKcCA9IFBhdGgoIlNjcmlwdHMvcm9vdGhlbHBlci9idWlsZF9pbnN0YWxsX2hlbHBlci5weSIpCnMgPSBwLnJlYWRfdGV4dCgpCm8gPSBiYXNlNjQuYjY0ZGVjb2RlKCJJQ0FnSUhKbGRIVnliaUIxYm1seGRXVXNJSGRoY201cGJtZHpDZz09IikuZGVjb2RlKCkKbiA9IGJhc2U2NC5iNjRkZWNvZGUoIklDQWdJSFZ1YVhGMVpTQTlJRnR3SUdadmNpQndJR2x1SUhWdWFYRjFaU0JwWmlCd0xtNWhiV1VnYm05MElHbHVJQ2dpVkZOTWFYTjBRMjl1ZEhKdmJHeGxjbE5vWVhKbFpDNXRJaXdnSWxSVFVISmxjMlZ1ZEdGMGFXOXVSR1ZzWldkaGRHVXViU0lwWFFvZ0lDQWdjbVYwZFhKdUlIVnVhWEYxWlN3Z2QyRnlibWx1WjNNSyIpLmRlY29kZSgpCmFzc2VydCBzLmNvdW50KG8pID09IDEKcC53cml0ZV90ZXh0KHMucmVwbGFjZShvLCBuLCAxKSkK | base64 -d | python3
+          test "$(git hash-object Scripts/roothelper/build_install_helper.py)" = "1444c91baee655032a3683885900b4ec27c4f39e"
           python3 -m py_compile Scripts/roothelper/build_install_helper.py
           git config user.name "github-actions[bot]"
           git config user.email "github-actions@users.noreply.github.com"
-          git commit -am "Define CF iOS 15 version constant fallback for uicache.m"
+          git commit -am "Exclude Preferences-only Shared UI sources from install-helper CLI build"
           git push origin HEAD:main
