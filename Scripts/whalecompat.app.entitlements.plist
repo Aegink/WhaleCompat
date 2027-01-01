@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  WhaleCompat shell entitlements.
+
+  These five keys are intentionally the same minimal TrollStore shell set
+  used by the reference EncoreTroll project. They apply only to the WhaleCompat
+  app/root helper process. They are NOT copied into converted third-party
+  apps: the conversion pipeline strips platform-application, no-sandbox and
+  persona-mgmt from target apps according to INTERFACES.md §3.2.
+-->
+<plist version="1.0">
+<dict>
+	<key>platform-application</key>
+	<true/>
+	<key>com.apple.private.security.no-sandbox</key>
+	<true/>
+	<key>com.apple.private.persona-mgmt</key>
+	<true/>
+	<key>com.apple.private.security.storage.AppDataContainers</key>
+	<true/>
+	<key>com.apple.private.security.storage.AppBundles</key>
+	<true/>
+</dict>
+</plist>
