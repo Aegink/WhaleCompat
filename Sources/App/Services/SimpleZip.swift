@@ -84,7 +84,7 @@ enum SimpleZip {
 
             let central = NSMutableData()
             central.append(uint32(0x02014b50))
-            central.append(uint16(20))
+            central.append(uint16(0x0314)) // version 2.0, made by Unix so external_attr is honored
             central.append(uint16(20))
             central.append(uint16(0x0800))
             central.append(uint16(0))
@@ -96,9 +96,8 @@ enum SimpleZip {
             central.append(uint16(UInt16(nameData.count)))
             central.append(uint16(0))
             central.append(uint16(0))
-            central.append(uint16(0))
-            central.append(uint16(entry.mode))
-            central.append(uint32(0))
+            central.append(uint16(0)) // internal file attributes
+            central.append(uint32((0o100000 | UInt32(entry.mode)) << 16)) // external_attr: S_IFREG | 0755/0644
             central.append(uint32(offset))
             central.append(nameData)
             centralRecords.append(central as Data)
