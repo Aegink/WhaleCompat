@@ -1,4 +1,4 @@
-name: Dynamic lookup private frameworks
+name: ldid auto_ptr define
 on:
   push:
     branches:
@@ -14,12 +14,12 @@ jobs:
           ref: main
       - name: Patch
         run: |
-          python3 -c 'import base64; exec(base64.b64decode("ZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCmltcG9ydCBiYXNlNjQKcCA9IFBh" "dGgoIlNjcmlwdHMvcm9vdGhlbHBlci9idWlsZF9pbnN0YWxsX2hlbHBlci5w" "eSIpCnMgPSBwLnJlYWRfdGV4dCgpCnggPSBiYXNlNjQuYjY0ZGVjb2RlKCJJ" "Q0FnSUdadmNpQm1jbUZ0WlhkdmNtc2dhVzRnVUZWQ1RFbERYMFpTUVUxRlYw" "OVNTMU02Q2lBZ0lDQWdJQ0FnYkdsdWExOWpiV1F1WlhoMFpXNWtLRnNpTFda" "eVlXMWxkMjl5YXlJc0lHWnlZVzFsZDI5eWExMHBDaUFnSUNCcFppQnpaR3Rm" "Y0dGMGFEb0tJQ0FnSUNBZ0lDQndjbWwyWVhSbFgyWnlZVzFsZDI5eWEzTWdQ" "U0J6Wkd0ZmNHRjBhQ0F2SUNKVGVYTjBaVzBpSUM4Z0lreHBZbkpoY25raUlD" "OGdJbEJ5YVhaaGRHVkdjbUZ0WlhkdmNtdHpJZ29nSUNBZ0lDQWdJR2xtSUhC" "eWFYWmhkR1ZmWm5KaGJXVjNiM0pyY3k1bGVHbHpkSE1vS1RvS0lDQWdJQ0Fn" "SUNBZ0lDQWdiR2x1YTE5amJXUXVaWGgwWlc1a0tGc2lMVVlpTENCemRISW9j" "SEpwZG1GMFpWOW1jbUZ0WlhkdmNtdHpLVjBwQ2lBZ0lDQm1iM0lnWm5KaGJX" "VjNiM0pySUdsdUlGQlNTVlpCVkVWZlJsSkJUVVZYVDFKTFV6b0tJQ0FnSUNB" "Z0lDQnNhVzVyWDJOdFpDNWxlSFJsYm1Rb1d5SXRabkpoYldWM2IzSnJJaXdn" "Wm5KaGJXVjNiM0pyWFNrSyIpLmRlY29kZSgpCnkgPSBiYXNlNjQuYjY0ZGVj" "b2RlKCJJQ0FnSUdadmNpQm1jbUZ0WlhkdmNtc2dhVzRnVUZWQ1RFbERYMFpT" "UVUxRlYwOVNTMU02Q2lBZ0lDQWdJQ0FnYkdsdWExOWpiV1F1WlhoMFpXNWtL" "RnNpTFdaeVlXMWxkMjl5YXlJc0lHWnlZVzFsZDI5eWExMHBDaUFnSUNBaklG" "QnlhWFpoZEdVZ1puSmhiV1YzYjNKcmN5QnZiaUJ0YjJSbGNtNGdhVkJvYjI1" "bFQxTWdVMFJMY3lCc1lXTnJJQzUwWW1RZ2MzUjFZbk03SUdKcGJtUWdaSGx1" "WVcxcFkyRnNiSGt1Q2lBZ0lDQnNhVzVyWDJOdFpDNWxlSFJsYm1Rb1d5SXRW" "MndzTFhWdVpHVm1hVzVsWkN4a2VXNWhiV2xqWDJ4dmIydDFjQ0pkS1FvPSIp" "LmRlY29kZSgpCnMgPSBzLnJlcGxhY2UoeCwgeSwgMSkKcC53cml0ZV90ZXh0" "KHMpCg=="))'
-          test "$(git hash-object Scripts/roothelper/build_install_helper.py)" = "79b5b891e957ec16613108e5e723b5d71a664ab1"
-          python3 -m py_compile Scripts/roothelper/build_install_helper.py
+          python3 -c 'import base64; exec(base64.b64decode("ZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCmltcG9ydCBiYXNlNjQKcCA9IFBh" "dGgoIlNjcmlwdHMvYnVpbGRfbGRpZC5weSIpCnMgPSBwLnJlYWRfdGV4dCgp" "CnggPSBiYXNlNjQuYjY0ZGVjb2RlKCJJQ0FnSUNBZ0lDQWlMVVJNUkVsRVgw" "NVBVMDFKVFVVaUxDQWlMVVJNUkVsRVgwNVBVRXhKVTFRaUxBbz0iKS5kZWNv" "ZGUoKQp5ID0gYmFzZTY0LmI2NGRlY29kZSgiSUNBZ0lDQWdJQ0FpTFVSTVJF" "bEVYMDVQVTAxSlRVVWlMQ0FpTFVSTVJFbEVYMDVQVUV4SlUxUWlMQ0FpTFVS" "aGRYUnZYM0IwY2oxMWJtbHhkV1ZmY0hSeUlpd0siKS5kZWNvZGUoKQppZiBz" "LmNvdW50KHgpICE9IDE6IHJhaXNlIFN5c3RlbUV4aXQoMikKcyA9IHMucmVw" "bGFjZSh4LCB5LCAxKQpwLndyaXRlX3RleHQocykK"))'
+          test "$(git hash-object Scripts/build_ldid.py)" = "7115ef75e4660ffa356accd44af928fd1f3ff161"
+          python3 -m py_compile Scripts/build_ldid.py
           git config user.name "github-actions[bot]"
           git config user.email "github-actions@users.noreply.github.com"
-          git commit -am "Use dynamic lookup for private frameworks in install-helper"
+          git commit -am "Add -Dauto_ptr=unique_ptr for ldid C++17 build"
           git fetch origin main
           git rebase origin/main
           git push origin HEAD:main
