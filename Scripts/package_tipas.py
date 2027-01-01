@@ -19,9 +19,11 @@ import os
 import plistlib
 import shutil
 import stat
+import struct
 import subprocess
 import sys
 import zipfile
+import zlib
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
@@ -470,6 +472,97 @@ def validate_zip_entries(infos: Iterable[zipfile.ZipInfo]) -> None:
         normalized_kinds[normalized] = kind
 
 
+def _downscale_rgba(pixels: bytes, src: int, dst: int) -> bytes:
+    out = bytearray(dst * dst * 4)
+    ratio = src / dst
+    for y in range(dst):
+        y0, y1 = int(y * ratio), max(int((y + 1) * ratio), int(y * ratio) + 1)
+        y1 = min(y1, src)
+        for x in range(dst):
+            x0, x1 = int(x * ratio), max(int((x + 1) * ratio), int(x * ratio) + 1)
+            x1 = min(x1, src)
+            acc = [0, 0, 0, 0]
+            n = 0
+            for yy in range(y0, y1):
+                base = yy * src * 4
+                for xx in range(x0, x1):
+                    p = base + xx * 4
+                    acc[0] += pixels[p]
+                    acc[1] += pixels[p + 1]
+                    acc[2] += pixels[p + 2]
+                    acc[3] += pixels[p + 3]
+                    n += 1
+            o = (y * dst + x) * 4
+            out[o:o + 4] = bytes(v // max(n, 1) for v in acc)
+    return bytes(out)
+
+
+def _png_bytes_from_rgba(rgba: bytes, size: int) -> bytes:
+    def chunk(tag: bytes, data: bytes) -> bytes:
+        return (
+            struct.pack(">I", len(data)) + tag + data
+            + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+        )
+    raw = b"".join(b"\x00" + rgba[y * size * 4:(y + 1) * size * 4] for y in range(size))
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(raw, 9))
+        + chunk(b"IEND", b"")
+    )
+
+
+def ensure_icon_and_version(app_bundle: Path, build_number: str) -> List[str]:
+    """Guarantee readable standalone icon PNGs + CFBundleIcons before signing.
+
+    Some Xcode asset-catalog configurations only emit Assets.car without a
+    CFBundleIcons entry; explicit standalone icons keep icon-cache registration
+    deterministic on TrollStore.  Runs before ldid so CodeResources covers them.
+    """
+    written: List[str] = []
+    info_path = app_bundle / "Info.plist"
+    info = plistlib.loads(info_path.read_bytes())
+
+    source_png = (
+        ROOT / "Sources" / "App" / "Assets.xcassets" / "AppIcon.appiconset" / "icon-1024.png"
+    )
+    if source_png.is_file() and not info.get("CFBundleIcons"):
+        raw = source_png.read_bytes()
+        pos, idat = 8, bytearray()
+        width = height = 0
+        while pos + 12 <= len(raw):
+            length = struct.unpack(">I", raw[pos:pos + 4])[0]
+            tag = raw[pos + 4:pos + 8]
+            payload = raw[pos + 8:pos + 8 + length]
+            if tag == b"IHDR":
+                width, height = struct.unpack(">II", payload[:8])
+            elif tag == b"IDAT":
+                idat.extend(payload)
+            elif tag == b"IEND":
+                break
+            pos += 12 + length
+        decoded = zlib.decompress(bytes(idat))
+        if width == height and width >= 180 and len(decoded) == width * (1 + width * 4):
+            pixels = b"".join(
+                decoded[y * (1 + width * 4) + 1:(y + 1) * (1 + width * 4)]
+                for y in range(height)
+            )
+            for size, name in ((120, "AppIcon60x60@2x.png"), (180, "AppIcon60x60@3x.png")):
+                (app_bundle / name).write_bytes(_png_bytes_from_rgba(_downscale_rgba(pixels, width, size), size))
+                written.append(name)
+            icon_entry = {
+                "CFBundleIconFiles": ["AppIcon60x60"],
+                "CFBundleIconName": "AppIcon",
+            }
+            info["CFBundleIcons"] = {"CFBundlePrimaryIcon": icon_entry}
+            info["CFBundleIconFiles"] = ["AppIcon60x60"]
+
+    if build_number:
+        info["CFBundleVersion"] = str(build_number)
+    info_path.write_bytes(plistlib.dumps(info, fmt=plistlib.FMT_XML, sort_keys=False))
+    return written
+
+
 def make_tipa(app_bundle: Path, output: Path, app_name: str) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     if output.exists():
@@ -507,10 +600,9 @@ def make_tipa(app_bundle: Path, output: Path, app_name: str) -> None:
                     continue
 
                 info = zipfile.ZipInfo(arcname, date_time=zip_time(path))
-                mode = path.stat().st_mode & 0xFFFF
-                if not (mode & stat.S_IXUSR) and is_macho(path):
-                    mode |= 0o111
-                info.external_attr = (mode << 16)
+                is_exec = (path.stat().st_mode & stat.S_IXUSR) or is_macho(path)
+                perm = 0o755 if is_exec else 0o644
+                info.external_attr = ((stat.S_IFREG | perm) << 16)
                 info.create_system = 3
                 info.compress_type = zipfile.ZIP_DEFLATED
                 # zf.write(path, arcname) rebuilds ZipInfo from disk and would
@@ -650,6 +742,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             validate_no_legacy_short_keys(ent, label=label)
 
     legal_files = stage_legal_files(app_bundle)
+    ensure_icon_and_version(app_bundle, str(args.build or ""))
 
     if not args.keep_old_signature:
         remove_old_signatures(app_bundle)
