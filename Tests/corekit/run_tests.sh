@@ -21,8 +21,8 @@ fi
 # Host C/C++ toolchain.  On macOS use the Xcode clang; on Linux keep the
 # pinned LLVM 17 / g++ setup.
 if [[ "$IS_DARWIN" == "1" ]]; then
-  CXX="${CXX:-xcrun clang++}"
-  CC="${CC:-xcrun clang}"
+  CXX="${CXX:-$(xcrun --find clang++)}"
+  CC="${CC:-$(xcrun --find clang)}"
   HOST_LIBS=(-lz)
 else
   CXX="${CXX:-g++}"
