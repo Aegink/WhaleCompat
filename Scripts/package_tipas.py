@@ -22,6 +22,7 @@ import stat
 import struct
 import subprocess
 import sys
+import tempfile
 import zipfile
 import zlib
 from datetime import datetime
@@ -36,6 +37,7 @@ LDID_EXPECTED_COMMIT = "a23f0faadd29ec00a6b7fb2498c3d15af15a7100"
 LDID_TRACKED_DIR = f"Vendor/ldid-{LDID_EXPECTED_COMMIT}"
 sys.path.insert(0, str(ROOT / "Scripts"))
 from entitlements_utils import (  # noqa: E402
+    load_entitlements,
     EntitlementValidationError,
     validate_app_entitlements,
     validate_no_legacy_short_keys,
@@ -415,9 +417,26 @@ def sign_bundle(
         else:
             counts["macho"] += 1
 
-    # Main executable last, carrying the full canonical App entitlements.
+    # Main executable last: the five canonical private entitlements plus the
+    # standard application/team identifier pair.  uicache.m only emits
+    # TeamIdentifier into the registration dictionary when
+    # com.apple.developer.team-identifier is a string; adding it and
+    # application-identifier mirrors TrollStore's own fallback entitlements
+    # and fixes registerApplicationDictionary: returning NO (181) on devices
+    # whose lsd expects an application/team identifier record.
     if main_bin.exists() and is_macho(main_bin):
-        run_sign(main_bin, app_ent, ldid, allow_unsigned)
+        bundle_id = plistlib.loads(find_info_plist(app_bundle).read_bytes())["CFBundleIdentifier"]
+        main_ent = dict(load_entitlements(app_ent)) if app_ent is not None else {}
+        main_ent["application-identifier"] = f"TROLLTROLL.{bundle_id}"
+        main_ent["com.apple.developer.team-identifier"] = "TROLLTROLL"
+        tmp_fd, tmp_path = tempfile.mkstemp(prefix="whalecompat-main-ent-", suffix=".plist")
+        os.close(tmp_fd)
+        tmp_plist = Path(tmp_path)
+        try:
+            tmp_plist.write_bytes(plistlib.dumps(main_ent, fmt=plistlib.FMT_XML, sort_keys=False))
+            run_sign(main_bin, tmp_plist, ldid, allow_unsigned)
+        finally:
+            tmp_plist.unlink(missing_ok=True)
         counts["explicit"] += 1
 
     return counts
