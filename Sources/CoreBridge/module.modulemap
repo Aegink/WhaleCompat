@@ -1,0 +1,4 @@
+module WhaleCore {
+    header "WhaleCore.h"
+    export *
+}
