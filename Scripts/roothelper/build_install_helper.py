@@ -472,6 +472,9 @@ def main(argv: list[str] | None = None) -> int:
                         _o.append(_ln)
                 _f.write_text(chr(10).join(_o) + chr(10))
 
+    if not args.dry_run:
+        (vendor / "Shared" / "version.h").write_text("// version shim\n")
+
     for source in sources + extra_sources:
         if not source.exists():
             continue
@@ -488,6 +491,7 @@ def main(argv: list[str] | None = None) -> int:
         cmd.extend(["-Wno-unused-command-line-argument", "-fvisibility=default"])
         if sdk_path:
             cmd.extend(["-isysroot", str(sdk_path)])
+            cmd.extend(["-F", str(sdk_path / "System/Library/PrivateFrameworks")])
         for include in include_dirs:
             if include.exists():
                 cmd.extend(["-I", str(include)])
