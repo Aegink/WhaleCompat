@@ -1,0 +1,14 @@
+    auto drain=[&](int fd,string& line,bool isErr){ char tmp[4096]; ssize_t n; while((n=read(fd,tmp,sizeof(tmp)))>0){ for(ssize_t i=0;i<n;i++){ char c=tmp[i]; if(c=='\n'){ if(progress) emit(progress,"log","",0,line); if(isErr) r.err+=line+"\n"; else r.out+=line+"\n"; line.clear(); } else if(c!='\r') line.push_back(c); } } };
+    while(true){
+        if(cancel && *cancel){ kill(pid,SIGTERM); r.killed=true; }
+        if(timeout>0 && time(nullptr)-start>timeout){ kill(pid,SIGKILL); r.err+="timeout"; }
+        struct pollfd fds[2]{{outp[0],POLLIN,0},{errp[0],POLLIN,0}};
+        int pr=poll(fds,2,100);
+        if(pr>0){ if(fds[0].revents&(POLLIN|POLLHUP)) drain(outp[0],lineOut,false); if(fds[1].revents&(POLLIN|POLLHUP)) drain(errp[0],lineErr,true); }
+        int status=0; pid_t w=waitpid(pid,&status,WNOHANG); if(w==pid){ drain(outp[0],lineOut,false); drain(errp[0],lineErr,true); if(!lineOut.empty()) r.out+=lineOut+"\n"; if(!lineErr.empty()) r.err+=lineErr+"\n"; r.exit_code=WIFEXITED(status)?WEXITSTATUS(status):-1; break; }
+    }
+    close(outp[0]); close(errp[0]);
+    return r;
+}
+
+} // namespace wc

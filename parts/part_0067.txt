@@ -1,0 +1,33 @@
+        for(auto& [k,v]:j.obj){out+=pad2;dump_string(out,k);out+=": ";dump_json(out,v,ind,depth+1);if(++i<j.obj.size())out+=',';out+='\n';} out+=pad+'}'; break;
+    }
+}
+} // namespace
+
+string Json::dump(int indent) const { string out; dump_json(out,*this,indent,0); return out; }
+optional<Json> Json::parse(const string& text, string* err) { JParser p(text); Json j; if(!p.parse(j)){if(err)*err=p.err;return std::nullopt;} return j; }
+
+// ---------- XML plist ----------
+namespace {
+struct XNode { string name; map<string,string> attrs; string text; vector<XNode> children; };
+struct XParser {
+    string s; size_t p=0; string err;
+    XParser(string x):s(std::move(x)){}
+    void ws(){while(p<s.size()&&isspace((unsigned char)s[p]))++p;}
+    // Skip whitespace, processing instructions (<?...?>), comments (<!--...-->) 
+    // and DOCTYPE (<!DOCTYPE ...>, optionally with [...] internal subset).
+    // Must LOOP so consecutive declarations (xml decl followed by DOCTYPE) are
+    // both skipped before we try to read the root element.
+    bool skip_misc(){
+        while(true){
+            ws();
+            if(p>=s.size()) return true;
+            if(s[p]!='<') return true;
+            if(s.compare(p,2,"<?")==0){
+                size_t e=s.find("?>",p+2); if(e==string::npos) return false;
+                p=e+2; continue;
+            }
+            if(s.compare(p,4,"<!--")==0){
+                size_t e=s.find("-->",p+4); if(e==string::npos) return false;
+                p=e+3; continue;
+            }
+            if(s.size()-p>=9 && s.compare(p,9,"<!DOCTYPE")==0){

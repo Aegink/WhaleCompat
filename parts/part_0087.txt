@@ -1,0 +1,40 @@
+    public func allEntries() -> [HistoryEntry] {
+        lock.lock()
+        defer { lock.unlock() }
+        return entries
+    }
+
+    public func lastSuccessfulEntry(forBundleId bundleId: String) -> HistoryEntry? {
+        entries(filterBundleId: bundleId, status: "SUCCEEDED")
+            .sorted { $0.startedAt > $1.startedAt }
+            .first
+    }
+
+    public func lastSuccessfulPlan(forBundleId bundleId: String) -> CompatibilityPlan? {
+        let successful = entries(filterBundleId: bundleId, status: "SUCCEEDED")
+            .sorted { $0.startedAt > $1.startedAt }
+
+        for entry in successful {
+            if let json = entry.planDataJSON,
+               let data = json.data(using: .utf8),
+               let plan = try? JSONDecoder().decode(CompatibilityPlan.self, from: data) {
+                return plan
+            }
+            if let json = entry.planJSON,
+               let data = json.data(using: .utf8),
+               let plan = try? JSONDecoder().decode(CompatibilityPlan.self, from: data) {
+                return plan
+            }
+            // 兼容只保存 §3.2 核心 JSON 的旧记录：核心字段可被 CompatibilityPlan 自定义解码器接受。
+            if let json = entry.corePlanJSON,
+               let data = json.data(using: .utf8),
+               let plan = try? JSONDecoder().decode(CompatibilityPlan.self, from: data) {
+                return plan
+            }
+        }
+        return nil
+    }
+
+    private func persistLocked() {
+        do {
+            try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)

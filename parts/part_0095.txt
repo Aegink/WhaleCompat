@@ -1,0 +1,37 @@
+                                              "invalid install option");
+            }
+
+            if (strcmp(token, "force") == 0) {
+                if (seenForce) {
+                    return wc_helper_filter_reject(errbuf, errlen,
+                                                  "duplicate force option");
+                }
+                seenForce = 1;
+            } else if (strcmp(token, "installd") == 0) {
+                if (seenInstalld) {
+                    return wc_helper_filter_reject(errbuf, errlen,
+                                                  "duplicate installd option");
+                }
+                seenInstalld = 1;
+                methodCount++;
+            } else if (strcmp(token, "custom") == 0) {
+                if (seenCustom) {
+                    return wc_helper_filter_reject(errbuf, errlen,
+                                                  "duplicate custom option");
+                }
+                seenCustom = 1;
+                methodCount++;
+            } else if (strcmp(token, "skip-uicache") == 0) {
+                if (seenSkipUICache) {
+                    return wc_helper_filter_reject(errbuf, errlen,
+                                                  "duplicate skip-uicache option");
+                }
+                seenSkipUICache = 1;
+            } else {
+                return wc_helper_filter_reject(errbuf, errlen,
+                                              "unknown or disallowed install option");
+            }
+        }
+
+        if (methodCount > 1) {
+            return wc_helper_filter_reject(errbuf, errlen,

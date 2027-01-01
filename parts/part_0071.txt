@@ -1,0 +1,27 @@
+        out+=pad+"<dict>\n"; for(auto& [k,v]:j.obj){out+=pad+"\t<key>";xml_escape(out,k);out+="</key>\n";write_node(out,v,"",depth+1);} out+=pad+"</dict>\n"; break;
+      case Json::Array:
+        out+=pad+"<array>\n"; for(auto&v:j.arr) write_node(out,v,"",depth+1); out+=pad+"</array>\n"; break;
+      case Json::Bool: out+=pad+(j.b?"<true/>":"<false/>")+"\n"; break;
+      case Json::Number: {
+        std::ostringstream o;
+        if(std::floor(j.num)==j.num && std::fabs(j.num)<9e18){ o<<(long long)j.num; out+=pad+"<integer>"+o.str()+"</integer>\n"; }
+        else { o<<j.num; out+=pad+"<real>"+o.str()+"</real>\n"; }
+        break;
+      }
+      default: out+=pad+"<string>"; xml_escape(out,j.as_string()); out+="</string>\n";
+    }
+}
+} // namespace
+
+optional<Plist> Plist::parse_xml(const string& text, string* err) {
+    XParser xp(text); XNode doc;
+    if(!xp.parse(doc)){ if(err)*err="plist parse failed"; return std::nullopt; }
+    const XNode* rootNode=nullptr;
+    for(const auto& c:doc.children){ if(c.name=="plist"){ rootNode=&c; break; } }
+    if(!rootNode){ for(const auto& c:doc.children){ if(!c.name.empty()&&c.name[0]!='!'){ rootNode=&c; break; } } }
+    if(!rootNode || (rootNode->name=="plist" && rootNode->children.empty())){ if(err)*err="plist has no root element"; return std::nullopt; }
+    Plist p; p.root=node_json(rootNode->name=="plist"?rootNode->children[0]:*rootNode); return p;
+}
+
+// Minimal, bounds-checked bplist00 reader.  Uses strict budgets on recursion
+// depth, visited node count and decoded byte size so crafted DAG-shaped binary

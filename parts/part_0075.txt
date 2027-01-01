@@ -1,0 +1,30 @@
+                if(ref>=numObjects) return std::nullopt;
+                auto child=decode(ref,depth+1);
+                if(!child) return std::nullopt;
+                result.push(*child);
+            }
+        } else if(type==0xD){
+            uint64_t count=0;
+            if(!lengthAt(pos,info,&count) || count>(objEnd-pos)/(2*objRefSize)) return std::nullopt;
+            result=Json::object();
+            size_t valBase=pos+(size_t)count*objRefSize;
+            for(uint64_t i=0;i<count;i++){
+                uint64_t kr=beUInt(pos+(size_t)i*objRefSize,objRefSize);
+                uint64_t vr=beUInt(valBase+(size_t)i*objRefSize,objRefSize);
+                if(kr>=numObjects || vr>=numObjects) return std::nullopt;
+                auto k=decode(kr,depth+1);
+                auto v=decode(vr,depth+1);
+                if(!k || !v || !k->is_string()) return std::nullopt;
+                result.set(k->str,*v);
+            }
+        } else return std::nullopt;
+        state[idx]=2; memo[idx]=result; pos=pos; return result;
+    }
+
+    optional<Json> parse(){
+        if(b.size()<40) return std::nullopt;
+        const size_t tr=b.size()-32;
+        if(std::memcmp(b.data()+tr,"bplist00",8)!=0 && (tr<8 || std::memcmp(b.data(),"bplist00",8)!=0)) return std::nullopt;
+        offsetIntSize=b[tr+6]; objRefSize=b[tr+7];
+        if(offsetIntSize<1||offsetIntSize>8||objRefSize<1||objRefSize>8) return std::nullopt;
+        numObjects=beUInt(tr+8,8); topIndex=beUInt(tr+16,8); uint64_t tableOff=beUInt(tr+24,8);

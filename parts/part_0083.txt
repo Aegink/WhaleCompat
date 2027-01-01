@@ -1,0 +1,49 @@
+import Foundation
+
+public struct HistoryEntry: Codable, Identifiable, Equatable {
+    public var id: String
+    public var bundleId: String
+    public var name: String
+    public var inputSHA256: String
+    public var outputSHA256: String
+    public var mode: String
+    public var engineId: String
+    public var pluginSHA256s: [String]
+    /// 兼容旧字段：历史中保存的计划 JSON（可能是完整 CompatibilityPlan，也可能是核心执行参数）。
+    public var planJSON: String?
+    /// 完整 CompatibilityPlan 编码，包含推荐理由、回退链等，便于一键复现。
+    public var planDataJSON: String?
+    /// 仅 §3.2 执行参数 JSON，便于直接交给 C++ 转换流水线。
+    public var corePlanJSON: String?
+    public var startedAt: Date
+    public var durationSec: Double
+    public var status: String
+    public var installExitCode: Int?
+    public var outputIPAPath: String
+    public var logFilePath: String
+    public var note: String
+
+    public init(
+        id: String = UUID().uuidString,
+        bundleId: String,
+        name: String = "",
+        inputSHA256: String = "",
+        outputSHA256: String = "",
+        mode: String = "",
+        engineId: String = "",
+        pluginSHA256s: [String] = [],
+        planJSON: String? = nil,
+        planDataJSON: String? = nil,
+        corePlanJSON: String? = nil,
+        startedAt: Date = Date(),
+        durationSec: Double = 0,
+        status: String = "unknown",
+        installExitCode: Int? = nil,
+        outputIPAPath: String = "",
+        logFilePath: String = "",
+        note: String = ""
+    ) {
+        self.id = id
+        self.bundleId = bundleId
+        self.name = name
+        self.inputSHA256 = inputSHA256
