@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "project": "WhaleCompat",
+  "updatedAt": "2027-01-01T00:00:00+08:00",
+  "notes": [
+    "Encore-Lite and TrollStore are used as read-only upstream references/source providers; never modify the local reference clones.",
+    "ldid is AGPL-3.0-or-later. The default build compiles its minimal ad-hoc-signing subset with LDID_NOSMIME and LDID_NOPLIST, matching the proven EncoreTroll build approach.",
+    "zsign is optional. The default WhaleCompat signing path uses CoreKit's built-in ad-hoc signer and/or the bundled ldid; zsign is not embedded unless explicitly requested with --with-zsign."
+  ],
+  "dependencies": {
+    "Encore-Lite": {
+      "repo": "https://github.com/px86-dev/Encore-Lite",
+      "owner": "px86-dev",
+      "name": "Encore-Lite",
+      "ref": "21b9b75374254f456eb44e32f0ff9b6282a5fef8",
+      "requestedRef": "21b9b75374254f456eb44e32f0ff9b6282a5fef8",
+      "resolvedCommit": "21b9b75374254f456eb44e32f0ff9b6282a5fef8",
+      "version": "0.6.10",
+      "license": "GPL-3.0-only",
+      "licenseFile": "LICENSE",
+      "localCacheName": "Encore-Lite",
+      "archiveSha256": null,
+      "treeSha256": "c8555b5f65143d24f0a655d7aebd1e76c37cc3ab22b1d9d169a7f227dc9b718e",
+      "source": "github-commit-tarball-or-local-cache",
+      "lastFetchSource": "cached",
+      "lastFetchAt": "2026-12-31T19:06:31.483048+00:00"
+    },
+    "TrollStore": {
+      "repo": "https://github.com/opa334/TrollStore",
+      "owner": "opa334",
+      "name": "TrollStore",
+      "ref": "88424f683b2a08f34a3f88985f790f97d84ce1df",
+      "requestedRef": "88424f683b2a08f34a3f88985f790f97d84ce1df",
+      "resolvedCommit": "88424f683b2a08f34a3f88985f790f97d84ce1df",
+      "version": "2.1.1",
+      "license": "MIT; some files are BSD-4-Clause",
+      "licenseFile": "LICENSE",
+      "localCacheName": "TrollStore",
+      "archiveSha256": null,
+      "treeSha256": "5ee6501c092afb51b4f4250c320d4599f080f884b499b6a3e06e12e9690cce2e",
+      "source": "github-commit-tarball-or-local-cache",
+      "lastFetchSource": "cached",
+      "lastFetchAt": "2026-12-31T19:06:31.483055+00:00"
+    },
+    "zsign": {
+      "repo": "https://github.com/zhlynn/zsign",
+      "owner": "zhlynn",
+      "name": "zsign",
+      "ref": "9299685bab7ef99827e06e5dfda93af747386590",
+      "requestedRef": "master",
+      "resolvedCommit": "9299685bab7ef99827e06e5dfda93af747386590",
+      "version": "master",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "localCacheName": "zsign",
+      "archiveSha256": "97bcc2dbbc0dc5f092dc4a33cbe1f9fdbd5c83bdc291da23db45044d4396270e",
+      "treeSha256": "f04bfc6404bb9a3d8228d0dd6a5789dde56659284ebe44ae0c49c3b1fbc44a94",
+      "source": "github-commit-tarball-optional",
+      "lastFetchSource": "github-tarball",
+      "lastFetchAt": "2026-12-31T19:06:31.483060+00:00"
+    },
+    "ldid": {
+      "repo": "https://github.com/ProcursusTeam/ldid",
+      "owner": "ProcursusTeam",
+      "name": "ldid",
+      "ref": "a23f0faadd29ec00a6b7fb2498c3d15af15a7100",
+      "requestedRef": "v2.1.5",
+      "resolvedCommit": "a23f0faadd29ec00a6b7fb2498c3d15af15a7100",
+      "version": "v2.1.5",
+      "license": "AGPL-3.0-only",
+      "licenseFile": "COPYING",
+      "localCacheName": "ldid",
+      "archiveSha256": "ce75cd9c6c8a33ffa6876b71e2ac8e6e10464edaed5ba2fd05327305bc008b81",
+      "treeSha256": "a5efb2d2797fd957db78d991e4a531849dfe4399a63253bbcc91ca3192e89254",
+      "source": "github-tag-tarball",
+      "buildNotes": "Minimal ad-hoc signing build: clang++ -DLDID_NOSMIME -DLDID_NOPLIST ldid.cpp -framework CoreFoundation. This avoids libplist/OpenSSL cross-build dependencies for the signing subset.",
+      "lastFetchSource": "cached",
+      "lastFetchAt": "2026-12-31T19:06:31.483058+00:00"
+    }
+  }
+}

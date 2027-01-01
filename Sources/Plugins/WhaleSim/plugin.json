@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "builtin-whale-sim",
+  "name": "WhaleSim",
+  "version": "1.0.0",
+  "author": "WhaleCompat contributors",
+  "license": "GPL-3.0-or-later",
+  "kind": "dylib",
+  "entry": "WhaleSim.dylib",
+  "builtinWhaleSim": true,
+  "minOS": "15.0",
+  "archs": ["arm64", "arm64e"],
+  "behaviorTags": ["versionSimulation"],
+  "methodTargets": [
+    "operatingSystemVersion",
+    "operatingSystemVersionString",
+    "isOperatingSystemAtLeastVersion:",
+    "systemVersion"
+  ],
+  "configPlist": "WhaleSimConfig.plist",
+  "simConfig": {
+    "Enabled": false,
+    "Version": "17.4",
+    "Build": "",
+    "Model": "",
+    "DeviceName": "",
+    "Idiom": 0
+  },
+  "description": "内置版本/设备模拟插件；默认关闭，仅在 WhaleSimConfig.plist Enabled=true 时生效，不依赖 Substrate/ElleKit。"
+}

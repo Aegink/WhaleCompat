@@ -1,0 +1,166 @@
+WhaleCompat — Corresponding Source & Reproducible Build Information
+====================================================================
+
+This file accompanies every published WhaleCompat .tipa (it is copied to
+.app/Resources/Licenses/THIRD-PARTY-SOURCE.txt and to dist/). It describes
+where the source for each distributed component can be obtained and how the
+binaries are built, so that anyone can reproduce the published build or obtain
+the complete corresponding source.
+
+1. WhaleCompat itself
+---------------------
+The WhaleCompat shell app, CoreKit, Swift engine logic, RootBridge, Patcher
+glue and build scripts are licensed under the GNU General Public License
+v3.0 or later (GPL-3.0-or-later). The full text is in LICENSE and in
+.app/Resources/Licenses/GPL-3.0.txt.
+
+The exact source commit of a release is recorded in the GitHub Release body
+and in the git tag. GitHub automatically provides a source archive for a tag
+or commit at:
+
+    https://github.com/Aegink/WhaleCompat/archive/<commit>.tar.gz
+
+The published .tipa is built from a clean checkout of that commit with:
+
+    python3 Scripts/fetch_deps.py
+    brew install openssl@3 libarchive pkg-config   # macOS only, headers/pkg-config
+    python3 Scripts/generate_appicon.py
+    bash Scripts/build.sh --release --no-bundled-engine
+
+The generated Xcode project is committed (WhaleCompat.xcodeproj); it can also
+be regenerated deterministically with:
+
+    python3 Scripts/generate_xcodeproj.py
+
+2. ldid (AGPL-3.0-only), bundled as an independent executable
+-------------------------------------------------------------
+WhaleCompat ships a separately compiled `ldid` binary in the .app root. It is
+NOT statically or dynamically linked into the WhaleCompat main executable or
+into any helper: the App invokes it as an independent child process via
+posix_spawn for ad-hoc signing. It is licensed under the GNU Affero General
+Public License v3.0 (AGPL-3.0-only); the complete license text is in
+.app/Resources/Licenses/AGPL-3.0-ldid-COPYING.txt (and ldid-COPYING.txt at the
+.app root).
+
+Upstream:
+    https://github.com/ProcursusTeam/ldid
+Pinned commit (tag v2.1.5):
+    a23f0faadd29ec00a6b7fb2498c3d15af15a7100
+Permanent upstream source link:
+    https://github.com/ProcursusTeam/ldid/tree/a23f0faadd29ec00a6b7fb2498c3d15af15a7100
+Exact source file (ldid.cpp) at that commit:
+    https://raw.githubusercontent.com/ProcursusTeam/ldid/a23f0faadd29ec00a6b7fb2498c3d15af15a7100/ldid.cpp
+
+The exact corresponding source is tracked in this repository (no network
+fetch and no git-ignored cache is required) at:
+
+    Vendor/ldid-a23f0faadd29ec00a6b7fb2498c3d15af15a7100/
+
+It contains the 15 upstream files (ldid.cpp, ldid.hpp, lookup2.c, sha1.h,
+COPYING, the build scripts, etc.). The commit and hashes are recorded in
+Vendor/UPSTREAM-PINS.json under dependencies.ldid (resolvedCommit
+a23f0faadd29ec00a6b7fb2498c3d15af15a7100). The same directory is archived
+into dist/ldid-corresponding-source.tar.gz together with the build script
+and this file.
+
+Exact compile command used by Scripts/build_ldid.py (arm64, iPhoneOS SDK,
+minimum system 15.0). The source directory is the tracked directory above;
+the compiler invocation is:
+
+    xcrun --sdk iphoneos clang++ \
+      -arch arm64 \
+      -isysroot "$(xcrun --sdk iphoneos --show-sdk-path)" \
+      -miphoneos-version-min=15.0 \
+      -O2 -std=c++17 \
+      -DLDID_NOSMIME -DLDID_NOPLIST \
+      -I Vendor/ldid-a23f0faadd29ec00a6b7fb2498c3d15af15a7100 \
+      Vendor/ldid-a23f0faadd29ec00a6b7fb2498c3d15af15a7100/ldid.cpp \
+      -framework CoreFoundation \
+      -o ldid
+
+If a future pinned version factors lookup2.c out of ldid.cpp,
+build_ldid.py additionally compiles lookup2.c (the only fallback currently
+implemented); for this commit the command above is sufficient. No source
+modifications are applied to ldid.
+
+The App calls ldid as an external process, e.g.:
+
+    ldid -Cadhoc -S<entitlements.plist> <binary>
+
+Per GPLv3 section 13, the combination of the GPL-3.0-or-later WhaleCompat
+program with the AGPL-3.0 ldid program is conveyed as a combined work under
+the GPL-3.0 family; the AGPL obligations (including AGPLv3 section 13 network
+interaction) apply to the ldid portion. Because ldid is a separate process
+with no linking, the two remain independently reproducible.
+
+3. install-helper (TrollStore RootHelper derivative) and ChOma
+--------------------------------------------------------------
+install-helper is built from the TrollStore 2.1.1 RootHelper sources
+(commit 88424f683b2a08f34a3f88985f790f97d84ce1df), vendored by
+Scripts/roothelper/vendor_roothelper.py into build/roothelper-src. The
+TrollStore license is a Debian copyright file: the bulk is MIT and
+RootHelper/uicache.m is BSD-4-Clause. The full text is in
+.app/Resources/Licenses/TrollStore-LICENSE.txt.
+
+The RootHelper C/C/ObjC sources are compiled with the iPhoneOS SDK,
+-miphoneos-version-min=15.0, -ObjC, and linked against:
+  - the ChOma static library that is itself vendored under
+    Vendor/TrollStore/ChOma (MIT, Copyright (c) 2023 Lars Fröder;
+    full text in .app/Resources/Licenses/ChOma-MIT-LICENSE.txt);
+  - ChOma's prebuilt iOS OpenSSL static archive
+    Vendor/TrollStore/ChOma/external/ios/libcrypto.a
+    (OpenSSL 3.2.1, Apache License 2.0; full text in
+    .app/Resources/Licenses/Apache-2.0.txt);
+  - the iPhoneOS SDK's system libarchive (-larchive).
+
+The build deliberately does NOT link Homebrew's macOS OpenSSL/libarchive
+shared libraries into the iOS binary; Homebrew is used only for header
+search paths and pkg-config cflags. Exact flags are generated by
+Scripts/roothelper/build_install_helper.py and are printed with
+--dry-run (JSON report includes compileCommands and linkCommand).
+
+4. patch-helper (Encore-Lite derivative)
+---------------------------------------
+patch-helper is compiled from Encore-Lite 0.6.10 (commit
+21b9b75374254f456eb44e32f0ff9b6282a5fef8), patched at build time by the
+Patcher integration and built by Scripts/patcher/build_patch_helper.py.
+Encore-Lite is GPL-3.0; the full license is in
+.app/Resources/Licenses/Encore-Lite-LICENSE.txt. The patch-helper binary
+is a separate executable shipped in the .app root.
+
+5. WhaleSim.dylib and other bundled code
+---------------------------------------
+WhaleSim.dylib is compiled from WhaleCompat's own Sources/Plugins/WhaleSim
+sources (GPL-3.0-or-later) for arm64/arm64e with -miphoneos-version-min=15.0.
+WhaleCompat's own ad-hoc signing uses the in-tree CoreKit signer
+(Sources/CoreKit/wc_sign.cpp); zsign is NOT compiled or linked by default
+and is only an optional, externally fetched reference source when
+--with-zsign is explicitly passed to fetch_deps.py. See
+THIRD_PARTY_NOTICES.md.
+
+6. Engine Pack is NOT redistributed
+----------------------------------
+The published WhaleCompat .tipa intentionally does NOT embed the Encore
+precompiled Engine Pack (no .deb download, no EnginePack/ directory in the
+.app). This avoids redistributing upstream precompiled binaries that may
+contain Apple-derived data. On first use the device downloads the official
+engine packages directly over HTTPS from
+https://repo.px86.dev/Packages and verifies each file against the SHA-256
+digests in the signed Packages index before importing; users may also
+manually import a .deb they downloaded themselves over HTTPS.
+
+Locally, the legacy embedded mode remains available for development by
+omitting --no-bundled-engine (or unsetting SKIP_BUNDLED_ENGINE=1); official
+CI and release builds always pass --no-bundled-engine.
+
+7. Reproducing the release assets
+---------------------------------
+The release uploads (see the tipa-latest release) include:
+  - WhaleCompat.tipa                 (fixed-name installable package)
+  - SHA256SUMS.txt                   (sha256 of the uploaded asset names)
+  - ldid-corresponding-source.tar.gz (tracked ldid sources + build script)
+  - THIRD-PARTY-LICENSES.tar.gz      (all license texts + notices + this file)
+
+The build writes dist/SHA256SUMS.txt using Python hashlib (sha256sum is not
+available on stock macOS). All remote URLs used by the build are HTTPS and
+all fetched binary artifacts are verified against recorded SHA-256 digests.
