@@ -221,7 +221,8 @@ enum FileSecurity {
     }
 
     static func sha256(of url: URL) -> String {
-        WhaleCore.sha256(ofFile: url.path)
+        let core = type(of: WhaleCore)
+        return core.sha256(ofFile: url.path)
     }
 
     static func availableBytes(at url: URL) -> Int64? {

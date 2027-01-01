@@ -291,6 +291,23 @@ python3 "$ROOT/Scripts/build_ldid.py" \
   --archs arm64
 require_file "$HELPER_OUT/ldid"
 
+# Host-native ldid runs on the macOS build machine to sign the payload; the
+# bundled device ldid above (built for iOS) stays inside WhaleCompat.app.
+log "building macOS host ldid for signing"
+HOST_LDID_DIR="$BUILD/host-ldid"
+mkdir -p "$HOST_LDID_DIR"
+HOST_MACOS_SDK="$(xcrun --sdk macosx --show-sdk-path)"
+HOST_LDID_EXTRA=()
+if [[ -f "$LDID_SOURCE/lookup2.c" ]]; then
+  xcrun --sdk macosx clang -isysroot "$HOST_MACOS_SDK" -O2 -c "$LDID_SOURCE/lookup2.c" -o "$HOST_LDID_DIR/lookup2.o"
+  HOST_LDID_EXTRA+=("$HOST_LDID_DIR/lookup2.o")
+fi
+xcrun --sdk macosx clang++ -isysroot "$HOST_MACOS_SDK" -O2 -std=c++17 \
+  -DLDID_NOSMIME -DLDID_NOPLIST -Dauto_ptr=unique_ptr "-I$LDID_SOURCE" \
+  "$LDID_SOURCE/ldid.cpp" "${HOST_LDID_EXTRA[@]+"${HOST_LDID_EXTRA[@]}"}" \
+  -framework CoreFoundation -o "$HOST_LDID_DIR/ldid"
+require_file "$HOST_LDID_DIR/ldid"
+
 # 6. Builtin WhaleSim plugin --------------------------------------------------
 WHALESIM_DIR="$ROOT/Sources/Plugins/WhaleSim"
 WHALESIM_SRC="$WHALESIM_DIR/WhaleSim.m"
@@ -426,7 +443,7 @@ log "signing and packaging $TIPA"
 python3 "$ROOT/Scripts/package_tipas.py" \
   --app-bundle "$STAGE" \
   --output "$TIPA" \
-  --ldid "$HELPER_OUT/ldid" \
+  --ldid "$BUILD/host-ldid/ldid" \
   --version "$VERSION" \
   --build "$BUILD_NUMBER" \
   --json
@@ -451,10 +468,13 @@ try:
 except FileNotFoundError:
     pass
 if not xml:
-    ldid = Path("build/helpers/ldid")
+    ldid = Path("build/host-ldid/ldid")
     if ldid.exists():
-        r = subprocess.run([str(ldid), "-e", str(binary)], capture_output=True)
-        xml = r.stdout or b""
+        try:
+            r = subprocess.run([str(ldid), "-e", str(binary)], capture_output=True, check=False)
+            xml = r.stdout or b""
+        except OSError:
+            pass
 if not xml:
     print("[build] WARNING: could not read embedded entitlements for verification")
     sys.exit(0)
