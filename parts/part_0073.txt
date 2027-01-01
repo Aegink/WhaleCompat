@@ -1,0 +1,33 @@
+        else { out.push_back(char(0xF0|(cp>>18))); out.push_back(char(0x80|((cp>>12)&0x3F))); out.push_back(char(0x80|((cp>>6)&0x3F))); out.push_back(char(0x80|(cp&0x3F))); }
+    }
+
+    optional<Json> decode(uint64_t idx, int depth){
+        if(idx>=numObjects || depth>256) return std::nullopt;
+        if(state[idx]==2) return memo[idx];
+        if(state[idx]==1) return std::nullopt; // cycle
+        if(--visitedBudget==0) return std::nullopt;
+        size_t pos=offsets[idx];
+        if(pos>=objEnd) return std::nullopt;
+        uint8_t marker=b[pos++];
+        uint8_t type=marker>>4, info=marker&0xF;
+        state[idx]=1;
+        Json result;
+        if(type==0x0){
+            if(info==0x8) result=Json(false);
+            else if(info==0x9) result=Json(true);
+            else result=Json(nullptr);
+        } else if(type==0x1){
+            if(info>3) return std::nullopt;
+            size_t sz=size_t(1)<<info;
+            if(pos+sz>objEnd) return std::nullopt;
+            int64_t v=(int64_t)beUInt(pos,sz);
+            if(sz<8 && (v & (int64_t(1)<<(sz*8-1)))) v |= -((int64_t(1))<<(sz*8)); // sign extend
+            result=Json(v); pos+=sz;
+        } else if(type==0x2){
+            if(info==2 && pos+4<=objEnd){
+                uint32_t u=(uint32_t)beUInt(pos,4); float f; std::memcpy(&f,&u,4);
+                if(!std::isfinite(f)) return std::nullopt;
+                result=Json((double)f); pos+=4;
+            } else if(info==3 && pos+8<=objEnd){
+                uint64_t u=beUInt(pos,8); double d; std::memcpy(&d,&u,8);
+                if(!std::isfinite(d)) return std::nullopt;

@@ -1,0 +1,30 @@
+bool entitlement_should_strip(const string& key, const Json& value);
+
+// Remove forbidden entitlement keys.  This function never adds no-sandbox,
+// persona-mgmt or platform-application, and preserves normal App Store
+// capabilities such as application-groups, keychain-access-groups,
+// aps-environment and com.apple.developer.*.
+//
+// The returned vector contains the sorted, de-duplicated bare key names that
+// were removed (no " (forbidden)" suffix).  EntitlementOptions is retained for
+// source compatibility; the dangerous denylist is unconditional regardless
+// of its toggles.
+vector<string> clean_entitlements(Json& ent,const EntitlementOptions& opt);
+
+// Detect a DER-encoded entitlements slot (LC_CODE_SIGNATURE slot type 7,
+// optionally magic 0xfade7171/0xfade7172).  The built-in re-signer never
+// copies old superblob slots, but callers use this to distinguish a
+// DER-only binary whose XML cannot be cleaned from a binary with no
+// entitlements at all.
+bool has_der_entitlements_slot(const vector<uint8_t>& macho);
+
+// Extract the XML entitlement slot from an embedded signature.  Returns
+// empty string when absent, DER-only, or malformed.
+string extract_entitlements_xml(const vector<uint8_t>& macho);
+string extract_entitlements_xml_file(const string& path);
+
+// Sign a thin Mach-O in place.  When ldidPath is non-empty and executable,
+// external ldid is used first; the built-in signer is the fallback.
+SignResult sign_macho_file(const string& path,
+                           const string& entitlementsXml = "",
+                           const string& identifier = "",

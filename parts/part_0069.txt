@@ -1,0 +1,29 @@
+            p=next;
+            if(p+1>=s.size()) return false;
+            if(s.compare(p,2,"</")==0){
+                size_t e=s.find('>',p); if(e==string::npos) return false;
+                string close=trim(s.substr(p+2,e-p-2));
+                p=e+1;
+                return close==n.name;
+            }
+            XNode c;
+            if(!open_tag(c)) return false;
+            if(c.attrs.count("/") && c.attrs["/"]=="1"){ n.children.push_back(std::move(c)); continue; }
+            if(!parse_children(c)) return false;
+            n.children.push_back(std::move(c));
+        }
+        return false;
+    }
+    bool open_tag(XNode& n){
+        if(p>=s.size()||s[p]!='<') return false;
+        p++; // '<'
+        size_t e=s.find('>',p); if(e==string::npos)return false;
+        string t=s.substr(p,e-p); p=e+1;
+        if(!t.empty()&&t.back()=='/'){t.pop_back(); n.attrs["/"]="1";}
+        size_t sp=t.find_first_of(" \t\r\n");
+        n.name=trim(t.substr(0,sp));
+        if(n.name.empty() || n.name[0]=='!' || n.name[0]=='?') return false;
+        string attrs=sp==string::npos?"":t.substr(sp+1);
+        size_t q=0; while(q<attrs.size()){ while(q<attrs.size()&&isspace((unsigned char)attrs[q]))q++; if(q>=attrs.size())break; size_t a=attrs.find('=',q); if(a==string::npos)break; string k=trim(attrs.substr(q,a-q)); q=a+1; while(q<attrs.size()&&isspace((unsigned char)attrs[q]))q++; if(q>=attrs.size()||attrs[q]!='"')break; q++; size_t b=attrs.find('"',q); if(b==string::npos)break; n.attrs[k]=unesc(attrs.substr(q,b-q)); q=b+1; }
+        return true;
+    }

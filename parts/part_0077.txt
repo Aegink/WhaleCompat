@@ -1,0 +1,19 @@
+    string out=\"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n\";
+    write_node(out,root,"",0); out+="</plist>\n"; return out;
+}
+Result Plist::write_file(const string& path) const { return wc::write_file(path,to_xml()); }
+const Json& Plist::get(const string& key) const { static Json n; return root.has(key)?root.at(key):n; }
+Json& Plist::get_or_create(const string& key){ if(!root.is_object()) root=Json::object(); return root.at(key); }
+
+void emit(ProgressFn& fn,const string& type,const string& stage,int percent,const string& message,int code){ if(fn) fn({type,stage,percent,message,code}); }
+void emit(const ProgressFn& fn,const string& type,const string& stage,int percent,const string& message,int code){ if(fn) fn({type,stage,percent,message,code}); }
+
+ProcResult run_process(const vector<string>& args,const map<string,string>& env,const string& cwd,const ProgressFn& progress,const volatile bool* cancel,int timeout) {
+    ProcResult r; if(args.empty()){r.exit_code=-1;r.err="empty command";return r;}
+    map<string,string> fullEnv;
+    for(char** e=environ;e&&*e;e++){ string kv=*e; auto p=kv.find('='); if(p!=string::npos) fullEnv[kv.substr(0,p)]=kv.substr(p+1); }
+    for(auto&[k,v]:env) fullEnv[k]=v;
+    int outp[2], errp[2]; if(pipe(outp)||pipe(errp)){r.err="pipe failed";return r;}
+    pid_t pid=-1;
+#if defined(__APPLE__)
+    posix_spawn_file_actions_t actions; posix_spawn_file_actions_init(&actions);

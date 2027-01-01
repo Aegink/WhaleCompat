@@ -1,0 +1,20 @@
+                unsigned u=(unsigned)strtoul(s.substr(p,4).c_str(),nullptr,16);
+                p+=4;
+                if(u>=0xD800&&u<=0xDBFF&&p+6<=s.size()&&s[p]=='\\'&&s[p+1]=='u'){ unsigned l=(unsigned)strtoul(s.substr(p+2,4).c_str(),nullptr,16); p+=6; u=0x10000+((u-0xD800)<<10)+(l-0xDC00);} 
+                char buf[5]; int n=0; if(u<0x80) buf[n++]=u; else if(u<0x800){buf[n++]=0xC0|(u>>6);buf[n++]=0x80|(u&63);} else if(u<0x10000){buf[n++]=0xE0|(u>>12);buf[n++]=0x80|((u>>6)&63);buf[n++]=0x80|(u&63);} else {buf[n++]=0xF0|(u>>18);buf[n++]=0x80|((u>>12)&63);buf[n++]=0x80|((u>>6)&63);buf[n++]=0x80|(u&63);} out.append(buf,n); break;}
+                default: out+=e;
+            }} else out+=c;
+        }
+        return fail("unterminated string");
+    }
+    bool number(Json& out){
+        size_t q=p; if(s[p]=='-') ++p; while(p<s.size()&&(isdigit((unsigned char)s[p])||s[p]=='.'||s[p]=='e'||s[p]=='E'||s[p]=='+'||s[p]=='-')) ++p;
+        if(p==q) return fail("bad number");
+        string t=s.substr(q,p-q); char* end=nullptr; double v=strtod(t.c_str(),&end); if(end==t.c_str()) return fail("bad number"); out=v; return true;
+    }
+    bool object(Json& out){
+        out=Json::object(); ++p; ws(); if(p<s.size()&&s[p]=='}'){++p;return true;}
+        while(true){
+            ws(); string k; if(!string_(k)) return false; ws(); if(p>=s.size()||s[p++]!=':') return fail("expected colon");
+            Json v; if(!value(v)) return false; out.obj[k]=std::move(v); ws();
+            if(p>=s.size()) return fail("unterminated object");

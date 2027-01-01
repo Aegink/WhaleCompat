@@ -1,0 +1,42 @@
+//
+//  WCCommandFilter.h
+//  WhaleCompat
+//
+//  Compile-time/host-testable argv allowlist for the install-helper wrapper.
+//
+//  This header is intentionally C-only (no Foundation/Objective-C) so it can be
+//  included directly by WCInstallHelperExtra.m and compiled with the system
+//  cc/clang on Linux for table-driven security tests.
+//
+//  All values returned by wc_helper_filter_argv() are suggested process exit
+//  codes.  Zero means allow; WC_COMMAND_FILTER_REJECTED (204) means reject.
+//
+
+#ifndef WC_COMMAND_FILTER_H
+#define WC_COMMAND_FILTER_H
+
+#include <stddef.h>
+#include <string.h>
+
+#define WC_COMMAND_FILTER_REJECTED 204
+#define WC_COMMAND_FILTER_MAX_PATH_LENGTH 1024
+#define WC_COMMAND_FILTER_MAX_BUNDLE_ID_LENGTH 255
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// Commands intentionally blocked by the WhaleCompat wrapper.  The pinned
+// TrollStore 2.1.1 RootHelper also implements these official branches:
+//
+//   uninstall, uninstall-path, refresh, refresh-all, url-scheme, reboot,
+//   enable-jit, modify-registration, transfer-apps, install-trollstore,
+//   uninstall-trollstore, install-ldid, install-persistence-helper,
+//   uninstall-persistence-helper, register-user-persistence-helper,
+//   check-dev-mode, arm-dev-mode
+//
+// The wrapper has no default fallthrough to trollstore_root_main().  In
+// particular, uninstall/uninstall-path and persistence-helper commands are
+// blocked because they can delete application/shared containers or change the
+// persistence installation.
+static inline int wc_helper_filter_reject(char *errbuf, size_t errlen,

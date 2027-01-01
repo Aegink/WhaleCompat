@@ -1,0 +1,49 @@
+    if (argc <= 0 || argv == NULL || argv[0] == NULL) {
+        return wc_helper_filter_reject(errbuf, errlen,
+                                      "missing helper argv");
+    }
+    if (argc < 2 || argv[1] == NULL) {
+        return wc_helper_filter_reject(errbuf, errlen,
+                                      "missing helper subcommand");
+    }
+
+    command = argv[1];
+
+    if (strcmp(command, "version") == 0) {
+        if (argc != 2) {
+            return wc_helper_filter_reject(errbuf, errlen,
+                                          "version accepts no arguments");
+        }
+        return 0;
+    }
+
+    if (strcmp(command, "selftest") == 0) {
+        if (argc != 2) {
+            return wc_helper_filter_reject(errbuf, errlen,
+                                          "selftest accepts no arguments");
+        }
+        return 0;
+    }
+
+    if (strcmp(command, "list-installed") == 0) {
+        if (argc != 2) {
+            return wc_helper_filter_reject(errbuf, errlen,
+                                          "list-installed accepts no arguments");
+        }
+        return 0;
+    }
+
+    if (strcmp(command, "extract") == 0) {
+        const char *bundleId;
+        const char *outputPath;
+
+        if (argc != 4) {
+            return wc_helper_filter_reject(errbuf, errlen,
+                                          "extract requires bundleId and absolute .ipa output path");
+        }
+
+        bundleId = argv[2];
+        outputPath = argv[3];
+
+        if (!wc_helper_filter_is_valid_bundle_id(bundleId)) {
+            return wc_helper_filter_reject(errbuf, errlen,
