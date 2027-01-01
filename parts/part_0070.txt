@@ -1,0 +1,20 @@
+    static string unesc(string x){ string o; for(size_t i=0;i<x.size();i++){if(x[i]=='&'&&i+1<x.size()){if(x.compare(i+1,3,"amp")==0){o+='&';i+=4;}else if(x.compare(i+1,3,"lt")==0){o+='<';i+=3;}else if(x.compare(i+1,3,"gt")==0){o+='>';i+=3;}else if(x.compare(i+1,5,"quot")==0){o+='"';i+=5;}else if(x.compare(i+1,4,"apos")==0){o+='\'';i+=4;}else o+=x[i];}else o+=x[i];} return o; }
+};
+Json node_json(const XNode& n) {
+    if(n.name=="plist" && !n.children.empty()) return node_json(n.children[0]);
+    if(n.name=="dict"){ Json o=Json::object(); for(size_t i=0;i+1<n.children.size();i+=2){ string k=n.children[i].text; o.set(k,node_json(n.children[i+1])); } return o; }
+    if(n.name=="array"){ Json a=Json::array(); for(auto& c:n.children) a.push(node_json(c)); return a; }
+    if(n.name=="true") return true;
+    if(n.name=="false") return false;
+    if(n.name=="integer") return Json(static_cast<int64_t>(strtoll(n.text.c_str(),nullptr,10)));
+    if(n.name=="real") return Json(strtod(n.text.c_str(),nullptr));
+    if(n.name=="string") return Json(n.text);
+    if(n.name=="data") return Json(n.text);
+    if(n.name=="date") return Json(n.text);
+    return Json(n.text);
+}
+void xml_escape(string& out,const string& s){ for(char c:s){ if(c=='&')out+="&amp;"; else if(c=='<')out+="&lt;"; else if(c=='>')out+="&gt;"; else if(c=='"')out+="&quot;"; else out+=c; } }
+void write_node(string& out,const Json& j,const string& tag,int depth) {
+    string pad(depth,'\t');
+    switch(j.type){
+      case Json::Object:

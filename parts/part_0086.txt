@@ -1,0 +1,43 @@
+        do {
+            let data = try Data(contentsOf: fileURL)
+            entries = try decoder.decode([HistoryEntry].self, from: data)
+            return entries
+        } catch {
+            let backup = fileURL.deletingLastPathComponent()
+                .appendingPathComponent("history.corrupt-\(Int(Date().timeIntervalSince1970)).json")
+            try? FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? FileManager.default.moveItem(at: fileURL, to: backup)
+            entries = []
+            return []
+        }
+    }
+
+    public func upsert(_ entry: HistoryEntry) {
+        lock.lock()
+        defer { lock.unlock() }
+        if let index = entries.firstIndex(where: { $0.id == entry.id }) {
+            entries[index] = entry
+        } else {
+            entries.insert(entry, at: 0)
+        }
+        persistLocked()
+    }
+
+    public func delete(id: String) {
+        lock.lock()
+        defer { lock.unlock() }
+        entries.removeAll { $0.id == id }
+        persistLocked()
+    }
+
+    public func entries(filterBundleId bundleId: String? = nil, status: String? = nil) -> [HistoryEntry] {
+        lock.lock()
+        defer { lock.unlock() }
+        return entries.filter { item in
+            let bundleOK = bundleId == nil || bundleId?.isEmpty == true || item.bundleId == bundleId
+            let statusOK = status == nil || status?.isEmpty == true ||
+                item.status.uppercased() == status?.uppercased()
+            return bundleOK && statusOK
+        }
+    }
+

@@ -1,0 +1,40 @@
+                                          "invalid extract bundle identifier");
+        }
+        if (!wc_helper_filter_is_valid_ipa_path(outputPath)) {
+            return wc_helper_filter_reject(errbuf, errlen,
+                                          "invalid extract output path");
+        }
+        return 0;
+    }
+
+    if (strcmp(command, "install") == 0) {
+        const char *ipaPath;
+        int i;
+        int seenForce = 0;
+        int seenInstalld = 0;
+        int seenCustom = 0;
+        int seenSkipUICache = 0;
+        int methodCount = 0;
+
+        // The actual App constructor emits at most:
+        // install [force] [custom|installd] [skip-uicache] <path>
+        // The wider upper bound leaves room for a documented future token
+        // while still rejecting every unknown/duplicate option below.
+        if (argc < 3 || argc > 7) {
+            return wc_helper_filter_reject(errbuf, errlen,
+                                          "invalid install argument count");
+        }
+
+        ipaPath = argv[argc - 1];
+        if (!wc_helper_filter_is_valid_ipa_path(ipaPath)) {
+            return wc_helper_filter_reject(errbuf, errlen,
+                                          "install requires an absolute .ipa path as its final argument");
+        }
+
+        // argv[1] is "install"; every token before the final IPA path is an
+        // option.
+        for (i = 2; i < argc - 1; ++i) {
+            const char *token = argv[i];
+
+            if (token == NULL) {
+                return wc_helper_filter_reject(errbuf, errlen,

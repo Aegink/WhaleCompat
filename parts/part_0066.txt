@@ -1,0 +1,23 @@
+            if(s[p]==','){++p;continue;} if(s[p]=='}'){++p;return true;} return fail("expected comma");
+        }
+    }
+    bool array(Json& out){
+        out=Json::array(); ++p; ws(); if(p<s.size()&&s[p]==']'){++p;return true;}
+        while(true){ Json v; if(!value(v)) return false; out.arr.push_back(std::move(v)); ws(); if(p>=s.size()) return fail("unterminated array"); if(s[p]==','){++p;continue;} if(s[p]==']'){++p;return true;} return fail("expected comma"); }
+    }
+};
+void dump_string(string& out,const string& s){
+    out+='"'; for(unsigned char c:s){ switch(c){case '"':out+="\\\"";break;case '\\':out+="\\\\";break;case '\n':out+="\\n";break;case '\r':out+="\\r";break;case '\t':out+="\\t";break;default: if(c<0x20){char b[8];snprintf(b,sizeof(b),"\\u%04x",c);out+=b;} else out+=(char)c;} } out+='"';
+}
+void dump_json(string& out,const Json& j,int ind,int depth){
+    string pad(ind*depth,' '), pad2(ind*(depth+1),' ');
+    switch(j.type){
+      case Json::Null: out+="null"; break;
+      case Json::Bool: out+=j.b?"true":"false"; break;
+      case Json::Number: { std::ostringstream o; o<<std::setprecision(17)<<j.num; out+=o.str(); break; }
+      case Json::String: dump_string(out,j.str); break;
+      case Json::Array:
+        if(j.arr.empty()){out+="[]";break;} out+="[\n";
+        for(size_t i=0;i<j.arr.size();i++){out+=pad2;dump_json(out,j.arr[i],ind,depth+1);if(i+1<j.arr.size())out+=',';out+='\n';} out+=pad+']'; break;
+      case Json::Object:
+        if(j.obj.empty()){out+="{}";break;} out+="{\n"; size_t i=0;

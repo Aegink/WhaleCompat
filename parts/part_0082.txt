@@ -1,0 +1,20 @@
+                           const string& ldidPath = "");
+
+Result generate_code_resources(const string& app_root,string* out_path=nullptr);
+Result verify_code_resources(const string& app_root,Json* report=nullptr);
+
+struct ValidationReport {
+    bool passed=true;
+    int machoCount=0, signedCount=0;
+    vector<Json> checks;
+    vector<string> errors;
+    vector<string> warnings;
+    Json to_json() const;
+};
+ValidationReport validate_app_bundle(const string& app_root);
+ValidationReport validate_ipa_file(const string& ipa_path);
+
+// Find Payload/*.app in an extracted directory or an .app path.
+string find_app_bundle(const string& root);
+
+} // namespace wc

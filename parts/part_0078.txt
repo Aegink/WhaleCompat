@@ -1,0 +1,15 @@
+    posix_spawn_file_actions_adddup2(&actions,outp[1],1); posix_spawn_file_actions_adddup2(&actions,errp[1],2);
+    posix_spawn_file_actions_addclose(&actions,outp[0]); posix_spawn_file_actions_addclose(&actions,errp[0]);
+    vector<char*> argv; for(auto&a:args)argv.push_back(const_cast<char*>(a.c_str())); argv.push_back(nullptr);
+    vector<char*> ev; for(auto&[k,v]:fullEnv){string e=k+"="+v; ev.push_back(strdup(e.c_str()));} ev.push_back(nullptr);
+    if(posix_spawnp(&pid,args[0].c_str(),&actions,nullptr,argv.data(),ev.data())!=0){r.err="spawn failed";close(outp[0]);close(outp[1]);close(errp[0]);close(errp[1]);return r;}
+    for(auto* e:ev) free(e);
+#else
+    pid=fork(); if(pid==0){ dup2(outp[1],1); dup2(errp[1],2); close(outp[0]);close(outp[1]);close(errp[0]);close(errp[1]); if(!cwd.empty() && chdir(cwd.c_str())!=0) _exit(126); vector<char*> argv; for(auto&a:args)argv.push_back(const_cast<char*>(a.c_str())); argv.push_back(nullptr);
+        vector<string> es; for(auto&[k,v]:fullEnv) es.push_back(k+"="+v); vector<char*> ep; for(auto&s:es)ep.push_back(s.data()); ep.push_back(nullptr);
+        execvpe(args[0].c_str(),argv.data(),ep.data()); _exit(127);
+    }
+#endif
+    close(outp[1]); close(errp[1]);
+    fcntl(outp[0],F_SETFL,O_NONBLOCK); fcntl(errp[0],F_SETFL,O_NONBLOCK);
+    string lineOut, lineErr; time_t start=time(nullptr);

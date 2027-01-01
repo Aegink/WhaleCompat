@@ -1,0 +1,31 @@
+                result=Json(d); pos+=8;
+            } else return std::nullopt;
+        } else if(type==0x4 || type==0x5){
+            uint64_t len=0;
+            if(!lengthAt(pos,info,&len)) return std::nullopt;
+            if(len>objEnd-pos) return std::nullopt;
+            if(len>byteBudget) return std::nullopt;
+            byteBudget-=len;
+            string s((const char*)b.data()+pos,(size_t)len);
+            result=Json(s); pos+=(size_t)len;
+        } else if(type==0x6){
+            uint64_t chars=0;
+            if(!lengthAt(pos,info,&chars) || chars>byteBudget/2 || chars*2>objEnd-pos) return std::nullopt;
+            byteBudget-=chars*2;
+            string s; s.reserve((size_t)chars*2);
+            for(uint64_t i=0;i<chars;i++){
+                uint32_t u=(uint32_t)beUInt(pos+(size_t)i*2,2); 
+                if(u>=0xD800 && u<=0xDBFF && i+1<chars){
+                    uint32_t lo=(uint32_t)beUInt(pos+(size_t)(i+1)*2,2);
+                    if(lo>=0xDC00 && lo<=0xDFFF){ u=0x10000+((u-0xD800)<<10)+(lo-0xDC00); i++; }
+                    else u=0xFFFD;
+                } else if(u>=0xDC00 && u<=0xDFFF) u=0xFFFD;
+                appendUtf8(s,u);
+            }
+            result=Json(s); pos+=(size_t)chars*2;
+        } else if(type==0xA || type==0xB){
+            uint64_t count=0;
+            if(!lengthAt(pos,info,&count) || count>(objEnd-pos)/objRefSize) return std::nullopt;
+            result=Json::array();
+            for(uint64_t i=0;i<count;i++){
+                uint64_t ref=beUInt(pos+(size_t)i*objRefSize,objRefSize);
