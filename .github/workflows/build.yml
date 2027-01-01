@@ -1,0 +1,352 @@
+name: macOS Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      engine_version:
+        description: "Encore Engine Pack version (local embedded mode only; CI always skips bundling)"
+        required: false
+        default: "0.6.10"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Multiple shard PRs / consecutive main pushes should not queue dozens of
+  # macOS builds; only the newest run continues and publishes tipa-latest.
+  cancel-in-progress: true
+
+jobs:
+  source-check:
+    name: Lightweight source checks (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Every invocation is explicit `python3`; checked-out *.sh files have
+      # mode 100644 (no execute bit), so this job must never call ./script.sh.
+      - name: Generate Xcode project (check only)
+        run: python3 Scripts/generate_xcodeproj.py --check
+
+      - name: Integration verification
+        run: python3 Tests/integration/verify_project.py
+
+      - name: App source static checks
+        run: python3 Sources/App/tools/check_sources.py
+
+  build-tipa:
+    name: Test, build and publish WhaleCompat.tipa
+    # PRs only run the fast Linux source-check job; the full macOS build and
+    # Release publishing happen on main pushes / tags / manual dispatch.
+    if: ${{ github.event_name != 'pull_request' }}
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Make shell scripts executable
+        run: |
+          set -euo pipefail
+          find Scripts Tests -name '*.sh' -exec chmod +x {} +
+
+      - name: Select Xcode 16.4 (or newest non-beta)
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          import glob, os, re
+          apps = glob.glob('/Applications/Xcode_*.app')
+          def version(p):
+              m = re.search(r'Xcode_(\d+(?:\.\d+)*)', os.path.basename(p))
+              return tuple(int(x) for x in m.group(1).split('.')) if m else (0,)
+          nonbeta = [p for p in apps if 'beta' not in os.path.basename(p).lower()]
+          preferred = [p for p in nonbeta if os.path.basename(p).startswith('Xcode_16.4')]
+          chosen = (preferred or sorted(nonbeta, key=version, reverse=True) or apps)
+          if not chosen:
+              raise SystemExit('no Xcode_*.app found')
+          print(f'DEVELOPER_DIR={chosen[0]}/Contents/Developer')
+          PY
+          echo "$DEVELOPER_DIR/usr/bin" >> "$GITHUB_PATH"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-path
+          python3 --version
+
+      - name: Generate app icon
+        run: python3 Scripts/generate_appicon.py
+
+      - name: Install header-only Homebrew dependencies
+        run: |
+          set -euo pipefail
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          for pkg in openssl@3 libarchive pkg-config; do
+            if brew list "$pkg" >/dev/null 2>&1; then
+              echo "$pkg already installed"
+            else
+              brew install "$pkg"
+            fi
+          done
+          OPENSSL_PREFIX="$(brew --prefix openssl@3)"
+          LIBARCHIVE_PREFIX="$(brew --prefix libarchive)"
+          {
+            echo "PKG_CONFIG_PATH=$OPENSSL_PREFIX/lib/pkgconfig:$LIBARCHIVE_PREFIX/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+            echo "CPPFLAGS=-I$OPENSSL_PREFIX/include -I$LIBARCHIVE_PREFIX/include ${CPPFLAGS:-}"
+            echo "CFLAGS=-I$OPENSSL_PREFIX/include -I$LIBARCHIVE_PREFIX/include ${CFLAGS:-}"
+          } >> "$GITHUB_ENV"
+          # Deliberately do NOT export LDFLAGS / -L Homebrew lib dirs: the iOS
+          # install-helper links the vendored ChOma static libcrypto.a and the
+          # SDK libarchive.tbd, never macOS dylibs.
+          echo "openssl include: $OPENSSL_PREFIX/include"
+          echo "libarchive include: $LIBARCHIVE_PREFIX/include"
+
+      - name: Static checks and host tests
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/wc-logs
+          {
+            python3 Scripts/generate_xcodeproj.py --check
+            python3 Tests/integration/verify_project.py
+            make test
+            make test-security
+          } 2>&1 | tee /tmp/wc-logs/test.log
+
+      - name: Cache pinned dependencies
+        uses: actions/cache@v4
+        with:
+          path: Vendor
+          key: whalecompat-vendor-${{ hashFiles('Vendor/UPSTREAM-PINS.json') }}
+          restore-keys: |
+            whalecompat-vendor-
+
+      - name: Fetch pinned dependencies
+        run: python3 Scripts/fetch_deps.py
+
+      - name: Build WhaleCompat (no bundled engine)
+        env:
+          ENGINE_VERSION: ${{ inputs.engine_version || '0.6.10' }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/wc-logs
+          bash Scripts/build.sh --release --no-bundled-engine \
+            --engine-version "$ENGINE_VERSION" 2>&1 | tee /tmp/wc-logs/build.log
+
+      - name: Verify packaged tipa, checksums and compliance assets
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, pathlib, tarfile, zipfile
+          root = pathlib.Path(".")
+          dist = root / "dist"
+          tips = sorted(dist.glob("*.tipa"))
+          assert tips, "no .tipa produced"
+          expected_tipas = [
+              "WhaleCompat.tipa",
+              "WhaleCompat-latest.tipa",
+              "WhaleCompat-1.0.0.tipa",
+          ]
+          for name in expected_tipas:
+              assert (dist / name).is_file(), f"missing {name}"
+          # Byte-identical aliases.
+          canonical = (dist / "WhaleCompat.tipa").read_bytes()
+          for name in ("WhaleCompat-latest.tipa", "WhaleCompat-1.0.0.tipa"):
+              assert (dist / name).read_bytes() == canonical, f"{name} not identical"
+          for tipa in tips:
+              with zipfile.ZipFile(tipa) as zf:
+                  bad = zf.testzip()
+                  assert bad is None, f"corrupt member {bad} in {tipa}"
+                  names = zf.namelist()
+                  assert any(n.startswith("Payload/WhaleCompat.app/") for n in names)
+                  for required in (
+                      "Payload/WhaleCompat.app/Resources/Licenses/GPL-3.0.txt",
+                      "Payload/WhaleCompat.app/Resources/Licenses/AGPL-3.0-ldid-COPYING.txt",
+                      "Payload/WhaleCompat.app/Resources/Licenses/THIRD-PARTY-SOURCE.txt",
+                      "Payload/WhaleCompat.app/Resources/Licenses/THIRD_PARTY_NOTICES.md",
+                      "Payload/WhaleCompat.app/Resources/Licenses/THIRD-PARTY-NOTICES.md",
+                      "Payload/WhaleCompat.app/ldid-COPYING.txt",
+                      "Payload/WhaleCompat.app/ldid-SOURCE-INFO.txt",
+                  ):
+                      assert required in names, f"{tipa} missing {required}"
+              print(f"{tipa.name}: {tipa.stat().st_size} bytes, zip OK")
+
+          # Every SHA256SUMS line must be "<sha256>  <filename>", reference an
+          # existing dist file, and match. SHA256SUMS.txt must not list itself.
+          sums = (dist / "SHA256SUMS.txt").read_text(encoding="utf-8")
+          print(sums)
+          listed = []
+          for line in sums.splitlines():
+              if not line.strip():
+                  continue
+              digest, name = line.split("  ", 1)
+              assert len(digest) == 64 and all(c in "0123456789abcdef" for c in digest), \
+                  f"bad sha256 format: {line!r}"
+              assert name != "SHA256SUMS.txt", "SHA256SUMS.txt must not hash itself"
+              p = dist / name
+              assert p.is_file(), f"SHA256SUMS references missing {name}"
+              actual = hashlib.sha256(p.read_bytes()).hexdigest()
+              assert actual == digest, f"hash mismatch for {name}"
+              listed.append(name)
+          for name in expected_tipas:
+              assert name in listed, f"{name} absent from SHA256SUMS.txt"
+
+          # ldid corresponding-source archive must be a non-empty tar.gz with
+          # the complete pinned source tree and its COPYING.
+          ldid_tar = dist / "ldid-corresponding-source.tar.gz"
+          assert ldid_tar.is_file() and ldid_tar.stat().st_size > 1000, "ldid source tar missing/empty"
+          with tarfile.open(ldid_tar, "r:gz") as tf:
+              members = tf.getnames()
+              joined = "\n".join(members)
+              for needle in (
+                  "ldid-a23f0faadd29ec00a6b7fb2498c3d15af15a7100/ldid.cpp",
+                  "ldid-a23f0faadd29ec00a6b7fb2498c3d15af15a7100/ldid.hpp",
+                  "ldid-a23f0faadd29ec00a6b7fb2498c3d15af15a7100/lookup2.c",
+                  "ldid-a23f0faadd29ec00a6b7fb2498c3d15af15a7100/COPYING",
+                  "Scripts/build_ldid.py",
+              ):
+                  assert any(m.endswith(needle) for m in members), \
+                      f"ldid tar missing {needle}"
+              print(f"ldid source tar: {len(members)} entries, key files present")
+
+          # Root-level compliance assets uploaded alongside the Release.
+          for rel in (
+              "THIRD_PARTY_NOTICES.md",
+              "THIRD-PARTY-SOURCE.txt",
+              "Licenses/GPL-3.0.txt",
+              "Licenses/AGPL-3.0-ldid-COPYING.txt",
+          ):
+              assert (root / rel).is_file(), f"root compliance asset missing: {rel}"
+          print("all compliance assets present")
+          PY
+
+      - name: Generate release notes
+        if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
+        run: python3 Scripts/make_release_notes.py
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: WhaleCompat-tipa
+          path: |
+            dist/WhaleCompat.tipa
+            dist/WhaleCompat-latest.tipa
+            dist/WhaleCompat-1.0.0.tipa
+            dist/SHA256SUMS.txt
+            dist/ldid-corresponding-source.tar.gz
+            dist/THIRD-PARTY-LICENSES.tar.gz
+            dist/THIRD-PARTY-SOURCE.txt
+            THIRD_PARTY_NOTICES.md
+            THIRD-PARTY-SOURCE.txt
+            Licenses/GPL-3.0.txt
+            Licenses/AGPL-3.0-ldid-COPYING.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish rolling tipa-latest release (main)
+        if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tipa-latest
+          name: WhaleCompat 最新自动构建
+          prerelease: false
+          make_latest: true
+          body_path: dist/release-notes.md
+          files: |
+            dist/WhaleCompat.tipa
+            dist/WhaleCompat-latest.tipa
+            dist/WhaleCompat-1.0.0.tipa
+            dist/SHA256SUMS.txt
+            dist/ldid-corresponding-source.tar.gz
+            dist/THIRD-PARTY-LICENSES.tar.gz
+            dist/THIRD-PARTY-SOURCE.txt
+            THIRD_PARTY_NOTICES.md
+            Licenses/GPL-3.0.txt
+            Licenses/AGPL-3.0-ldid-COPYING.txt
+
+      - name: Publish tagged release
+        if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: WhaleCompat ${{ github.ref_name }}
+          prerelease: false
+          generate_release_notes: true
+          body_path: dist/release-notes.md
+          files: |
+            dist/WhaleCompat.tipa
+            dist/WhaleCompat-latest.tipa
+            dist/WhaleCompat-1.0.0.tipa
+            dist/SHA256SUMS.txt
+            dist/ldid-corresponding-source.tar.gz
+            dist/THIRD-PARTY-LICENSES.tar.gz
+            THIRD_PARTY_NOTICES.md
+            Licenses/GPL-3.0.txt
+            Licenses/AGPL-3.0-ldid-COPYING.txt
+
+      - name: Push redacted failure logs to public ci-logs branch
+        if: failure()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/ci-log-upload
+          python3 - <<'PY'
+          import pathlib, re, glob
+          logdir = pathlib.Path("/tmp/wc-logs")
+          out = pathlib.Path("/tmp/ci-log-upload")
+          out.mkdir(parents=True, exist_ok=True)
+          parts = []
+          for p in sorted(logdir.glob("*.log")):
+              parts.append(f"\n===== {p.name} (tail 300) =====\n")
+              lines = p.read_text(errors="replace").splitlines()
+              parts.append("\n".join(lines[-300:]))
+          text = "\n".join(parts)
+          patterns = [
+              (re.compile(r"gh[pousr]_[A-Za-z0-9_]{20,}"), "[REDACTED-TOKEN]"),
+              (re.compile(r"github_pat_[A-Za-z0-9_]{20,}"), "[REDACTED-TOKEN]"),
+              (re.compile(r"(?i)(token|password|secret|authorization)\s*[=:]\s*[A-Za-z0-9_./=-]{12,}"),
+               r"\1=[REDACTED]"),
+              (re.compile(r"(?i)bearer\s+[A-Za-z0-9_./=-]{12,}"), "Bearer [REDACTED]"),
+          ]
+          for rx, rep in patterns:
+              text = rx.sub(rep, text)
+          run_id = "${{ github.run_id }}"
+          job = "${{ github.job }}"
+          fname = f"{run_id}-{job}.log"
+          (out / fname).write_text(text, encoding="utf-8")
+          print("wrote", out / fname)
+          PY
+
+          WORK=/tmp/ci-logs-repo
+          rm -rf "$WORK"
+          if git clone --depth 1 --branch ci-logs \
+              "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git" \
+              "$WORK" 2>/dev/null; then
+            :
+          else
+            mkdir -p "$WORK"
+            git -C "$WORK" init -q
+            git -C "$WORK" remote add origin \
+              "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git"
+            git -C "$WORK" checkout -q -b ci-logs
+          fi
+          cp /tmp/ci-log-upload/*.log "$WORK"/
+          git -C "$WORK" config user.name "github-actions[bot]"
+          git -C "$WORK" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$WORK" add -A
+          if git -C "$WORK" diff --cached --quiet; then
+            echo "no new log changes"
+          else
+            git -C "$WORK" commit -m "CI logs for ${{ github.run_id }} (${{ github.ref }})"
+            git -C "$WORK" push origin ci-logs
+          fi
