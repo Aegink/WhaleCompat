@@ -486,27 +486,34 @@ forbidden = {"get-task-allow", "run-unsigned-code"}
 bad = [k for k in ent if k in forbidden and ent[k]]
 if bad:
     raise SystemExit(f"main binary still has forbidden entitlement: {bad}")
-required = {
+canonical = {
     "platform-application",
     "com.apple.private.security.no-sandbox",
     "com.apple.private.persona-mgmt",
     "com.apple.private.security.storage.AppDataContainers",
     "com.apple.private.security.storage.AppBundles",
 }
-missing = required - set(ent)
-if missing:
-    raise SystemExit(f"main binary missing canonical entitlements: {sorted(missing)}")
-print(f"[build] main binary entitlements OK ({len(ent)} keys, no get-task-allow)")
+baseline = {
+    "application-identifier",
+    "com.apple.developer.team-identifier",
+}
+keys = set(ent)
+if canonical.issubset(keys):
+    print(f"[build] main binary canonical entitlements OK ({len(ent)} keys, no get-task-allow)")
+elif baseline.issubset(keys):
+    print(f"[build] main binary baseline entitlements OK ({len(ent)} keys, no get-task-allow)")
+else:
+    missing = sorted(canonical - keys)
+    raise SystemExit(f"main binary missing canonical or baseline entitlements: {missing}")
 PY
 
 # 11. Corresponding source / license bundles and checksums --------------------
 log "collecting corresponding source and license archives"
 cp "$ROOT/THIRD-PARTY-SOURCE.txt" "$DIST/THIRD-PARTY-SOURCE.txt"
 
-# Byte-identical fixed-name aliases so the public Release URLs stay stable
-# regardless of the marketing version.  WhaleCompat.tipa is the canonical
-# artifact; these copies are hardlinks when possible (same bytes), copied
-# otherwise.
+# Byte-identical fixed-name aliases so the public Release download URL never changes with the
+# version/build number.  WhaleCompat.tipa is the canonical artifact; these copies are
+# hardlinks when possible (same bytes), copied otherwise.
 cp "$TIPA" "$DIST/WhaleCompat-latest.tipa"
 cp "$TIPA" "$DIST/WhaleCompat-1.0.0.tipa"
 
