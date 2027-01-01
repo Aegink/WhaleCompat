@@ -1,4 +1,4 @@
-name: Apply Bash Array Fix
+name: Restore BUILD_SOURCES exact
 on:
   push:
     branches:
@@ -13,31 +13,26 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Patch build.sh and push to main
+      - name: Restore and patch BUILD_SOURCES.json
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import subprocess
-          p = Path('Scripts/build.sh')
-          s = p.read_text()
-          old0 = '"${ENGINE_DIR_ARGS[@]}"'
-          new0 = '"${ENGINE_DIR_ARGS[@]+"${ENGINE_DIR_ARGS[@]}"}"'
-          assert s.count(old0) == 1
-          s = s.replace(old0, new0, 1)
-          old1 = '"${PATCH_ENT_ARGS[@]}"'
-          new1 = '"${PATCH_ENT_ARGS[@]+"${PATCH_ENT_ARGS[@]}"}"'
-          assert s.count(old1) == 1
-          s = s.replace(old1, new1, 1)
-          old2 = '"${INSTALL_ENT_ARGS[@]}"'
-          new2 = '"${INSTALL_ENT_ARGS[@]+"${INSTALL_ENT_ARGS[@]}"}"'
-          assert s.count(old2) == 1
-          s = s.replace(old2, new2, 1)
-          p.write_text(s)
+          sha = '25f87c63837e0399af8bab16ec03b60adf2e7b11'
+          rel = 'Sources/Patcher/BUILD_SOURCES.json'
+          orig = subprocess.check_output(['git', 'show', sha + ':' + rel]).decode()
+          old = '    "-Wno-missing-field-initializers"\n'
+          new = '    "-Wno-missing-field-initializers",\n    "-Wno-unused-function"\n'
+          assert orig.count(old) == 1
+          p = Path(rel)
+          p.write_text(orig.replace(old, new, 1))
           b = subprocess.check_output(['git', 'hash-object', str(p)], text=True).strip()
           print('computed blob:', b)
-          assert b == 'd8c6440a2394f54badab2369e9171335b0a3c69e', b
+          assert b == '14b84d81e3b60e7b391abcf315bb47b8d53ef299', b
           PY
+          if [ -f .ci-trigger ]; then git rm -q .ci-trigger; fi
+          git add Sources/Patcher/BUILD_SOURCES.json
           git config user.name "github-actions[bot]"
           git config user.email "github-actions@users.noreply.github.com"
-          git commit -am "Fix bash 3.2 empty array unbound variable in build.sh"
+          git commit -m "Restore BUILD_SOURCES.json with unused-function warning allowance"
           git push origin HEAD:main
