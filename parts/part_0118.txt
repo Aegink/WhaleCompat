@@ -1,0 +1,36 @@
+"$CXX" -std=c++17 -O2 -DWC_HOST_TESTS_ENABLED=1 -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable \
+    -I"$ROOT/Sources/CoreKit" \
+    "$ROOT/Sources/CoreKit"/wc_*.cpp \
+    "$SCRIPT_DIR/test_core.cpp" \
+    "${HOST_LIBS[@]}" -o "$BUILD/test_core"
+"$BUILD/test_core" "$FIX/Example" "$FIX/libInjected.dylib"
+
+echo "== WhaleSim pure-C parser tests =="
+"$CC" -std=c11 -Wall -Wextra \
+    -I"$ROOT/Sources/Plugins/WhaleSim" \
+    "$ROOT/Sources/Plugins/WhaleSim/WhaleSimConfig.c" \
+    "$SCRIPT_DIR/test_whalesim_config.c" \
+    -o "$BUILD/test_whalesim_config"
+"$BUILD/test_whalesim_config" "$ROOT/Sources/Plugins/WhaleSim/WhaleSimConfig.plist"
+
+echo "== CLI and cancellation test binaries =="
+"$CXX" -std=c++17 -O2 -DWC_HOST_TESTS_ENABLED=1 -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable \
+    -I"$ROOT/Sources/CoreKit" \
+    "$ROOT/Sources/CoreKit"/wc_*.cpp \
+    "$ROOT/Sources/CoreKit/cli/whale_core_cli.cpp" \
+    "${HOST_LIBS[@]}" -o "$BUILD/whale_core_cli"
+
+"$CXX" -std=c++17 -O2 -DWC_HOST_TESTS_ENABLED=1 -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable \
+    -I"$ROOT/Sources/CoreKit" \
+    "$ROOT/Sources/CoreKit"/wc_*.cpp \
+    "$SCRIPT_DIR/test_cancel.cpp" \
+    "${HOST_LIBS[@]}" -o "$BUILD/test_cancel"
+
+echo "== generate IPA/deb/zip fixtures =="
+rm -rf "$BUILD/src" "$BUILD/packages"
+python3 "$SCRIPT_DIR/make_fixtures.py" ipa \
+    --main "$FIX/Example" --plugin "$FIX/libInjected.dylib" \
+    --out "$BUILD/src"
+python3 "$SCRIPT_DIR/make_fixtures.py" deb \
+    --plugin "$FIX/libInjected.dylib" \
+    --out "$BUILD/packages/plugin.deb"

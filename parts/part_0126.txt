@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# CoreKit local security hardening tests.
+#
+# Builds the security test binary against the real CoreKit sources, generates
+# malicious ZIP/tar fixtures (path traversal, NUL names, symlink pivots,
+# setuid modes, hardlinks, oversized size fields, a decompression bomb) and a
+# cross-compiled arm64 Mach-O, then runs the C++ assertions.
+#
+# All build artifacts and temp extraction roots live under /tmp/wc-sec-corekit.
+# The repository is never modified and no git/network operation is performed.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Tests/security/corekit -> Tests/security -> Tests -> repo root
+ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
+WORK="${WC_SEC_WORK_DIR:-$(mktemp -d /tmp/wc-sec-corekit.XXXXXX)}"
+trap 'rm -rf "${WORK}"' EXIT
+FIX="$WORK/fixtures"
+mkdir -p "$FIX" "$WORK/run"
+
+CXX="${CXX:-c++}"
+if ! command -v "$CXX" >/dev/null 2>&1; then CXX=g++; fi
+LLVM_BIN="${LLVM17_BIN:-/home/user/toolchains/llvm17/bin}"
+
+echo "== toolchain =="
+"$CXX" --version | head -1
+
+# ---------------------------------------------------------------------------
+# Cross-compile a minimal arm64 Mach-O (no libc calls; no SDK headers needed).
+# ---------------------------------------------------------------------------
+MACHO="$WORK/Example"
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  printf 'int main(void){return 0;}\n' > "$WORK/hello.c"
+  xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=15.0 -fPIC -c "$WORK/hello.c" -o "$WORK/hello.o"
+  xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=15.0 "$WORK/hello.o" -o "$MACHO"

@@ -1,0 +1,49 @@
+        NSUInteger archOffset = sizeof(struct fat_header);
+        for (uint32_t i = 0; i < count && archOffset + sizeof(struct fat_arch) <= data.length; i++) {
+            uint32_t sliceOffset = WCReadUInt32(bytes + archOffset + 8, bigEndian);
+            uint32_t sliceSize = WCReadUInt32(bytes + archOffset + 12, bigEndian);
+            if (sliceOffset + sliceSize <= data.length &&
+                WCCryptidForThinSlice(bytes + sliceOffset, sliceSize) != 0) {
+                return YES;
+            }
+            archOffset += sizeof(struct fat_arch);
+        }
+        return NO;
+    }
+
+    return WCCryptidForThinSlice(bytes, data.length) != 0;
+}
+
+static uint32_t WCReadUInt32(const uint8_t *p, BOOL swap) {
+    uint32_t value;
+    memcpy(&value, p, sizeof(value));
+    return swap ? CFSwapInt32(value) : value;
+}
+
+static BOOL WCParseMachOSlice(NSData *data, NSUInteger offset, NSUInteger size,
+                              uint32_t *outMinOS) {
+    if (!data || size < sizeof(struct mach_header_64) || offset + size > data.length) {
+        return NO;
+    }
+
+    const uint8_t *base = (const uint8_t *)data.bytes + offset;
+    uint32_t magic = WCReadUInt32(base, NO);
+    BOOL is64 = NO;
+    BOOL swap = NO;
+
+    if (magic == MH_MAGIC) {
+        is64 = NO;
+    } else if (magic == MH_CIGAM) {
+        is64 = NO;
+        swap = YES;
+    } else if (magic == MH_MAGIC_64) {
+        is64 = YES;
+    } else if (magic == MH_CIGAM_64) {
+        is64 = YES;
+        swap = YES;
+    } else {
+        return NO;
+    }
+
+    uint32_t ncmds;
+    uint32_t sizeofcmds;

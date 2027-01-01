@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# End-to-end Linux test runner for CoreKit.
+#
+# It builds the C++17 core, C API/CLI, pure-C WhaleSim parser, real arm64
+# Mach-O fixtures with LLVM 17, generates IPA/deb/zip fixtures, and exercises
+# injection, signing, validation, deb extraction, zip-slip rejection,
+# hybrid helper execution, and cancellation.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+BUILD="${WC_BUILD_DIR:-/tmp/wc-corekit-tests}"
+FIX="$BUILD/fixtures"
+mkdir -p "$FIX"
+
+IS_DARWIN=0
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  IS_DARWIN=1
+fi
+
+# Host C/C++ toolchain.  On macOS use the Xcode clang; on Linux keep the
+# pinned LLVM 17 / g++ setup.
+if [[ "$IS_DARWIN" == "1" ]]; then
+  CXX="${CXX:-xcrun clang++}"
+  CC="${CC:-xcrun clang}"
+  HOST_LIBS=(-lz)
+else
+  CXX="${CXX:-g++}"
+  CC="${CC:-gcc}"
+  HOST_LIBS=(-lz -ldl)
+fi
+
+LLVM_BIN="${LLVM17_BIN:-/home/user/toolchains/llvm17/bin}"
+if [[ ! -x "$LLVM_BIN/clang" ]]; then
+  LLVM_BIN=""
+fi
+if [[ "$IS_DARWIN" != "1" && -n "$LLVM_BIN" ]]; then
+  CLANG="$LLVM_BIN/clang"
+  LLD="$LLVM_BIN/ld.lld"
+  OBJDUMP="$LLVM_BIN/llvm-objdump"
+  READOBJ="$LLVM_BIN/llvm-readobj"
+else
+  CLANG="clang"
+  LLD="ld.lld"
+  OBJDUMP="llvm-objdump"
+  READOBJ="llvm-readobj"
+fi
+
+# Cross iOS fixture helpers.  On Linux we use the pinned llvm-lld darwin
+# flavor; on macOS we link with the iPhoneOS SDK clang driver, which invokes
+# Apple's ld and accepts -miphoneos-version-min.
+ios_obj() {
+  # $1=src $2=out ; remaining args are extra compile flags
+  local src="$1" out="$2"; shift 2

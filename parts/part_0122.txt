@@ -1,0 +1,45 @@
+python3 - "$BUILD/out.ipa" "$BUILD/verify" <<'PY'
+import sys,zipfile,pathlib
+zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])
+PY
+
+# Header dump abstraction.  Linux uses the pinned LLVM objdump/readobj;
+# macOS uses Apple's otool/lipo (the Xcode toolchain does not ship llvm-objdump).
+macho_headers() {
+  local bin="$1"
+  if [[ "$IS_DARWIN" == "1" ]]; then
+    xcrun otool -l "$bin"
+  else
+    "$OBJDUMP" --macho --private-headers "$bin"
+  fi
+}
+
+check_loads() {
+    local bin="$1" expected_rpaths="$2"
+    local headers
+    headers="$(macho_headers "$bin")"
+    grep -q "LC_BUILD_VERSION" <<<"$headers"
+    grep -q "minos 15.0" <<<"$headers"
+    grep -q "LC_LOAD_DYLIB" <<<"$headers"
+    grep -q "LC_CODE_SIGNATURE" <<<"$headers"
+    local count
+    count="$(grep -c "cmd LC_RPATH" <<<"$headers" || true)"
+    [ "$count" -ge "$expected_rpaths" ] || {
+        echo "expected >=$expected_rpaths rpaths in $bin, got $count" >&2
+        exit 1
+    }
+}
+check_loads "$BUILD/verify/Payload/Example.app/Example" 1
+check_loads "$BUILD/verify/Payload/Example.app/PlugIns/Note.appex/Note" 2
+check_loads "$BUILD/verify/Payload/Example.app/Frameworks/Foo.framework/Foo" 1
+
+if [[ "$IS_DARWIN" == "1" ]]; then
+  archs="$(xcrun lipo -archs "$BUILD/verify/Payload/Example.app/Example")"
+  grep -q "arm64" <<<"$archs"
+  echo "otool/lipo Mach-O cross-check passed ($archs)"
+else
+  "$READOBJ" --file-headers "$BUILD/verify/Payload/Example.app/Example" | grep -q "arm64"
+  echo "LLVM objdump/readobj cross-check passed"
+fi
+
+echo "== plugin inspection and deb extraction =="

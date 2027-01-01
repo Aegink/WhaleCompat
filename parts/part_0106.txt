@@ -1,0 +1,39 @@
+                [lineBuffer replaceBytesInRange:NSMakeRange(0, found.location + 1)
+                                      withBytes:NULL
+                                         length:0];
+            }
+        }
+        if (data == nil) {
+            if (lineBuffer.length > 0) {
+                NSString *line = [[NSString alloc] initWithData:lineBuffer
+                                                        encoding:NSUTF8StringEncoding];
+                if (!line) {
+                    line = [[NSString alloc] initWithData:lineBuffer
+                                                encoding:NSISOLatin1StringEncoding];
+                }
+                if (line && onOutput) {
+                    dispatch_async(dispatch_get_main_queue(), ^{ onOutput(line); });
+                }
+            }
+            dispatch_semaphore_signal(doneSemaphore);
+        }
+    };
+
+    if (outPipeOK) {
+        dispatch_io_t io = dispatch_io_create(DISPATCH_IO_STREAM, outPipe[0], readerQueue, ^(int error) {
+            close(outPipe[0]);
+        });
+        dispatch_io_read(io, 0, SIZE_MAX, ^(bool done, dispatch_data_t data, int error) {
+            consume(stdoutData, stdoutLineBuffer, data, stdoutDone);
+            if (done) {
+                dispatch_io_close(io, DISPATCH_IO_STRICT);
+            }
+        });
+    } else {
+        dispatch_semaphore_signal(stdoutDone);
+    }
+
+    if (errPipeOK) {
+        dispatch_io_t io = dispatch_io_create(DISPATCH_IO_STREAM, errPipe[0], readerQueue, ^(int error) {
+            close(errPipe[0]);
+        });

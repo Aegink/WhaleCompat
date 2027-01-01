@@ -1,0 +1,39 @@
+    *out = (int)strtol(a, NULL, 10);
+    return 0;
+}
+
+int WhaleSimConfigParseXML(const char* xml, WhaleSimConfig* out) {
+    if (!out) return -1;
+    memset(out, 0, sizeof(*out));
+    if (!xml) return -1;
+
+    const char* p = after_key(xml, "Enabled");
+    if (p) { skip_ws(&p); out->enabled = parse_bool_value(p); }
+
+    p = after_key(xml, "Version");
+    if (p) parse_string_value(p, out->version, sizeof(out->version));
+
+    p = after_key(xml, "Build");
+    if (p) parse_string_value(p, out->build, sizeof(out->build));
+
+    p = after_key(xml, "Model");
+    if (p) parse_string_value(p, out->model, sizeof(out->model));
+
+    p = after_key(xml, "DeviceName");
+    if (p) parse_string_value(p, out->device_name, sizeof(out->device_name));
+
+    p = after_key(xml, "Idiom");
+    if (p) {
+        int v = 0;
+        if (parse_int_value(p, &v) == 0) { out->idiom = v; out->has_idiom = 1; }
+    }
+    return 0;
+}
+
+int WhaleSimConfigParseFile(const char* path, WhaleSimConfig* out) {
+    char* xml = read_file(path);
+    if (!xml) return -1;
+    int rc = WhaleSimConfigParseXML(xml, out);
+    free(xml);
+    return rc;
+}

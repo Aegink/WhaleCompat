@@ -1,0 +1,34 @@
+                                             spawnFailed:YES
+                                              spawnError:ENOENT];
+    }
+
+    NSMutableArray<NSString *> *argv = [NSMutableArray arrayWithObject:path];
+    if (arguments) [argv addObjectsFromArray:arguments];
+
+    char **argvC = calloc(argv.count + 1, sizeof(char *));
+    if (!argvC) {
+        return [[WCSubprocessResult alloc] initWithExitCode:-200
+                                                   stdout:@""
+                                                    stderr:@"out of memory"
+                                                 timedOut:NO
+                                             spawnFailed:YES
+                                              spawnError:ENOMEM];
+    }
+    for (NSUInteger i = 0; i < argv.count; i++) {
+        argvC[i] = strdup(argv[i].UTF8String ?: "");
+    }
+    argvC[argv.count] = NULL;
+
+    NSMutableDictionary<NSString *, NSString *> *env =
+        [NSProcessInfo.processInfo.environment mutableCopy] ?: [NSMutableDictionary dictionary];
+    if (environment) [env addEntriesFromDictionary:environment];
+
+    char **envpC = calloc(env.count + 1, sizeof(char *));
+    if (!envpC) {
+        for (NSUInteger i = 0; i < argv.count; i++) free(argvC[i]);
+        free(argvC);
+        return [[WCSubprocessResult alloc] initWithExitCode:-200
+                                                   stdout:@""
+                                                    stderr:@"out of memory"
+                                                 timedOut:NO
+                                             spawnFailed:YES
