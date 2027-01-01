@@ -1,0 +1,20 @@
+    string outDir = gRoot + "/sib-out";
+    mkdirs(outDir);
+    extract_zip(gRoot + "/out-sib.ipa", outDir);
+    string uapp = outDir + "/Payload/TestApp.app";
+    auto umb = Plist::parse_file(uapp + "/Info.plist");
+    auto ueb = Plist::parse_file(uapp + "/PlugIns/Ext.appex/Info.plist");
+    ck(umb && umb->root.getStr("CFBundleIdentifier") == "com.example.app.whale", "output main CFBundleIdentifier rewritten to .whale");
+    ck(ueb && ueb->root.getStr("CFBundleIdentifier") == "com.example.app.whale.shareext", "output ext CFBundleIdentifier rewritten to .whale.shareext");
+    auto men = Plist::parse_xml(extract_entitlements_xml_file(uapp + "/TestApp"));
+    auto een = Plist::parse_xml(extract_entitlements_xml_file(uapp + "/PlugIns/Ext.appex/TestExt"));
+    ck(men && men->root.is_object(), "main signed entitlement root is <dict> (not string)");
+    ck(een && een->root.is_object(), "ext signed entitlement root is <dict>");
+    if (men && men->root.is_object()) {
+        ck(men->root.getStr("application-identifier") == "TEAM1.com.example.app.whale", "main signed application-identifier updated to main .whale id");
+        ck(!men->root.has("get-task-allow") && !men->root.has("com.apple.private.security.no-sandbox") &&
+           !men->root.has("com.apple.private.persona-mgmt"), "all private/get-task-allow keys stripped from main");
+        ck(men->root.has("keychain-access-groups") && men->root.has("com.apple.developer.team-identifier"),
+           "legitimate keychain-access-groups and team-identifier preserved");
+    }
+    if (een && een->root.is_object()) {

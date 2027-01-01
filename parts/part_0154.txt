@@ -1,0 +1,53 @@
+    };
+			519412DDF6D2FD629E634C3A = {
+      isa = PBXBuildFile;
+      fileRef = 60A6CC7EEB1B9467EC5ABD74;
+    };
+			519C9D74361DEF2CBD15AC03 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.c.h;
+      name = WhaleCompat-Bridging-Header.h;
+      path = WhaleCompat-Bridging-Header.h;
+      sourceTree = "<group>";
+    };
+			553CDF28D24FD74F786DD20C = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.cpp.cpp;
+      name = wc_plugin.cpp;
+      path = wc_plugin.cpp;
+      sourceTree = "<group>";
+    };
+			564A0EBD33D8D4B92AD461E1 = {
+      isa = PBXGroup;
+      children = (
+        A9012353AFD6A66EB75D4BE2,
+        C3BBE33D2D6E650AB8728D33,
+        5151B46607EBC8890D8DFCC2,
+      );
+      path = "";
+      sourceTree = "<group>";
+    };
+			57CF4F2C2660F08C4BFB695F = {
+      isa = PBXBuildFile;
+      fileRef = BABCA73A574A71F7203C2A68;
+    };
+			58A6B4AA3A2B5EC6D321EDE5 = {
+      isa = PBXFileReference;
+      lastKnownFileType = sourcecode.swift;
+      name = PluginLibraryView.swift;
+      path = PluginLibraryView.swift;
+      sourceTree = "<group>";
+    };
+			58B923851A6DC2AF2479E88C = {
+      isa = XCBuildConfiguration;
+      buildSettings = {
+        ALWAYS_SEARCH_USER_PATHS = NO;
+        CLANG_ANALYZER_NONNULL = YES;
+        CLANG_ENABLE_MODULES = YES;
+        CLANG_ENABLE_OBJC_ARC = YES;
+        CLANG_CXX_LANGUAGE_STANDARD = "c++17";
+        CLANG_CXX_LIBRARY = "libc++";
+        CODE_SIGN_STYLE = Manual;
+        CODE_SIGN_IDENTITY = -;
+        CODE_SIGNING_ALLOWED = YES;
+        CODE_SIGNING_REQUIRED = NO;

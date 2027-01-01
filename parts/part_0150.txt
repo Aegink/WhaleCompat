@@ -1,0 +1,56 @@
+      path = wc_macho.h;
+      sourceTree = "<group>";
+    };
+			1F1A64C078F069A3BE170290 = {
+      isa = PBXGroup;
+      children = (
+        BB7EE5AD0391556C9CD3AA44,
+        FDB35F240B9B13A26DF5A1ED,
+        51293DDB33A613F32FA6D183,
+        CD60212AD944CBC9564B741F,
+        E294AD8A5E93963D686DD691,
+        D9CD229CAB70F26A16DA7BA1,
+        91D7A072DCEA5BE7C882959B,
+        45A80661BC743C123D3C04B9,
+        236CA934C8BC0A077E1D56BF,
+        1EF57C8FC9296908F95F301B,
+        553CDF28D24FD74F786DD20C,
+        4F521BF3122710D9DC4E9CF0,
+        F3A2F40977637A8C04064E11,
+        7CBBCA630852E6AB987362A0,
+      );
+      path = CoreKit;
+      sourceTree = "<group>";
+    };
+			21716E2EAEE847770D23081A = {
+      isa = PBXProject;
+      attributes = {
+        BuildIndependentTargetsInParallel = YES;
+        LastSwiftUpdateCheck = 1500;
+        LastUpgradeCheck = 1500;
+        TargetAttributes = {
+          4B9D2E3A9030B55DEA8AAB62 = {
+            CreatedOnToolsVersion = 15.0;
+            ProvisioningStyle = Manual;
+          };
+        };
+      };
+      buildConfigurationList = 12D04D787E90C9B967248BFD;
+      compatibilityVersion = "Xcode 14.0";
+      developmentRegion = en;
+      hasScannedForEncodings = 0;
+      knownRegions = (
+        en,
+        Base,
+        zh-Hans,
+      );
+      mainGroup = 564A0EBD33D8D4B92AD461E1;
+      productRefGroup = 5151B46607EBC8890D8DFCC2;
+      projectDirPath = "";
+      projectRoot = "";
+      targets = (
+        4B9D2E3A9030B55DEA8AAB62,
+      );
+    };
+			236CA934C8BC0A077E1D56BF = {
+      isa = PBXFileReference;

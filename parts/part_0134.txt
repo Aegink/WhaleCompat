@@ -1,0 +1,44 @@
+#include "wc_ipa.h"
+#include "wc_sign.h"
+#include "wc_archive.h"
+#include <iostream>
+#include <fstream>
+#include <sstream>
+#include <sys/stat.h>
+using namespace wc;
+
+static string gRoot;
+static int gFails = 0;
+static int gChecks = 0;
+static void ck(bool ok, const string& name) {
+    ++gChecks;
+    std::cout << (ok ? "PASS: " : "FAIL: ") << name << "\n";
+    if (!ok) ++gFails;
+}
+static void cpBin(const string& a, const string& b) {
+    std::ifstream in(a, std::ios::binary);
+    std::ofstream out(b, std::ios::binary);
+    out << in.rdbuf();
+    out.close();
+    chmod(b.c_str(), 0755);
+}
+static string readEntXml(const string& p) { return read_file(p, false); }
+
+static string makeApp(const string& dirName, const string& bundleId, const string& infoPlistFile,
+                      const string& machoPath, const string& entXmlPath, bool withExt) {
+    string rootDir = gRoot + "/" + dirName;
+    string payload = rootDir + "/Payload";
+    string app = payload + "/TestApp.app";
+    mkdirs(app);
+    string appBin = app + "/TestApp";
+    cpBin(machoPath, appBin);
+    if (!infoPlistFile.empty()) cpBin(infoPlistFile, app + "/Info.plist");
+    string ent = readEntXml(entXmlPath);
+    sign_macho_file(appBin, ent, bundleId, "");
+    if (withExt) {
+        string eapp = app + "/PlugIns/Ext.appex";
+        mkdirs(eapp);
+        cpBin(machoPath, eapp + "/TestExt");
+        cpBin(gRoot + "/fixtures/ext_info.xml.plist", eapp + "/Info.plist");
+        sign_macho_file(eapp + "/TestExt", readEntXml(gRoot + "/fixtures/ext_ent.plist"), "com.example.app.shareext", "");
+    }

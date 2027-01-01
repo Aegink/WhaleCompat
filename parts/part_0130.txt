@@ -1,0 +1,43 @@
+    ti.linkname = linkname
+    ti.mode = mode
+    tf.addfile(ti, io.BytesIO(data) if data else None)
+
+# Hardlink pointing outside.
+with tarfile.open(os.path.join(F,'t_hardlink.tar'), 'w') as tf:
+    tar_add(tf, 'hard', type=tarfile.LNKTYPE, linkname='../../etc/passwd')
+
+# Symlink pivot then file through it.
+tar_outside = os.path.join(os.path.dirname(F), 'attacker-tar')
+os.makedirs(tar_outside, exist_ok=True)
+with tarfile.open(os.path.join(F,'t_symlink_pivot.tar'), 'w') as tf:
+    tar_add(tf, 'lnk', type=tarfile.SYMTYPE, linkname=tar_outside)
+    tar_add(tf, 'lnk/pwned.txt', b'pwned')
+
+# Normal entries with ./ prefix (deb data.tar style).
+with tarfile.open(os.path.join(F,'t_normal.tar'), 'w') as tf:
+    tar_add(tf, './usr/lib/libfoo.dylib', b'FOO', mode=0o755)
+    tar_add(tf, './usr/share/data.txt', b'data')
+
+# Truncated header claiming an enormous size (overflow / no data).
+def raw_big_size(path):
+    h = bytearray(512)
+    name = b'big'
+    h[0:len(name)] = name
+    def octal(off, n, val):
+        s = (b'%0*o\x00' % (n-1, val))
+        h[off:off+n] = s
+    octal(100, 8, 0o644)
+    octal(124, 12, 0o777777777777)  # huge octal size
+    h[156] = ord('0')
+    h[257:263] = b'ustar\0'
+    with open(path, 'wb') as f:
+        f.write(bytes(h))
+
+raw_big_size(os.path.join(F,'t_bigsizefield.tar'))
+
+print("fixtures generated in", fix)
+PYGEN
+
+# ---------------------------------------------------------------------------
+# Build the security test binary against the real CoreKit sources.
+# ---------------------------------------------------------------------------
