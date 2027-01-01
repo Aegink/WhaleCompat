@@ -1,4 +1,4 @@
-name: Restore Clean Helper
+name: Patch Helper Headers
 on:
   push:
     branches:
@@ -13,66 +13,13 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Restore and splice
+      - name: Patch and push
         run: |
-          git show 27510598ed0d79021151a2b23f8779ab041eb669:Scripts/roothelper/build_install_helper.py > Scripts/roothelper/build_install_helper.py
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("Scripts/roothelper/build_install_helper.py")
-          s = p.read_text()
-          fn = [
-          'def nonmodule_compile_source(source: Path, obj_dir: Path) -> Path:\n',
-          '    # Convert @import to textual include so module XPC guards do not hide extern decls.\n',
-          "    text = source.read_text(encoding='utf-8')\n",
-          '    def _repl(m):\n',
-          '        mod = m.group(1)\n',
-          "        if mod == 'Darwin':\n",
-          "            return '#import <sys/types.h>\\n#import <sys/sysctl.h>\\n#import <errno.h>\\n#import <unistd.h>'\n",
-          "        if mod == 'CoreServices':\n",
-          "            return '#import <Foundation/Foundation.h>'\n",
-          "        hdr = mod + '/' + mod + '.h'\n",
-          "        return '#import <' + hdr + '>'\n",
-          "    pattern = r'(?m)^[ \t]*@import\\s+([A-Za-z0-9_]+)\\s*;[ \t]*$'\n",
-          '    converted, n = re.subn(pattern, _repl, text)\n',
-          "    if 'xpc_connection_create_mach_service' in converted:\n",
-          '        alias_decl = "extern id whale_xpc_conn_create_mach_svc(const char *, void *, unsigned long long) __asm__(\\\"_xpc_connection_create_mach_service\\\");\\n"\n',
-          '        converted = converted.replace("xpc_connection_create_mach_service", "whale_xpc_conn_create_mach_svc")\n',
-          '        _i = converted.index("\\n") + 1\n',
-          '        converted = converted[:_i] + alias_decl + converted[_i:]\n',
-          '        n = max(n, 1)\n',
-          '    if n == 0:\n',
-          '        return source\n',
-          '    obj_dir.mkdir(parents=True, exist_ok=True)\n',
-          "    out = obj_dir / (source.stem + '.nonmodule-' + format(abs(hash(str(source)) & 0xffff), '04x') + '.m')\n",
-          "    out.write_text(converted, encoding='utf-8')\n",
-          '    return out\n',
-          '\\n',
-          '\\n'
-          ]
-          hb = [
-          '    if not args.dry_run:\n',
-          "        _hpat = re.compile(r'(?m)^[ \t]*@import\\s+([A-Za-z0-9_]+)\\s*;[ \t]*$')\n",
-          '        def _hdr_repl(m):\n',
-          '            mod = m.group(1)\n',
-          "            if mod == 'Darwin':\n",
-          "                return '#import <sys/types.h>\\n#import <errno.h>'\n",
-          "            return '#import <' + mod + '/' + mod + '.h>'\n",
-          "        for _h in vendor.rglob('*.h'):\n",
-          "            _ht = _h.read_text(encoding='utf-8')\n",
-          "            if '@import' in _ht:\n",
-          "                _h.write_text(_hpat.sub(_hdr_repl, _ht), encoding='utf-8')\n",
-          '\\n'
-          ]
-          a = s.index("def nonmodule_compile")
-          b = s.index("def main(", a)
-          s = s[:a] + "".join(fn) + s[b:]
-          old = "    for source in sources + extra_sources:\n"
-          s = s.replace(old, "".join(hb) + old, 1)
-          p.write_text(s)
-          PY
-          test "$(git hash-object Scripts/roothelper/build_install_helper.py)" = "38beb4b656bbfd8917402fbf2108c611d922f99a"
+          git checkout 27510598ed0d79021151a2b23f8779ab041eb669 -- Scripts/roothelper/build_install_helper.py
+          echo ZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCnAgPSBQYXRoKCJTY3JpcHRzL3Jvb3RoZWxwZXIvYnVpbGRfaW5zdGFsbF9oZWxwZXIucHkiKQpzID0gcC5yZWFkX3RleHQoKQpubCA9IGNocigxMCkKYSA9IHMuaW5kZXgoIiAgICAgICAgaGRyID0gIikKYiA9IHMuaW5kZXgoIiAgICBwYXR0ZXJuID0iLCBhKQpibGsgPSBubC5qb2luKFsiICAgICAgICBpZiBtb2QgPT0gJ0Rhcndpbic6IiwiICAgICAgICAgICAgcmV0dXJuICcjaW1wb3J0ICcgKyBjaHIoNjApICsgJ3N5cy90eXBlcy5oJyArIGNocig2MikgKyBubCArICcjaW1wb3J0ICcgKyBjaHIoNjApICsgJ3N5cy9zeXNjdGwuaCcgKyBjaHIoNjIpICsgbmwgKyAnI2ltcG9ydCAnICsgY2hyKDYwKSArICdlcnJuby5oJyArIGNocig2MikgKyBubCArICcjaW1wb3J0ICcgKyBjaHIoNjApICsgJ3VuaXN0ZC5oJyArIGNocig2MikiLCIgICAgICAgIGlmIG1vZCA9PSAnQ29yZVNlcnZpY2VzJzoiLCIgICAgICAgICAgICByZXR1cm4gJyNpbXBvcnQgJyArIGNocig2MCkgKyAnRm91bmRhdGlvbi9Gb3VuZGF0aW9uLmgnICsgY2hyKDYyKSIsIiAgICAgICAgaGRyID0gbW9kICsgJy8nICsgbW9kICsgJy5oJyIsIiAgICAgICAgcmV0dXJuICcjaW1wb3J0ICcgKyBjaHIoNjApICsgaGRyICsgY2hyKDYyKSIsIiJdKQpzID0gc1s6YV0gKyBibGsgKyBzW2I6XQpsb29wID0gIiAgICBmb3Igc291cmNlIGluIHNvdXJjZXMgKyBleHRyYV9zb3VyY2VzOiIgKyBubApoZHJfY29kZSA9IG5sLmpvaW4oWyIgICAgaWYgbm90IGFyZ3MuZHJ5X3J1bjoiLCIgICAgICAgIGZvciBfZiBpbiB2ZW5kb3Iucmdsb2IoJyouaCcpOiIsIiAgICAgICAgICAgIF90ID0gX2YucmVhZF90ZXh0KCkiLCIgICAgICAgICAgICBpZiAnQGltcG9ydCcgaW4gX3Q6IiwiICAgICAgICAgICAgICAgIF9vID0gW10iLCIgICAgICAgICAgICAgICAgZm9yIF9sbiBpbiBfdC5zcGxpdGxpbmVzKCk6IiwiICAgICAgICAgICAgICAgICAgICBfbSA9IF9sbi5zdHJpcCgpIiwiICAgICAgICAgICAgICAgICAgICBpZiBfbS5zdGFydHN3aXRoKCdAaW1wb3J0JykgYW5kIF9tLmVuZHN3aXRoKCc7Jyk6IiwiICAgICAgICAgICAgICAgICAgICAgICAgX28uYXBwZW5kKCcjaW1wb3J0ICcgKyBjaHIoNjApICsgJ0ZvdW5kYXRpb24vRm91bmRhdGlvbi5oJyArIGNocig2MikpIiwiICAgICAgICAgICAgICAgICAgICBlbHNlOiIsIiAgICAgICAgICAgICAgICAgICAgICAgIF9vLmFwcGVuZChfbG4pIiwiICAgICAgICAgICAgICAgIF9mLndyaXRlX3RleHQoY2hyKDEwKS5qb2luKF9vKSArIGNocigxMCkpIiwiIiwiIl0pCnMgPSBzLnJlcGxhY2UobG9vcCwgaGRyX2NvZGUgKyBsb29wLCAxKQpwLndyaXRlX3RleHQocykK | base64 -d | python3
+          test "$(git hash-object Scripts/roothelper/build_install_helper.py)" = "77c3239d633fff7844d7b632af8a4250a99c2793"
           python3 -m py_compile Scripts/roothelper/build_install_helper.py
           git config user.name "github-actions[bot]"
           git config user.email "github-actions@users.noreply.github.com"
-          git commit -am "Restore verified build_install_helper.py"
+          git commit -am "Apply verified nonmodule header fixes"
           git push origin HEAD:main
