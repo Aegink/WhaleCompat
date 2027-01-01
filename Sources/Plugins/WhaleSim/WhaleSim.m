@@ -5,6 +5,7 @@
 // the constructor only locates configuration and returns without touching
 // method implementations.
 #import <Foundation/Foundation.h>
+#import <objc/runtime.h>
 #import <dlfcn.h>
 #import <mach-o/dyld.h>
 #import "WhaleSimConfig.h"
@@ -85,7 +86,8 @@ static NSString* WhaleSimConfigPath(void) {
     candidates[2] = [[[NSBundle mainBundle] executablePath] stringByDeletingLastPathComponent];
     candidates[2] = [candidates[2] stringByAppendingPathComponent:@"Frameworks/WhaleSimConfig.plist"];
     candidates[3] = [[NSBundle mainBundle] pathForResource:@"WhaleSimConfig" ofType:@"plist"];
-    for (NSString* p in candidates) {
+    for (int i = 0; i < 4; ++i) {
+        NSString* p = candidates[i];
         if (p && [[NSFileManager defaultManager] fileExistsAtPath:p]) return p;
     }
     return nil;
@@ -108,7 +110,7 @@ static void WhaleSimInstall(void) {
         if (m2) g_origOSVersionString = method_setImplementation(m2, (IMP)WhaleSimOSVersionString);
         if (m3) g_origAtLeast = method_setImplementation(m3, (IMP)WhaleSimAtLeast);
 
-        Class device = [UIDevice class];
+        Class device = NSClassFromString(@"UIDevice");
         Method mv = class_getInstanceMethod(device, @selector(systemVersion));
         Method mm = class_getInstanceMethod(device, @selector(model));
         Method mn = class_getInstanceMethod(device, @selector(name));

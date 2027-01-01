@@ -1,4 +1,4 @@
-name: Apply staged build_ldid to main
+name: Apply WhaleSim fix to main
 on:
   push:
     branches:
@@ -16,12 +16,11 @@ jobs:
       - name: Checkout target file and push main
         run: |
           git fetch origin upload/patcher-fix
-          git checkout origin/upload/patcher-fix -- Scripts/build_ldid.py
-          test "$(git hash-object Scripts/build_ldid.py)" = "f8f75a54206eb45513d5c42772a7cb8e57fa0b39"
-          python3 -m py_compile Scripts/build_ldid.py
+          git checkout origin/upload/patcher-fix -- Sources/Plugins/WhaleSim/WhaleSim.m
+          test "$(git hash-object Sources/Plugins/WhaleSim/WhaleSim.m)" = "5b4783bb11f77c981bad8727d2b5c325872a4b4d"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions@users.noreply.github.com"
-          git commit -m "Build lookup2.c with C compiler and link into ldid"
+          git commit -m "Fix WhaleSim.m objc runtime import and C array loop"
           git fetch origin main
           git rebase origin/main
           git push origin HEAD:main
