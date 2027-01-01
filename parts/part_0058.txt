@@ -1,0 +1,33 @@
+        uint32_t m[16]; for(int j=0;j<16;j++) m[j]=p[j*4]|(p[j*4+1]<<8)|(p[j*4+2]<<16)|(p[j*4+3]<<24);
+        uint32_t a=a0,b=b0,c=c0,d=d0;
+        for(int j=0;j<64;j++){
+            uint32_t f,g;
+            if(j<16){f=(b&c)|((~b)&d);g=j;}
+            else if(j<32){f=(d&b)|((~d)&c);g=(5*j+1)%16;}
+            else if(j<48){f=b^c^d;g=(3*j+5)%16;}
+            else {f=c^(b|(~d));g=(7*j)%16;}
+            uint32_t tmp=d; d=c; c=b; b=b+rotl(a+f+K[j]+m[g],S(j)); a=tmp;
+        }
+        a0+=a;b0+=b;c0+=c;d0+=d;
+    };
+    for(;i+64<=n;i+=64) block(data+i);
+    uint8_t last[128]; memset(last,0,sizeof(last)); memcpy(last,data+i,n-i); last[n-i]=0x80;
+    int pad=(n-i)<56?64:128;
+    for(int k=0;k<8;k++) last[pad-8+k]=bits>>(56-8*k);
+    block(last); if(pad==128) block(last+64);
+    uint8_t out[16]; uint32_t v[4]={a0,b0,c0,d0};
+    for(int j=0;j<4;j++) for(int k=0;k<4;k++) out[j*4+k]=v[j]>>(8*k);
+    return to_hex(out,16);
+}
+
+string sha256_file(const string& path) {
+    // IPA files are processed as file-backed bytes in this toolkit; the
+    // one-shot implementation avoids platform CryptoKit/CommonCrypto.
+    string all = read_file(path);
+    return sha256_hex(reinterpret_cast<const uint8_t*>(all.data()), all.size());
+}
+string sha1_file(const string& path){ auto d=read_bytes(path); return sha1_hex(d.data(),d.size()); }
+string md5_file(const string& path){ auto d=read_bytes(path); return md5_hex(d.data(),d.size()); }
+
+uint32_t crc32_ieee(const uint8_t* p, size_t n, uint32_t crc) {
+    static uint32_t table[256]; static bool init=false;

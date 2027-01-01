@@ -1,0 +1,38 @@
+import Foundation
+import Combine
+
+@MainActor
+final class DiagnosticsService: ObservableObject {
+    @Published var diagnosis: CrashDiagnosis?
+    @Published var importedFileName: String?
+    @Published var isParsing = false
+    @Published var parseError: String?
+    @Published var selectedWorkspaceID: String?
+
+    func importCrashLog(from url: URL) {
+        isParsing = true
+        parseError = nil
+        let didStart = url.startAccessingSecurityScopedResource()
+        defer { if didStart { url.stopAccessingSecurityScopedResource() } }
+        importedFileName = url.lastPathComponent
+        Task.detached {
+            let result = CrashIPSAnalyzer.analyze(fileURL: url)
+            await MainActor.run {
+                self.diagnosis = result
+                self.isParsing = false
+            }
+        }
+    }
+
+    func repairActions(for diagnosis: CrashDiagnosis, workspaces: [WorkspaceItem]) -> [CrashRepairAction] {
+        let action = diagnosis.suggestedRepair
+        switch action {
+        case .switchToHybrid:
+            return [
+                CrashRepairAction(title: "切换为混合兼容模式并重试", detail: "小鲸会保留 Encore 改写，同时加入轻量直注与 rpath 补齐，适合 SwiftUI/系统框架缺口。", action: "switchToHybrid"),
+                CrashRepairAction(title: "先回滚到上一可用版本", detail: "如果问题出现在最近一次转换，先覆盖安装基线，避免继续在坏包上尝试。", action: "rollbackBaseline")
+            ]
+        case .enableStrongerRPath:
+            return [
+                CrashRepairAction(title: "强制补齐 rpath 并重新转换", detail: "为主体、扩展和内嵌 framework 写入 @executable_path/Frameworks 等搜索路径。", action: "enableStrongerRPath")
+            ]

@@ -1,0 +1,34 @@
+                                    uint64_t totalBytes, string* errMsg) {
+    const uint64_t kMiB=1024ULL*1024ULL;
+    const uint64_t kGiB=1024ULL*1024ULL*1024ULL;
+    // peakNeed = input*4 + 512MiB, overflow-checked.
+    uint64_t peakNeed=0;
+    if(inputBytes > (UINT64_MAX - 512ULL*kMiB)/4) {
+        if(errMsg) *errMsg="输入文件过大，无法估算磁盘峰值需求";
+        return false;
+    }
+    peakNeed=inputBytes*4 + 512ULL*kMiB;
+    // safetyReserve = max(8GiB, total/10); totalBytes==0 (unknown) -> 8GiB.
+    uint64_t tenPct = totalBytes/10;
+    uint64_t eightGiB = uint64_t(8)*kGiB;
+    uint64_t safetyReserve = std::max(eightGiB, tenPct);
+    uint64_t required=0;
+    if(peakNeed > UINT64_MAX - safetyReserve) {
+        if(errMsg) *errMsg="磁盘峰值需求计算溢出";
+        return false;
+    }
+    required=peakNeed+safetyReserve;
+    if(freeBytes >= required) return true;
+    if(errMsg){
+        *errMsg="磁盘空间不足：转换峰值约需 "+human_bytes(peakNeed)+
+                 "，安全底线 "+human_bytes(safetyReserve)+
+                 "，当前可用 "+human_bytes(freeBytes)+
+                 "（至少保留 8GiB 或卷总容量 10%）。请清理缓存/旧产物后再转换。";
+    }
+    return false;
+}
+uint32_t unix_mode(const string& p){ struct stat st{}; if(stat(p.c_str(),&st)!=0) return 0644; return st.st_mode & 07777; }
+Result set_unix_mode(const string& p, uint32_t mode){ if(chmod(p.c_str(),mode)!=0) return Result::failure("chmod failed"); return Result::success(); }
+string timestamp_iso(){ time_t t=time(nullptr); struct tm tmv{}; gmtime_r(&t,&tmv); char b[32]; strftime(b,sizeof(b),"%Y-%m-%dT%H:%M:%SZ",&tmv); return b; }
+
+// ---------- JSON ----------

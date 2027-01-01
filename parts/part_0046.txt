@@ -1,0 +1,47 @@
+        case .symlinkParentIsLink(let path):
+            return "符号链接的父目录本身是符号链接（可能形成路径穿越），已拒绝：\(path)"
+        case .existingDirectoryConflict(let path):
+            return "tar 条目类型与已存在目录冲突，为避免递归删除已中止：\(path)"
+        }
+    }
+}
+
+struct SafeTarHeader: Equatable {
+    let name: String
+    let prefix: String
+    let linkName: String
+    let size: UInt64
+    let typeFlag: UInt8
+    let contentStart: Int
+    let contentEnd: Int
+    let nextOffset: Int
+    let fullName: String
+}
+
+enum SafeTarExtractor {
+    static let blockSize = 512
+
+    /// 累计解压字节上限：至少 512MiB，或归档数据本身的 4 倍（防小 tar 大空洞）。
+    static func extractionLimit(tarDataCount: Int) -> UInt64 {
+        let fourX = UInt64(tarDataCount) * 4
+        return max(512 * AppSafetyPolicy.mebibyte, fourX)
+    }
+
+    /// 累加 add 后是否超出 limit（含 UInt64 溢出判断）。
+    static func exceedsExtractionLimit(current: UInt64, adding: UInt64, limit: UInt64) -> Bool {
+        current > UInt64.max - adding || current + adding > limit
+    }
+
+    /// 解析位于 offset 的 512 字节 tar 头；全零块（归档结束）返回 nil。
+    static func parseHeader(in data: Data, offset: Int) throws -> SafeTarHeader? {
+        guard offset + blockSize <= data.count else { return nil }
+        let header = data.subdata(in: offset..<offset + blockSize)
+
+        func field(_ range: Range<Int>) -> String {
+            guard range.upperBound <= header.count else { return "" }
+            return String(data: header.subdata(in: range), encoding: .ascii)?
+                .trimmingCharacters(in: CharacterSet(charactersIn: "\0")) ?? ""
+        }
+
+        let rawName = field(0..<100)
+        // 归档结束块：name 为空。

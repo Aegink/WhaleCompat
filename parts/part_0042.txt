@@ -1,0 +1,46 @@
+        并需保留至少 \(AppSafetyPolicy.formatByteSize(budget.safetyReserveBytes)) 的安全底线，\
+        合计建议预留 \(AppSafetyPolicy.formatByteSize(budget.requiredFreeBytes))；\
+        当前可用约 \(AppSafetyPolicy.formatByteSize(freeBytes))。\
+        请清理缓存、旧输出或其他大文件后再试（不会删除你的原始 IPA）。
+        """
+        return ConversionDiskDecision(
+            ok: false,
+            peakNeedBytes: budget.peakNeedBytes,
+            safetyReserveBytes: budget.safetyReserveBytes,
+            requiredFreeBytes: budget.requiredFreeBytes,
+            freeBytes: freeBytes,
+            message: message
+        )
+    }
+}
+
+// MARK: - 178 自动恢复决策
+
+enum SafeRecoveryPolicy {
+    /// 仅当：首次 178（非恢复尝试）、基线存在、大小一致；若提供了哈希，则哈希也必须一致。
+    /// 任何一项不满足都不应自动覆盖恢复，避免用损坏/错误文件再次写入。
+    static func shouldAttempt178Recovery(
+        exitCode: Int,
+        isRecoveryAttempt: Bool,
+        baselineExists: Bool,
+        sizeMatches: Bool,
+        hashMatches: Bool?
+    ) -> Bool {
+        guard AppSafetyPolicy.shouldAutoRecoverFrom178(
+            exitCode: exitCode,
+            isRecoveryAttempt: isRecoveryAttempt
+        ) else { return false }
+        guard baselineExists, sizeMatches else { return false }
+        if let hashMatches, !hashMatches { return false }
+        return true
+    }
+
+    /// 171 是否需要弹窗让用户显式决定（force 重试不得在无确认时自动发生）。
+    static func shouldPromptForceConfirmation(exitCode: Int, force: Bool) -> Bool {
+        exitCode == 171 && !force
+    }
+
+    /// 是否为“共存分身”安装（bundleId 被改写为独立 ID）。分身安装不覆盖原版，
+    /// 因此不要求覆盖前基线；正式覆盖同名 App 前必须已有基线。
+    static func isSiblingBundleInstall(
+        bundleIdMode: String,
