@@ -25,7 +25,8 @@ trap 'rm -rf "${BUILD_DIR}"' EXIT
 export TMPDIR="${BUILD_DIR}"
 
 echo "==> swiftc: ${SWIFTC}"
-"${SWIFTC}" -swift-version 5 \
+if [ "$(uname -s)" = "Darwin" ]; then SWIFT_SDK_FLAGS=(-sdk "$(xcrun --sdk macosx --show-sdk-path)"); else SWIFT_SDK_FLAGS=(); fi
+"${SWIFTC}" "${SWIFT_SDK_FLAGS[@]}" -swift-version 5 \
   "${ROOT}/Sources/App/Services/SafetyPolicy.swift" \
   "${ROOT}/Sources/App/Services/SafetyPolicyExtra.swift" \
   "${SCRIPT_DIR}/main.swift" \

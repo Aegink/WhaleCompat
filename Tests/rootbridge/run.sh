@@ -39,7 +39,8 @@ resolve_swiftc() {
 echo "== Swift logic tests =="
 if SWIFTC="$(resolve_swiftc)"; then
   echo "swiftc: $SWIFTC"
-  "$SWIFTC" -swift-version 5 -O \
+  if [ "$(uname -s)" = "Darwin" ]; then SWIFT_SDK_FLAGS=(-sdk "$(xcrun --sdk macosx --show-sdk-path)"); else SWIFT_SDK_FLAGS=(); fi
+"${SWIFTC}" "${SWIFT_SDK_FLAGS[@]}" -swift-version 5 -O \
       "$PROJECT_ROOT/Sources/RootBridge/InstallCommandLogic.swift" \
       "$SCRIPT_DIR/main.swift" \
       -o "$WORK_DIR/rootbridge-logic-tests"

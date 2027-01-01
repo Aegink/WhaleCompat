@@ -43,7 +43,8 @@ echo "== C allowlist unit tests =="
 
 echo
 echo "== Swift constructor/C filter cross-validation =="
-"$SWIFTC_BIN" -swift-version 5 -O \
+if [ "$(uname -s)" = "Darwin" ]; then SWIFT_SDK_FLAGS=(-sdk "$(xcrun --sdk macosx --show-sdk-path)"); else SWIFT_SDK_FLAGS=(); fi
+  "${SWIFTC_BIN}" "${SWIFT_SDK_FLAGS[@]}" -swift-version 5 -O \
   "$PROJECT_ROOT/Sources/RootBridge/InstallCommandLogic.swift" \
   "$SCRIPT_DIR/main.swift" \
   -o "$WORK_DIR/cross_validation"

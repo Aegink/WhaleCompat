@@ -15,7 +15,8 @@ if ! command -v "${SWIFTC}" >/dev/null 2>&1; then
 fi
 WORK="$(mktemp -d /tmp/wc-app-safety-tests.XXXXXX)"
 trap 'rm -rf "${WORK}"' EXIT
-"${SWIFTC}" -swift-version 5 \
+if [ "$(uname -s)" = "Darwin" ]; then SWIFT_SDK_FLAGS=(-sdk "$(xcrun --sdk macosx --show-sdk-path)"); else SWIFT_SDK_FLAGS=(); fi
+"${SWIFTC}" "${SWIFT_SDK_FLAGS[@]}" -swift-version 5 \
   "${ROOT}/Sources/App/Services/SafetyPolicy.swift" \
   "${SCRIPT_DIR}/main.swift" \
   -o "${WORK}/app_safety_tests"

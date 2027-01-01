@@ -55,7 +55,8 @@ echo "== swiftc: $SWIFTC =="
 
 # SwiftPM target path cannot escape the package root in a portable way, so the
 # supported host test path is direct swiftc compilation of all Engine files.
-"$SWIFTC" -swift-version 5 -O \
+if [ "$(uname -s)" = "Darwin" ]; then SWIFT_SDK_FLAGS=(-sdk "$(xcrun --sdk macosx --show-sdk-path)"); else SWIFT_SDK_FLAGS=(); fi
+"${SWIFTC}" "${SWIFT_SDK_FLAGS[@]}" -swift-version 5 -O \
   "$ENGINE_DIR"/*.swift \
   "$TEST_FILE" \
   -o "$OUTPUT"
