@@ -7,9 +7,9 @@
             report += "\n应用：\(workspace.displayName) (\(workspace.bundleId))\n"
             report += "版本：\(workspace.displayVersion)\n"
             report += "原始 SHA-256：\(workspace.originalSHA256)\n"
-            report += "输出 SHA-256：\(task?.outputSHA256 ?? \"\")\n"
-            report += "模式：\(workspace.pendingPlan?.mode.rawValue ?? \"\")\n"
-            report += "错误：\(workspace.lastError ?? \"\")\n"
+            report += "输出 SHA-256：\(task?.outputSHA256 ?? "")\n"
+            report += "模式：\(workspace.pendingPlan?.mode.rawValue ?? "")\n"
+            report += "错误：\(workspace.lastError ?? "")\n"
         }
         if let task {
             report += "\n转换日志（最近 1000 行）：\n"
