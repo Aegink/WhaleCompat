@@ -592,9 +592,9 @@ def ensure_icon_and_version(app_bundle: Path, build_number: str) -> List[str]:
     info["UILaunchScreen"] = {}
     info["CFBundleDevelopmentRegion"] = "zh-Hans"
 
-    # Keep the fresh bundle identity to stay isolated from the orphaned
-    # data container recorded under dev.whalecompat.app.
-    info["CFBundleIdentifier"] = "dev.whalecompat.app.v2"
+    # Use a brand-new bundle identity to avoid reusing data container
+    # B3AE5BA6 (created in round 3 under different entitlement sets).
+    info["CFBundleIdentifier"] = "dev.whalecompat.app.v3"
 
     if build_number:
         info["CFBundleVersion"] = str(build_number)
