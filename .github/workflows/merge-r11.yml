@@ -1,0 +1,35 @@
+name: merge-r11-now
+on:
+  push:
+    branches: [fix-r11]
+permissions:
+  contents: write
+  actions: write
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Clean merge fix-r11 into main and dispatch build.yml
+        run: |
+          set -euo pipefail
+          git config user.name "Aegink"
+          git config user.email "wanghankun110@gmail.com"
+          git fetch origin main fix-r11
+          git checkout -B merge-target origin/main
+          git merge --no-ff --no-commit origin/fix-r11
+          rm -f .github/workflows/merge-r11.yml .github/workflows/apply-r11.yml
+          git add -A .github/workflows
+          git commit -m "Merge branch 'fix-r11' (tar typeflag fix, disk budget fix, baseline hints)"
+          test "$(ls .github/workflows | tr '\n' ' ')" = "build.yml "
+          git push origin HEAD:main
+          sleep 2
+          curl -fsSL -X POST \
+            -H "Authorization: Bearer ${{ github.token }}" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/Aegink/WhaleCompat/actions/workflows/build.yml/dispatches \
+            -d '{"ref":"main","inputs":{"engine_version":"0.6.10"}}'
+          echo "DISPATCH_OK"
