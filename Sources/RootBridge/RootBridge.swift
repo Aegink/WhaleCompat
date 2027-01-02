@@ -136,6 +136,7 @@ public final class RootBridge {
     public static let shared = RootBridge()
 
     private let taskLock = NSLock()
+    private let stagingLock = NSLock()
     private var runningTokens: [UUID: WCCancelToken] = [:]
     private var documentController: UIDocumentInteractionController?
     private var documentDelegate: WCDocumentInteractionDelegate?
@@ -178,7 +179,63 @@ public final class RootBridge {
 
     private func bundledExecutableStatus(_ name: String) -> ExecutableStatus {
         let path = (Bundle.main.bundlePath as NSString).appendingPathComponent(name)
-        return executableStatus(at: path)
+        let direct = executableStatus(at: path)
+        let resolved: ExecutableStatus
+        if direct.executable {
+            resolved = direct
+        } else if direct.exists {
+            // 部分 TrollStore（含第三方修改版）解包时不保留嵌套 Mach-O 的 +x 权限，
+            // 且外壳对 .app 目录无写权限。字节原样复制到 App 私有目录并设 0755 后，
+            // Mach-O 与代码签名内容不变，不改动系统与包内原始文件。
+            if let staged = stageBundledExecutableForExecution(name: name, sourcePath: path) {
+                resolved = executableStatus(at: staged)
+            } else {
+                resolved = direct
+            }
+        } else {
+            resolved = direct
+        }
+        if name == "ldid", let resolvedPath = resolved.path, resolved.executable {
+            // patch-helper 桥接层通过 WHALE_LDID 环境变量优先定位外部 ldid。
+            setenv("WHALE_LDID", resolvedPath, 1)
+        }
+        return resolved
+    }
+
+    private func stageBundledExecutableForExecution(name: String, sourcePath: String) -> String? {
+        guard !name.isEmpty, name != ".", name != "..", !name.contains("/") else { return nil }
+        stagingLock.lock()
+        defer { stagingLock.unlock() }
+
+        let fm = FileManager.default
+        guard let supportDir = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
+            return nil
+        }
+        let binDir = supportDir.appendingPathComponent("BundledHelpers", isDirectory: true)
+        let dest = binDir.appendingPathComponent(name)
+        do {
+            try fm.createDirectory(
+                at: binDir,
+                withIntermediateDirectories: true,
+                attributes: [.posixPermissions: NSNumber(value: 0o755)]
+            )
+            let srcAttrs = try? fm.attributesOfItem(atPath: sourcePath)
+            let srcSize = (srcAttrs?[.size] as? NSNumber)?.int64Value ?? -1
+            let dstAttrs = try? fm.attributesOfItem(atPath: dest.path)
+            let dstSize = (dstAttrs?[.size] as? NSNumber)?.int64Value ?? -2
+
+            if srcSize != dstSize || !fm.isExecutableFile(atPath: dest.path) {
+                if fm.fileExists(atPath: dest.path) {
+                    try fm.removeItem(at: dest)
+                }
+                try fm.copyItem(atPath: sourcePath, toPath: dest.path)
+            }
+            try fm.setAttributes([.posixPermissions: NSNumber(value: 0o755)], ofItemAtPath: dest.path)
+            guard fm.isExecutableFile(atPath: dest.path) else { return nil }
+            return dest.path
+        } catch {
+            return nil
+        }
     }
 
     public func findBundledExecutable(_ name: String) -> String? {
@@ -443,12 +500,13 @@ public final class RootBridge {
             // Only missing/root-environment failure automatically opens the
             // external URL flow.  171, 180, 183 etc. are returned to the UI so
             // the user can explicitly confirm overwrite or choose share.
-            if WCInstallCommand.isEnvironmentUnsupported(
-                exitCode: result.exitCode,
-                stdout: result.stdout,
-                stderr: result.stderr,
-                spawnError: result.rawJSON["spawnError"] as? Int32 ?? 0
-            ) {
+            if result.rawJSON["spawnFailed"] as? Bool == true ||
+                WCInstallCommand.isEnvironmentUnsupported(
+                    exitCode: result.exitCode,
+                    stdout: result.stdout,
+                    stderr: result.stderr,
+                    spawnError: result.rawJSON["spawnError"] as? Int32 ?? 0
+                ) {
                 let opened = self.installViaURLScheme(ipaPath: path)
                 if opened {
                     var raw = result.rawJSON
@@ -797,15 +855,48 @@ public final class RootBridge {
                 tsDetail = "检测到 TrollStore 版本 \(tsVersion)，但不是已验证的 2.x 版本。"
             }
         } else {
-            tsLevel = "red"
-            tsDetail = "未通过 LSApplicationProxy 检测到 com.opa334.TrollStore。"
+            // LSApplicationProxy 在无 canmaplsdatabase 权限的沙箱下常返回 nil，
+            // 第三方修改版 TrollStore 也可能使用自定义 Bundle ID。补查自身安装标记与 URL Scheme。
+            let bundleDir = Bundle.main.bundlePath
+            let containerDir = (bundleDir as NSString).deletingLastPathComponent
+            let markers = [
+                (bundleDir as NSString).appendingPathComponent("_TrollStore"),
+                (bundleDir as NSString).appendingPathComponent("_TrollStoreLite"),
+                (containerDir as NSString).appendingPathComponent("_TrollStore"),
+                (containerDir as NSString).appendingPathComponent("_TrollStoreLite")
+            ]
+            let hasMarker = markers.contains { FileManager.default.fileExists(atPath: $0) }
+            var schemeReachable = false
+            let probeSchemes = {
+                for s in ["apple-magnifier://", "trollstore://"] {
+                    if let u = URL(string: s), UIApplication.shared.canOpenURL(u) {
+                        schemeReachable = true
+                        break
+                    }
+                }
+            }
+            if Thread.isMainThread {
+                probeSchemes()
+            } else {
+                DispatchQueue.main.sync(execute: probeSchemes)
+            }
+
+            if hasMarker || schemeReachable {
+                tsLevel = "green"
+                tsDetail = hasMarker
+                    ? "已检测到 TrollStore 安装标记（本外壳由 TrollStore 安装；LSApplicationProxy 未返回版本号不影响使用）。"
+                    : "已通过 TrollStore URL Scheme 确认 TrollStore 可用（LSApplicationProxy 未返回版本号）。"
+            } else {
+                tsLevel = "yellow"
+                tsDetail = "未通过 LSApplicationProxy 或安装标记确认 TrollStore（第三方魔改版可能使用自定义 ID 或沙箱限制查询）。安装失败时可使用分享/外部安装方式。"
+            }
         }
         items.append(WCSelfTestItem(
             id: "trollstore",
             title: "TrollStore 安装与版本",
             level: tsLevel,
             detail: tsDetail,
-            fixHint: "安装 TrollStore 2.x，并确认其持久化 Helper 可正常运行。"
+            fixHint: "TrollStore 与官方安装器兼容即可；非 TrollStore 环境请使用分享导出 IPA 后手动安装。"
         ))
 
         // 3. Shell entitlements and runtime behavior.
@@ -827,12 +918,15 @@ public final class RootBridge {
                 level = "yellow"
                 detail = failureDetail + "（签名中已包含 \(key)，但运行时探测未通过。）"
             } else {
-                level = "red"
-                detail = "当前可执行文件签名中缺少 \(key)。"
+                // 外壳故意使用 2 键基线签名以避免 lsd 拒绝注册（181 / Code=35）。
+                // 沙箱内直注转换和 URL Scheme 安装兜底不依赖这些私有键，标黄而非标红。
+                level = "yellow"
+                detail = "当前签名采用基线权限（不含 \(key)）。App 内转换、校验与内置签名不受影响，安装失败自动回退 TrollStore URL Scheme；仅安装器特权直装不可用。"
             }
             return WCSelfTestItem(id: id, title: title, level: level, detail: detail, fixHint: fix)
         }
 
+        let baselineHint = "基线签名下保持现状即可（故意不加私有权限以避免 181/Code=35）；转换在沙箱内完成，安装走 TrollStore URL Scheme 兜底。"
         items.append(entitlementItem(
             id: "ent-platform",
             title: "外壳权限：platform-application",
@@ -840,7 +934,7 @@ public final class RootBridge {
             functionalOK: true,
             successDetail: "代码签名包含 platform-application。",
             failureDetail: "platform-application 未生效。",
-            fix: "由 Build/CI 使用平台证书/ldid 为 WhaleCompat.app 签名该 entitlement。"
+            fix: baselineHint
         ))
         items.append(entitlementItem(
             id: "ent-no-sandbox",
@@ -849,7 +943,7 @@ public final class RootBridge {
             functionalOK: canReadBundles,
             successDetail: "no-sandbox 已包含，并且可读取 Bundle Application 容器目录。",
             failureDetail: "no-sandbox 已包含，但读取 /var/containers/Bundle/Application 失败。",
-            fix: "检查沙盒容器、storage.AppBundles 与设备实际权限；必要时重新签名。"
+            fix: baselineHint
         ))
         items.append(entitlementItem(
             id: "ent-app-bundles",
@@ -858,7 +952,7 @@ public final class RootBridge {
             functionalOK: canReadBundles,
             successDetail: "storage.AppBundles 已包含，Bundle 容器目录可枚举。",
             failureDetail: "storage.AppBundles 已包含，但 Bundle 容器枚举失败。",
-            fix: "确认 entitlement 为 true，并使用 TrollStore/平台签名安装。"
+            fix: baselineHint
         ))
         items.append(entitlementItem(
             id: "ent-data-containers",
@@ -867,7 +961,7 @@ public final class RootBridge {
             functionalOK: canReadDataContainers,
             successDetail: "storage.AppDataContainers 已包含，Data 容器目录可枚举。",
             failureDetail: "storage.AppDataContainers 已包含，但 Data 容器枚举失败。",
-            fix: "确认 entitlement 为 true；平台化后访问自身数据容器可能需要该项。"
+            fix: baselineHint
         ))
 
         // 4. Helper binaries.
@@ -888,9 +982,9 @@ public final class RootBridge {
                                       fixHint: "由构建脚本将二进制复制到 WhaleCompat.app 根目录。")
             }
             if !status.executable {
-                return WCSelfTestItem(id: id, title: title, level: "red",
-                                      detail: "文件存在但不可执行。",
-                                      fixHint: "修复 Unix 权限（0755）并重新签名。")
+                return WCSelfTestItem(id: id, title: title, level: "yellow",
+                                      detail: "文件存在但当前环境不可直接执行（已尝试私有目录 0755 暂存仍不可用）。安装将回退 TrollStore URL Scheme，转换签名使用内置签名器。",
+                                      fixHint: "如未使用 TrollStore 安装，可导出转换后的 IPA 后手动安装。")
             }
             if status.minOSCompatible == false {
                 return WCSelfTestItem(id: id, title: title, level: "red",
@@ -905,16 +999,16 @@ public final class RootBridge {
         }
 
         items.append(binaryItem(id: "binary-install-helper", title: "install-helper",
-                                status: helperStatus, missingLevel: "red", required: true))
+                                status: helperStatus, missingLevel: "yellow", required: true))
         items.append(binaryItem(id: "binary-patch-helper", title: "patch-helper",
                                 status: patchStatus, missingLevel: "yellow", required: false))
         items.append(binaryItem(id: "binary-ldid", title: "ldid",
                                 status: ldidStatus, missingLevel: "yellow", required: false))
 
         // 5. Persona root and official command probe.
-        var personaLevel = "red"
-        var personaDetail = "未执行 root 自检。"
-        var personaFix = "确认 com.apple.private.persona-mgmt 与 install-helper entitlements。"
+        var personaLevel = "yellow"
+        var personaDetail = "未执行安装器自检（外壳为基线沙箱权限）。安装将优先尝试 TrollStore URL Scheme。"
+        var personaFix = "无需为此给外壳补签私有权限（私有权限会导致 181/Code=35）；安装后如需直装可再检查环境。"
 
         if let helperPath = helperStatus.path {
             // Read-only self-test runs without persona 99.  Elevation is
@@ -933,9 +1027,9 @@ public final class RootBridge {
                 personaDetail = "mobile persona 只读自检成功（uid=\(uid?.intValue ?? -1)）：\(selftest.stdout.trimmingCharacters(in: .whitespacesAndNewlines))"
                 personaFix = "只读列表/导出优先使用 mobile persona；仅安装和必要的只读提取重试临时使用安装器权限。"
             } else {
-                personaLevel = "red"
-                personaDetail = "mobile 只读自检失败（code \(selftest.exitCode)）：\(selftest.stderr)"
-                personaFix = "检查 helper 签名、沙盒权限与设备环境；安装提权由 RootBridge 守卫单独控制。"
+                personaLevel = "yellow"
+                personaDetail = "mobile 只读自检未通过（code \(selftest.exitCode)）：\(selftest.stderr.trimmingCharacters(in: .whitespacesAndNewlines))"
+                personaFix = "不影响内置签名器与沙箱内转换；安装时若 helper 环境受限会自动回退 TrollStore URL Scheme。"
             }
         }
 
@@ -949,11 +1043,11 @@ public final class RootBridge {
 
         // 6. Disk space.
         let freeBytes = (try? fileManager.attributesOfFileSystem(forPath: NSHomeDirectory()))?[.systemFreeSize] as? NSNumber
-        let freeGB = (freeBytes?.int64Value ?? 0) / (1024 * 1024 * 1024)
+        let freeGBValue = Double(freeBytes?.int64Value ?? 0) / 1_073_741_824.0
         let diskLevel: String
-        if freeGB < 2 {
+        if freeGBValue < 2 {
             diskLevel = "red"
-        } else if freeGB < 5 {
+        } else if freeGBValue < 5 {
             diskLevel = "yellow"
         } else {
             diskLevel = "green"
@@ -962,8 +1056,8 @@ public final class RootBridge {
             id: "disk-space",
             title: "剩余磁盘空间",
             level: diskLevel,
-            detail: "约 \(freeGB) GB 可用。",
-            fixHint: diskLevel == "green" ? "空间充足。" : "安装/导出 IPA 前至少保留 5GB，建议 10GB 以上。"
+            detail: String(format: "约 %.1f GB 可用。", freeGBValue),
+            fixHint: diskLevel == "green" ? "空间充足。" : "转换 IPA 会占用多份解压副本；请先清理出至少 5GB（建议 10GB）可用空间再批量转换。"
         ))
 
         // 7. Engine pack.

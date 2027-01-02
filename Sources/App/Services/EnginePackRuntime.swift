@@ -905,7 +905,7 @@ enum EnginePackageSecurity {
                 currentValue += line.trimmingCharacters(in: .whitespaces)
             } else if let colon = line.firstIndex(of: ":") {
                 if let key = currentKey { result[key] = currentValue }
-                currentKey = String(line[..\u003ccolon]).trimmingCharacters(in: .whitespaces)
+                currentKey = String(line[..<colon]).trimmingCharacters(in: .whitespaces)
                 currentValue = String(line[line.index(after: colon)...]).trimmingCharacters(in: .whitespaces)
             }
         }
