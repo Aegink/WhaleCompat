@@ -1,0 +1,20 @@
+name: DiagMac
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/diag-mac.yml'
+permissions:
+  contents: write
+jobs:
+  d:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          git fetch origin ci-diag
+          git show FETCH_HEAD:diag_mac.sh > /tmp/diag.sh
+          bash /tmp/diag.sh
