@@ -1,0 +1,303 @@
+
+===== test.log (tail 300) =====
+
+PASS 153: plain unknown
+PASS 154: redact username
+PASS 155: redact user path
+PASS 156: redact container
+PASS 157: redact email
+PASS 158: redact phone
+PASS 159: redact ip
+PASS 160: redact long token
+PASS 161: redacted report header
+PASS 162: redacted report hides name
+PASS 163: sha empty
+PASS 164: sha abc
+PASS 165: pack valid
+PASS 166: pack checked files
+PASS 167: tampered pack invalid
+PASS 168: tampered hash error
+PASS 169: helper api incompatible
+PASS 170: missing required dylib
+PASS 171: cancel validation
+PASS 172: matches sha256sum
+PASS 173: sha 2-block NIST vector
+PASS 174: sha stream size=0 step=1
+PASS 175: sha stream size=0 step=7
+PASS 176: sha stream size=0 step=63
+PASS 177: sha stream size=0 step=64
+PASS 178: sha stream size=0 step=65
+PASS 179: sha stream size=0 step=511
+PASS 180: sha stream size=1 step=1
+PASS 181: sha stream size=1 step=7
+PASS 182: sha stream size=1 step=63
+PASS 183: sha stream size=1 step=64
+PASS 184: sha stream size=1 step=65
+PASS 185: sha stream size=1 step=511
+PASS 186: sha stream size=55 step=1
+PASS 187: sha stream size=55 step=7
+PASS 188: sha stream size=55 step=63
+PASS 189: sha stream size=55 step=64
+PASS 190: sha stream size=55 step=65
+PASS 191: sha stream size=55 step=511
+PASS 192: sha stream size=56 step=1
+PASS 193: sha stream size=56 step=7
+PASS 194: sha stream size=56 step=63
+PASS 195: sha stream size=56 step=64
+PASS 196: sha stream size=56 step=65
+PASS 197: sha stream size=56 step=511
+PASS 198: sha stream size=57 step=1
+PASS 199: sha stream size=57 step=7
+PASS 200: sha stream size=57 step=63
+PASS 201: sha stream size=57 step=64
+PASS 202: sha stream size=57 step=65
+PASS 203: sha stream size=57 step=511
+PASS 204: sha stream size=63 step=1
+PASS 205: sha stream size=63 step=7
+PASS 206: sha stream size=63 step=63
+PASS 207: sha stream size=63 step=64
+PASS 208: sha stream size=63 step=65
+PASS 209: sha stream size=63 step=511
+PASS 210: sha stream size=64 step=1
+PASS 211: sha stream size=64 step=7
+PASS 212: sha stream size=64 step=63
+PASS 213: sha stream size=64 step=64
+PASS 214: sha stream size=64 step=65
+PASS 215: sha stream size=64 step=511
+PASS 216: sha stream size=65 step=1
+PASS 217: sha stream size=65 step=7
+PASS 218: sha stream size=65 step=63
+PASS 219: sha stream size=65 step=64
+PASS 220: sha stream size=65 step=65
+PASS 221: sha stream size=65 step=511
+PASS 222: sha stream size=119 step=1
+PASS 223: sha stream size=119 step=7
+PASS 224: sha stream size=119 step=63
+PASS 225: sha stream size=119 step=64
+PASS 226: sha stream size=119 step=65
+PASS 227: sha stream size=119 step=511
+PASS 228: sha stream size=120 step=1
+PASS 229: sha stream size=120 step=7
+PASS 230: sha stream size=120 step=63
+PASS 231: sha stream size=120 step=64
+PASS 232: sha stream size=120 step=65
+PASS 233: sha stream size=120 step=511
+PASS 234: sha stream size=127 step=1
+PASS 235: sha stream size=127 step=7
+PASS 236: sha stream size=127 step=63
+PASS 237: sha stream size=127 step=64
+PASS 238: sha stream size=127 step=65
+PASS 239: sha stream size=127 step=511
+PASS 240: sha stream size=128 step=1
+PASS 241: sha stream size=128 step=7
+PASS 242: sha stream size=128 step=63
+PASS 243: sha stream size=128 step=64
+PASS 244: sha stream size=128 step=65
+PASS 245: sha stream size=128 step=511
+PASS 246: sha stream size=129 step=1
+PASS 247: sha stream size=129 step=7
+PASS 248: sha stream size=129 step=63
+PASS 249: sha stream size=129 step=64
+PASS 250: sha stream size=129 step=65
+PASS 251: sha stream size=129 step=511
+PASS 252: sha stream size=1000 step=1
+PASS 253: sha stream size=1000 step=7
+PASS 254: sha stream size=1000 step=63
+PASS 255: sha stream size=1000 step=64
+PASS 256: sha stream size=1000 step=65
+PASS 257: sha stream size=1000 step=511
+PASS 258: sha stream size=65537 step=1
+PASS 259: sha stream size=65537 step=7
+PASS 260: sha stream size=65537 step=63
+PASS 261: sha stream size=65537 step=64
+PASS 262: sha stream size=65537 step=65
+PASS 263: sha stream size=65537 step=511
+PASS 264: sha multi-MB hexOfFile default chunk
+PASS 265: sha multi-MB hexOfFile odd chunk
+PASS 266: sha multi-MB matches system sha256
+PASS 267: history filter bundle count
+PASS 268: history status filter
+PASS 269: last successful mode
+PASS 270: last successful confidence
+PASS 271: corrupt history resets
+PASS 272: corrupt backup created
+PASS 273: archive success count
+PASS 274: archive failure count
+PASS 275: archive rate
+PASS 276: archive mode
+PASS 277: archive file persisted
+PASS 278: generic archive rule matches
+
+TEST SUMMARY: passed=278, failed=0
+using fetched pinned upstream: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/wc-encore-ref-tuogt1po/Encore-Lite-21b9b75374254f456eb44e32f0ff9b6282a5fef8
+work dir: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/wc-patcher-test-yb7y0v2_
+[1] apply_patch idempotency + content checks
+  PASS  first apply exits 0
+  PASS  second apply (idempotent) exits 0
+  PASS  patched sources contain 'whaleMainConvert'
+  PASS  patched sources contain 'WHALE_VERSION_JSON'
+  PASS  patched sources contain 'WHALE_TROLLSTORE'
+  PASS  patched sources contain '--allow-high-minos'
+  PASS  patched sources contain '--engine-dir'
+  PASS  patched sources contain '--remove-unknown-extensions'
+  PASS  patched sources contain 'NSJSONSerialization'
+  PASS  patched sources contain 'whaleEmitDone'
+  PASS  patched sources contain 'whaleEmitError'
+  PASS  patched sources contain '@"event"'
+  PASS  patched sources contain '@"success"'
+  PASS  patched sources contain 'WHALE_EXIT_UNSUPPORTED_HOST'
+  PASS  patched sources contain 'WHALE_EXIT_ENCRYPTED'
+  PASS  patched sources contain 'WHALE_EXIT_HIGH_MINOS'
+  PASS  patched sources contain 'WHALE_EXIT_MISSING_RESOURCE'
+  PASS  patched sources contain 'makeStandalone'
+  PASS  patched sources contain 'lowerMinimum'
+  PASS  patched sources contain 'EncoreMinimumOSVersion'
+  PASS  patched sources contain 'kHelper = @""'
+  PASS  patched sources contain 'whaleConfigureEngine'
+  PASS  patched sources contain 'whaleExtractIPA'
+  PASS  patched sources contain 'rename('
+  PASS  patched sources contain 'geteuid()'
+  PASS  exit code 21 referenced
+  PASS  exit code 22 referenced
+  PASS  exit code 23 referenced
+  PASS  exit code 24 referenced
+  PASS  version JSON literal exact
+  PASS  marker bridge-include once
+  PASS  marker say-json once
+  PASS  marker const-kData once
+  PASS  marker const-kHelper once
+  PASS  marker write-signed once
+  PASS  marker dispatch once
+  PASS  whaleSignChange forward-declared in bridge
+  PASS  writeSigned keeps upstream ldid under #else
+  PASS  no set-but-unused whaleEngineDir global
+  PASS  brace balance (string/comment aware)
+  PASS  whale_patch_bridge.h copied
+  PASS  whale_zip.h copied
+  PASS  upstream static void makeStandalone retained
+  PASS  upstream static void lowerMinimum retained
+  PASS  upstream int argc, char **argv) retained
+  PASS  wrong upstream version rejected
+  PASS  whale_zip.h compiles + links
+  PASS  zip extraction runs
+  PASS  extracted Info.plist
+  PASS  extracted dylib
+[2] fetch_engine_pack synthetic deb + Packages
+  PASS  fetch exits 0
+  PASS  pack has manifest.json
+  PASS  pack has data/catalog.tsv
+  PASS  pack has data/forced.txt
+  PASS  pack has data/split-overlays.txt
+  PASS  pack has libraries/EncoreApps16.dylib
+  PASS  pack has libraries/libswift_errno.dylib
+  PASS  pack has libraries/EncoreUIKit16.dylib
+  PASS  pack has libraries/link-to-apps.dylib
+  PASS  pack has 17.0/data/catalog.tsv
+  PASS  pack has 17.0/libraries/EncoreApps16.dylib
+  PASS  pack has 17.3/data/forced.txt
+  PASS  pack has 17.3/libraries/libswift_stdio.dylib
+  PASS  pack has licenses/LICENSE
+  PASS  pack has licenses/THIRD_PARTY_NOTICES.md
+  PASS  symlink materialized (regular file)
+  PASS  materialized content correct
+  PASS  manifest schemaVersion=1
+  PASS  manifest engineId
+  PASS  manifest debSHA256
+  PASS  manifest helperApi range
+  PASS  all manifest SHA-256 match
+  PASS  postinst sentinel NOT created (scripts never run)
+  PASS  verify good pack exits 0
+  PASS  verify report ok=true
+  PASS  tampered SHA rejected (nonzero)
+  PASS  tamper error mentions SHA
+  PASS  unknown version lists available and fails
+[3] verify detects deleted file
+  PASS  verify fails after delete
+  PASS  failure reported in JSON
+[4] py_compile all patcher Python
+  PASS  compile apply_patch.py
+  PASS  compile build_patch_helper.py
+  PASS  compile fetch_engine_pack.py
+  PASS  compile verify_engine_pack.py
+  PASS  compile run_tests.py
+[5] build_patch_helper --dry-run
+  PASS  dry-run exits 0
+  PASS  dry-run command contains -DWHALE_TROLLSTORE=1
+  PASS  dry-run command contains -DENCORE_JAILBREAK=1
+  PASS  dry-run command contains tweak/patcher/main.mm
+  PASS  dry-run command contains -lsqlite3
+  PASS  dry-run command contains -lz
+  PASS  dry-run command contains -framework
+  PASS  dry-run command contains Foundation
+  PASS  dry-run command contains -target
+  PASS  dry-run command contains arm64-apple-ios15.0
+  PASS  dry-run command contains whale-helper.entitlements.plist
+  PASS  apply_patch invoked in work copy
+
+97 passed, 0 failed
+== Swift logic tests ==
+swiftc: /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc
+PASS: default 2.1.1 install argv: expected ["install", "custom", "/var/mobile/Documents/test.ipa"], got ["install", "custom", "/var/mobile/Documents/test.ipa"]
+PASS: force token is present and IPA remains last: expected ["install", "force", "custom", "/var/mobile/Documents/test.ipa"], got ["install", "force", "custom", "/var/mobile/Documents/test.ipa"]
+PASS: IPA path is the final argument: expected Optional("/var/mobile/Documents/test.ipa"), got Optional("/var/mobile/Documents/test.ipa")
+PASS: force is recognized by upstream parser
+PASS: installd method token: expected ["install", "force", "installd", "/var/mobile/Documents/test.ipa"], got ["install", "force", "installd", "/var/mobile/Documents/test.ipa"]
+PASS: conservative 1.x positional fallback: expected ["install", "force", "/var/mobile/Documents/test.ipa"], got ["install", "force", "/var/mobile/Documents/test.ipa"]
+PASS: two install variants are provided: expected 2, got 2
+PASS: all variants keep IPA last: expected Optional("/var/mobile/Documents/test.ipa"), got Optional("/var/mobile/Documents/test.ipa")
+PASS: default uninstall uses installd token: expected ["uninstall", "installd", "com.example.app"], got ["uninstall", "installd", "com.example.app"]
+PASS: custom uninstall token: expected ["uninstall", "custom", "com.example.app"], got ["uninstall", "custom", "com.example.app"]
+PASS: uninstall-path arguments: expected ["uninstall-path", "custom", "/var/containers/x.app"], got ["uninstall-path", "custom", "/var/containers/x.app"]
+PASS: list-installed argv: expected ["list-installed"], got ["list-installed"]
+PASS: extract argv: expected ["extract", "com.example.app", "/tmp/out.ipa"], got ["extract", "com.example.app", "/tmp/out.ipa"]
+PASS: version argv: expected ["version"], got ["version"]
+PASS: selftest argv: expected ["selftest"], got ["selftest"]
+PASS: 171 is a force-conflict code
+PASS: 0 is not a force conflict
+PASS: 180 is not an overwrite conflict
+PASS: 182 is a non-fatal developer-mode warning
+PASS: 184 is a non-fatal extra-encrypted-binary warning
+PASS: 171 is not classified as a warning
+PASS: ENOENT spawn failure is environment unsupported
+PASS: EACCES spawn failure is environment unsupported
+PASS: non-root -1 message is environment unsupported
+PASS: 171 is a user-confirmed install conflict, not environment failure
+PASS: 180 is a FairPlay error, not an environment failure
+PASS: custom unsupported-command code is environment unsupported
+PASS: 171 Chinese overwrite guidance: expected '同名' in '已存在同名 Bundle ID 的非 TrollStore 应用。确认覆盖后可使用强制安装；覆盖通常会保留原有数据，但仍建议先备份。'
+PASS: 180 Chinese encryption guidance: expected '加密' in '主二进制仍处于 FairPlay 加密状态，TrollStore 无法直接签名/绕过；请使用已解密的 IPA。'
+PASS: 182 developer mode guidance: expected '开发者模式' in '非致命警告，但安装器返回非零退出码（未视为成功）：应用已安装，但系统要求启用开发者模式；按提示完成开发者模式启用并可能需要重启。'
+PASS: 184 extension encryption guidance: expected '扩展' in '非致命警告，但安装器返回非零退出码（未视为成功）：主程序已安装，但部分扩展或内嵌二进制仍加密，相关扩展可能无法运行。'
+PASS: 173 ldid guidance: expected 'ldid' in '应用未正确签名，且 ldid 不存在或无法运行；请先在自检中修复 ldid。'
+PASS: 166 missing IPA guidance: expected 'IPA' in 'IPA 文件不存在或当前进程无法读取。'
+PASS: 201 app-not-found guidance: expected 'Bundle ID' in '未在已安装应用容器中找到指定 Bundle ID 的应用。'
+PASS: helper JSON message overrides generic mapping: expected 自定义中文错误, got 自定义中文错误
+PASS: stderr diagnostics are appended: expected 'ldid: bad signature' in 'ldid 签名失败，请查看诊断日志中的 ldid 输出。
+
+诊断日志：
+ldid: bad signature'
+PASS: JSON error parsing: expected Optional("x"), got Optional("x")
+PASS: non-JSON returns nil
+
+ALL ROOTBRIDGE LOGIC TESTS PASSED
+
+== Python/static/vendor tests ==
+test_objc_brackets_balanced_and_symbols_present (test_rootbridge_scripts.RootBridgeStaticTests) ... ok
+test_python_scripts_compile (test_rootbridge_scripts.RootBridgeStaticTests) ... ok
+test_swift_public_api_names (test_rootbridge_scripts.RootBridgeStaticTests) ... FAIL
+test_macho_minos_parser (test_rootbridge_scripts.VendorBuildIntegrationTests) ... ok
+test_vendor_real_reference_and_dry_run (test_rootbridge_scripts.VendorBuildIntegrationTests) ... skipped 'pinned TrollStore reference is unavailable'
+
+======================================================================
+FAIL: test_swift_public_api_names (test_rootbridge_scripts.RootBridgeStaticTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/runner/work/WhaleCompat/WhaleCompat/Tests/rootbridge/test_rootbridge_scripts.py", line 168, in test_swift_public_api_names
+    self.assertIn(fragment, text, f"missing public API: {fragment}")
+AssertionError: 'public func extractInstalledApp' not found in '//\n//  RootBridge.swift\n//  WhaleCompat\n//\n//  Public RootBridge API.  See Docs/INTERFACES.md §4.\n//\n//  The Objective-C process layer is WCSubprocess.h/.m.  The command argument\n//  and exit-code logic is intentionally in InstallCommandLogic.swift so it\n//  can be unit-tested on Linux with Foundation only.\n//\n\nimport Foundation\nimport UIKit\nimport Security\n\nprivate func wcSubprocessStream(_ result: WCSubprocessResult, _ isStderr: Bool) -> String {\n    let keys = isStderr ? ["__stderrp", "stderr"] : ["__stdoutp", "stdout"]\n    for key in keys {\n        let sel = NSSelectorFromString(key)\n        if result.responds(to: sel) {\n            return result.perform(sel)?.takeUnretainedValue() as? String ?? ""\n        }\n    }\n    return ""\n}\n\n// MARK: - Public models\n\npublic struct WCInstalledApp: Codable, Identifiable {\n    public var id: String { bundleId }\n    public var bundleId: String\n    public var name: String\n    public var version: String\n    public var build: String\n    public var path: String\n    public var minOS: String\n    public var isTrollStore: Bool\n    public var isEncrypted: Bool\n    public var isSystem: Bool\n    public var sizeBytes: Int64\n\n    public init(bundleId: String,\n                name: String,\n                version: String,\n                build: String,\n                path: String,\n                minOS: String,\n                isTrollStore: Bool,\n                isEncrypted: Bool,\n                isSystem: Bool,\n                sizeBytes: Int64) {\n        self.bundleId = bundleId\n        self.name = name\n        self.version = version\n        self.build = build\n        self.path = path\n        self.minOS = minOS\n        self.isTrollStore = isTrollStore\n        self.isEncrypted = isEncrypted\n        self.isSystem = isSystem\n        self.sizeBytes = sizeBytes\n    }\n}\n\npublic struct WCCommandResult {\n    public let exitCode: Int32\n    public let stdout: String\n    public let stderr: String\n    public let humanMessage: String\n    public let rawJSON: [String: Any]\n\n    public var succeeded: Bool { exitCode == 0 }\n\n    public init(exitCode: Int32,\n                 stdout: String,\n                 stderr: String,\n                 humanMessage: String,\n                 rawJSON: [String: Any]) {\n        self.exitCode = exitCode\n        self.stdout = stdout\n        self.stderr = stderr\n        self.humanMessage = humanMessage\n        self.rawJSON = rawJSON\n    }\n}\n\npublic struct WCSelfTestItem: Codable, Identifiable {\n    public var id: String\n    public var title: String\n    public var level: String\n    public var detail: String\n    public var fixHint: String\n\n    public init(id: String, title: String, level: String, detail: String, fixHint: String) {\n        self.id = id\n        self.title = title\n        self.level = level\n        self.detail = detail\n        self.fixHint = fixHint\n    }\n}\n\npublic struct WCSelfTestReport: Codable {\n    public var hostOSVersion: String\n    public var deviceModel: String\n    public var trollStoreVersion: String\n    public var items: [WCSelfTestItem]\n    public var overallLevel: String\n    public var generatedAt: String\n\n    public init(hostOSVersion: String,\n                deviceModel: String,\n                trollStoreVersion: String,\n                items: [WCSelfTestItem],\n                overallLevel: String,\n                generatedAt: String) {\n        self.hostOSVersion = hostOSVersion\n        self.deviceModel = deviceModel\n        self.trollStoreVersion = trollStoreVersion\n        self.items = items\n        self.overallLevel = overallLevel\n        self.generatedAt = generatedAt\n    }\n}\n\n// MARK: - UIKit document interaction retainer\n\nprivate final class WCDocumentInteractionDelegate: NSObject, UIDocumentInteractionControllerDelegate {\n    // The controller is retained by RootBridge; no delegate callbacks are\n    // required for presentOpenInMenu(from:in:animated:).\n}\n\n// MARK: - RootBridge\n\npublic final class RootBridge {\n    public static let shared = RootBridge()\n\n    private let taskLock = NSLock()\n    private let stagingLock = NSLock()\n    private var runningTokens: [UUID: WCCancelToken] = [:]\n    private var documentController: UIDocumentInteractionController?\n    private var documentDelegate: WCDocumentInteractionDelegate?\n\n    private init() {}\n\n    // MARK: - Executable discovery\n\n    private struct ExecutableStatus {\n        var path: String?\n        var exists: Bool\n        var executable: Bool\n        var minOS: String?\n        var minOSCompatible: Bool?\n    }\n\n    private func executableStatus(at path: String) -> ExecutableStatus {\n        let fileManager = FileManager.default\n        var isDirectory: ObjCBool = false\n        let exists = fileManager.fileExists(atPath: path, isDirectory: &isDirectory)\n        let executable = exists && !isDirectory.boolValue && fileManager.isExecutableFile(atPath: path)\n\n        guard exists, executable else {\n            return ExecutableStatus(path: nil, exists: exists, executable: executable,\n                                    minOS: nil, minOSCompatible: nil)\n        }\n\n        let minOS = try? WCSubprocess.minimumOSVersionForMachO(atPath: path)\n        let hostVersion = UIDevice.current.systemVersion\n        if let minOS, !minOS.isEmpty {\n            let comparison = WCSubprocess.compareVersion(minOS, toVersion: hostVersion)\n            return ExecutableStatus(path: path, exists: true, executable: true,\n                                    minOS: minOS, minOSCompatible: comparison != ComparisonResult.orderedDescending)\n        }\n\n        // A missing minOS load command is not treated as a hard incompatibility.\n        return ExecutableStatus(path: path, exists: true, executable: true,\n                                minOS: nil, minOSCompatible: true)\n    }\n\n    private func bundledExecutableStatus(_ name: String) -> ExecutableStatus {\n        let path = (Bundle.main.bundlePath as NSString).appendingPathComponent(name)\n        let direct = executableStatus(at: path)\n        let resolved: ExecutableStatus\n        if direct.executable {\n            resolved = direct\n        } else if direct.exists {\n            // 部分 TrollStore（含第三方修改版）解包时不保留嵌套 Mach-O 的 +x 权限，\n            // 且外壳对 .app 目录无写权限。字节原样复制到 App 私有目录并设 0755 后，\n            // Mach-O 与代码签名内容不变，不改动系统与包内原始文件。\n            if let staged = stageBundledExecutableForExecution(name: name, sourcePath: path) {\n                resolved = executableStatus(at: staged)\n            } else {\n                resolved = direct\n            }\n        } else {\n            resolved = direct\n        }\n        if name == "ldid", let resolvedPath = resolved.path, resolved.executable {\n            // patch-helper 桥接层通过 WHALE_LDID 环境变量优先定位外部 ldid。\n            setenv("WHALE_LDID", resolvedPath, 1)\n        }\n        return resolved\n    }\n\n    private func stageBundledExecutableForExecution(name: String, sourcePath: String) -> String? {\n        guard !name.isEmpty, name != ".", name != "..", !name.contains("/") else { return nil }\n        stagingLock.lock()\n        defer { stagingLock.unlock() }\n\n        let fm = FileManager.default\n        guard let supportDir = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {\n            return nil\n        }\n        let binDir = supportDir.appendingPathComponent("BundledHelpers", isDirectory: true)\n        let dest = binDir.appendingPathComponent(name)\n        do {\n            try fm.createDirectory(\n                at: binDir,\n                withIntermediateDirectories: true,\n                attributes: [.posixPermissions: NSNumber(value: 0o755)]\n            )\n            let srcAttrs = try? fm.attributesOfItem(atPath: sourcePath)\n            let srcSize = (srcAttrs?[.size] as? NSNumber)?.int64Value ?? -1\n            let dstAttrs = try? fm.attributesOfItem(atPath: dest.path)\n            let dstSize = (dstAttrs?[.size] as? NSNumber)?.int64Value ?? -2\n\n            if srcSize != dstSize || !fm.isExecutableFile(atPath: dest.path) {\n                if fm.fileExists(atPath: dest.path) {\n                    try fm.removeItem(at: dest)\n                }\n                try fm.copyItem(atPath: sourcePath, toPath: dest.path)\n            }\n            try fm.setAttributes([.posixPermissions: NSNumber(value: 0o755)], ofItemAtPath: dest.path)\n            guard fm.isExecutableFile(atPath: dest.path) else { return nil }\n            return dest.path\n        } catch {\n            return nil\n        }\n    }\n\n    public func findBundledExecutable(_ name: String) -> String? {\n        let status = bundledExecutableStatus(name)\n        guard status.executable, status.minOSCompatible != false else { return nil }\n        return status.path\n    }\n\n    // MARK: - Synchronous/asynchronous process execution\n\n    @discardableResult\n    public func runCommand(executable: String,\n                           arguments: [String],\n                           rootPersona: Bool,\n                           environment: [String: String]?,\n                           timeout: TimeInterval,\n                           onOutput: ((String) -> Void)?) -> WCCommandResult {\n        let requestedRootPersona = rootPersona\n        let effectiveRootPersona = requestedRootPersona &&\n            WCInstallCommand.allowsElevatedPersona(\n                executable: executable,\n                arguments: arguments\n            )\n\n        let result = WCSubprocess.runExecutable(\n            executable,\n            arguments: arguments,\n            rootPersona: effectiveRootPersona,\n            timeout: timeout,\n            environment: environment,\n            onOutput: onOutput,\n            cancellationToken: nil\n        )\n\n        var raw: [String: Any] = [\n            "exitCode": result.exitCode,\n            "stdout": wcSubprocessStream(result, false),\n            "stderr": wcSubprocessStream(result, true),\n            "timedOut": result.timedOut,\n            "spawnFailed": result.spawnFailed,\n            "spawnError": result.spawnError,\n            "rootPersonaRequested": requestedRootPersona,\n            "rootPersonaUsed": effectiveRootPersona\n        ]\n        if requestedRootPersona && !effectiveRootPersona {\n            raw["rootPersonaDowngraded"] = true\n            raw["rootPersonaDowngradeReason"] =\n                "only install and read-only extract may use the root helper persona"\n        }\n\n        if let object = RootBridge.jsonObject(from: wcSubprocessStream(result, false)) {\n            raw["json"] = object\n            for (key, value) in object where raw[key] == nil {\n                raw[key] = value\n            }\n        }\n\n        let message = WCInstallCommand.humanMessage(\n            exitCode: result.exitCode,\n            stdout: wcSubprocessStream(result, false),\n            stderr: wcSubprocessStream(result, true)\n        )\n        raw["humanMessage"] = message\n\n        if WCInstallCommand.isForceConflict(result.exitCode) {\n            raw["requiresForce"] = true\n            raw["canForce"] = true\n        }\n        if WCInstallCommand.isNonFatalWarning(result.exitCode) {\n            raw["nonFatalWarning"] = true\n        }\n        if result.exitCode == WCInstallCommand.helperEncryptedApp {\n            raw["encrypted"] = true\n        }\n\n        return WCCommandResult(\n            exitCode: result.exitCode,\n            stdout: wcSubprocessStream(result, false),\n            stderr: wcSubprocessStream(result, true),\n            humanMessage: message,\n            rawJSON: raw\n        )\n    }\n\n    public func runCommandAsync(executable: String,\n                                arguments: [String],\n                                rootPersona: Bool,\n                                environment: [String: String]?,\n                                onProgress: @escaping (String) -> Void,\n                                completion: @escaping (WCCommandResult) -> Void) -> UUID {\n        let token=[REDACTED]()\n        let taskID = UUID()\n\n        taskLock.lock()\n        runningTokens[taskID] = token\n        taskLock.unlock()\n\n        DispatchQueue.global(qos: .userInitiated).async { [weak self] in\n            guard let self else { return }\n            let result = self.runCommand(\n                executable: executable,\n                arguments: arguments,\n                rootPersona: rootPersona,\n                environment: environment,\n                timeout: 0,\n                onOutput: onProgress\n            )\n\n            self.taskLock.lock()\n            self.runningTokens.removeValue(forKey: taskID)\n            self.taskLock.unlock()\n\n            DispatchQueue.main.async {\n                completion(result)\n            }\n        }\n\n        return taskID\n    }\n\n    public func cancelCommand(token: UUID) {\n        taskLock.lock()\n        let processToken=[REDACTED][token]\n        taskLock.unlock()\n        processToken?.cancel()\n    }\n\n    // MARK: - Installation\n\n    /// 安装前强制安全闸：所有调用 installIPA 的 UI 与协调器统一经过此检查，\n    /// 在任何 helper 调用或 TrollStore URL Scheme 兜底之前生效。\n    private func preInstallSafetyCheck(ipaPath: String, force: Bool) -> WCCommandResult? {\n        let fm = FileManager.default\n        guard fm.fileExists(atPath: ipaPath) else {\n            return WCCommandResult(\n                exitCode: 166,\n                stdout: "",\n                stderr: "IPA not found: \\(ipaPath)",\n                humanMessage: "IPA 文件不存在或当前进程无法读取。",\n                rawJSON: ["blockedBySafetyPolicy": true, "reason": "ipa-missing"]\n            )\n        }\n\n        func volumeSpace(_ dirPath: String) -> (free: UInt64, total: UInt64)? {\n            guard let attrs = try? fm.attributesOfFileSystem(forPath: dirPath),\n                  let free = (attrs[.systemFreeSize] as? NSNumber)?.uint64Value,\n                  let total = (attrs[.systemSize] as? NSNumber)?.uint64Value,\n                  total > 0 else { return nil }\n            return (free, total)\n        }\n\n        let ipaSize = ((try? fm.attributesOfItem(atPath: ipaPath))?[.size] as? NSNumber)?.uint64Value ?? 0\n        var volumePaths = [NSHomeDirectory(), (ipaPath as NSString).deletingLastPathComponent]\n        let tempDir = NSTemporaryDirectory()\n        if !tempDir.isEmpty { volumePaths.append(tempDir) }\n        for dirPath in volumePaths {\n            guard let v = volumeSpace(dirPath) else { continue }\n            if !AppSafetyPolicy.hasSufficientInstallSpace(inputBytes: ipaSize, freeBytes: v.free, totalVolumeBytes: v.total) {\n                let budget = AppSafetyPolicy.installDiskBudget(inputBytes: ipaSize, totalVolumeBytes: v.total)\n                let reserveText = budget.map { AppSafetyPolicy.formatByteSize($0.safetyReserveBytes) } ?? "8.00 GB"\n                return WCCommandResult(\n                    exitCode: 28,\n                    stdout: "",\n                    stderr: "insufficient disk reserve at \\(dirPath)",\n                    humanMessage: "为保护系统稳定性，安装前磁盘安全预检已拦截：安装后设备仍需保留至少 \\(reserveText) 的安全底线空间（防止覆盖写入失败 178 或系统存储耗尽）。请先清理缓存/空间后再试。",\n                    rawJSON: ["blockedBySafetyPolicy": true, "reason": "disk-reserve"]\n                )\n            }\n        }\n\n        let probeDict = WhaleCoreJSON.stringDictionary(WhaleCore.probeIPA(ipaPath))\n        let bundleId = ((probeDict["bundleId"] as? String) ?? (probeDict["CFBundleIdentifier"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)\n        let probeProtected = (probeDict["isProtectedBundleId"] as? Bool) == true\n\n        func blocked179(_ detail: String) -> WCCommandResult {\n            WCCommandResult(\n                exitCode: 179,\n                stdout: "",\n                stderr: detail,\n                humanMessage: "目标属于系统内置 App 或受保护的 TrollStore 本体，官方安装器已拦截（未做任何修改）。小鲸前置安全保护已提前拦截：\\(detail)",\n                rawJSON: ["blockedBySafetyPolicy": true, "reason": detail]\n            )\n        }\n\n        if bundleId.isEmpty {\n            return WCCommandResult(\n                exitCode: 31,\n                stdout: "",\n                stderr: "unable to identify CFBundleIdentifier from IPA",\n                humanMessage: "无法从该 IPA 的 Info.plist 读取有效 Bundle ID，小鲸安全策略已拒绝安装（未做任何修改）。",\n                rawJSON: ["blockedBySafetyPolicy": true, "reason": "unidentified-bundle-id"]\n            )\n        }\n        if probeProtected || AppSafetyPolicy.isProtectedBundleId(bundleId) {\n            return blocked179("目标 Bundle ID（\\(bundleId)）属于受保护标识。")\n        }\n\n        let installed = self.listInstalledApps()\n        let matching = installed.filter { $0.bundleId.lowercased() == bundleId.lowercased() }\n        for app in matching where AppSafetyPolicy.isProtectedInstalledTarget(bundleId: app.bundleId, isSystem: app.isSystem, bundlePath: app.path) {\n            return blocked179("已装目标 \\(bundleId) 位于系统或非用户容器路径（\\(app.path.isEmpty ? "未知路径" : app.path)）。")\n        }\n\n        if force {\n            let candidates: [(isSystem: Bool, path: String)] = matching.map { ($0.isSystem, $0.path) }\n            let verdict = AppSafetyPolicy.evaluateForceInstall(bundleId: bundleId, installedCandidates: candidates)\n            if !verdict.allowed {\n                return WCCommandResult(\n                    exitCode: 207,\n                    stdout: "",\n                    stderr: "force install blocked by Whale safety policy: \\(verdict.reason)",\n                    humanMessage: verdict.reason + "\\n小鲸安全策略已拦截本次强制覆盖，原应用未被修改。建议选择“共存分身”安装。",\n                    rawJSON: ["blockedBySafetyPolicy": true, "reason": verdict.reason]\n                )\n            }\n        }\n        return nil\n    }\n\n    public func installIPA(at path: String,\n                           force: Bool,\n                           completion: @escaping (WCCommandResult) -> Void) {\n        DispatchQueue.global(qos: .userInitiated).async { [weak self] in\n            guard let self else { return }\n\n            if let blocked = self.preInstallSafetyCheck(ipaPath: path, force: force) {\n                DispatchQueue.main.async { completion(blocked) }\n                return\n            }\n\n            let helperPath = self.findBundledExecutable("install-helper")\n\n            guard let helperPath else {\n                let opened = self.installViaURLScheme(ipaPath: path)\n                let result = WCCommandResult(\n                    exitCode: opened ? 0 : -200,\n                    stdout: opened ? "fallback=apple-magnifier-url-scheme" : "",\n                    stderr: opened ? "" : "install-helper unavailable and URL scheme could not be initiated",\n                    humanMessage: opened\n                        ? "未找到可用的内置 install-helper，已尝试通过 TrollStore URL Scheme 打开安装。"\n                        : "内置 install-helper 不可用，且无法发起 TrollStore URL Scheme 安装。",\n                    rawJSON: ["fallback": "url-scheme", "urlSchemeOpened": opened]\n                )\n                DispatchQueue.main.async { completion(result) }\n                return\n            }\n\n            let arguments = WCInstallCommand.installArguments(\n                ipaPath: path,\n                force: force,\n                method: .custom\n            )\n            let result = self.runCommand(\n                executable: helperPath,\n                arguments: arguments,\n                rootPersona: true,\n                environment: nil,\n                timeout: 600,\n                onOutput: nil\n            )\n\n            // Only missing/root-environment failure automatically opens the\n            // external URL flow.  171, 180, 183 etc. are returned to the UI so\n            // the user can explicitly confirm overwrite or choose share.\n            if result.rawJSON["spawnFailed"] as? Bool == true ||\n                WCInstallCommand.isEnvironmentUnsupported(\n                    exitCode: result.exitCode,\n                    stdout: result.stdout,\n                    stderr: result.stderr,\n                    spawnError: result.rawJSON["spawnError"] as? Int32 ?? 0\n                ) {\n                let opened = self.installViaURLScheme(ipaPath: path)\n                if opened {\n                    var raw = result.rawJSON\n                    raw["fallback"] = "url-scheme"\n                    raw["urlSchemeOpened"] = true\n                    let fallback = WCCommandResult(\n                        exitCode: result.exitCode,\n                        stdout: result.stdout,\n                        stderr: result.stderr,\n                        humanMessage: result.humanMessage + "\\n已尝试改用 TrollStore URL Scheme。",\n                        rawJSON: raw\n                    )\n                    DispatchQueue.main.async { completion(fallback) }\n                    return\n                }\n            }\n\n            DispatchQueue.main.async { completion(result) }\n        }\n    }\n\n    public func installViaURLScheme(ipaPath: String) -> Bool {\n        let fileManager = FileManager.default\n        guard fileManager.fileExists(atPath: ipaPath) else { return false }\n\n        let sourceURL = URL(fileURLWithPath: ipaPath)\n        // File copying may be slow; do it on the caller\'s queue before hopping\n        // to the main thread for UIApplication.open.\n        let accessibleURL = copyToSharedDocumentsIfNeeded(sourceURL) ?? sourceURL\n\n        var components = URLComponents()\n        components.scheme = "apple-magnifier"\n        components.host = "install"\n        components.queryItems = [\n            URLQueryItem(name: "url", value: accessibleURL.absoluteString)\n        ]\n        guard let url = components.url else { return false }\n\n        let openURL: () -> Bool = {\n            UIApplication.shared.open(url, options: [:]) { success in\n                if !success {\n                    NSLog("[RootBridge] apple-magnifier open failed: %@", url.absoluteString)\n                }\n            }\n            return true\n        }\n\n        if Thread.isMainThread {\n            return openURL()\n        }\n\n        var result = false\n        DispatchQueue.main.sync { result = openURL() }\n        return result\n    }\n\n    private func copyToSharedDocumentsIfNeeded(_ sourceURL: URL) -> URL? {\n        let fileManager = FileManager.default\n        let sharedDirectory = URL(fileURLWithPath: "/var/mobile/Documents/WhaleCompat/Installs",\n                                   isDirectory: true)\n\n        do {\n            try fileManager.createDirectory(at: sharedDirectory,\n                                             withIntermediateDirectories: true,\n                                             attributes: nil)\n            let destination = sharedDirectory.appendingPathComponent(sourceURL.lastPathComponent)\n            if fileManager.fileExists(atPath: destination.path) {\n                try fileManager.removeItem(at: destination)\n            }\n            try fileManager.copyItem(at: sourceURL, to: destination)\n            return destination\n        } catch {\n            // The app may still be able to expose the original sandbox file\n            // through a document interaction controller.\n            return nil\n        }\n    }\n\n    public func openInTrollStore(ipaPath: String) -> Bool {\n        let perform: () -> Bool = {\n            guard FileManager.default.fileExists(atPath: ipaPath),\n                  let window = Self.keyWindow() else { return false }\n\n            let url = URL(fileURLWithPath: ipaPath)\n            let controller = UIDocumentInteractionController(url: url)\n            let delegate = WCDocumentInteractionDelegate()\n            controller.delegate = delegate\n            self.documentController = controller\n            self.documentDelegate = delegate\n\n            let presented = controller.presentOpenInMenu(\n                from: window.bounds,\n                in: window,\n                animated: true\n            )\n            if !presented {\n                _ = controller.presentOptionsMenu(from: window.bounds, in: window, animated: true)\n            }\n            return true\n        }\n\n        if Thread.isMainThread {\n            return perform()\n        }\n        var result = false\n        DispatchQueue.main.sync { result = perform() }\n        return result\n    }\n\n    public func shareFile(at path: String, from viewController: UIViewController?) {\n        let present: () -> Void = {\n            guard FileManager.default.fileExists(atPath: path) else { return }\n            let url = URL(fileURLWithPath: path)\n            let activityVC = UIActivityViewController(activityItems: [url], applicationActivities: nil)\n\n            if let sourceView = viewController?.view ?? Self.keyWindow() {\n                activityVC.popoverPresentationController?.sourceView = sourceView\n                activityVC.popoverPresentationController?.sourceRect = CGRect(\n                    x: sourceView.bounds.midX,\n                    y: sourceView.bounds.midY,\n                    width: 0,\n                    height: 0\n                )\n            }\n\n            let topVC = viewController ?? Self.topViewController()\n            topVC?.present(activityVC, animated: true)\n        }\n\n        if Thread.isMainThread {\n            present()\n        } else {\n            DispatchQueue.main.async(execute: present)\n        }\n    }\n\n    // MARK: - Installed app management\n\n    public func uninstallApp(bundleId: String,\n                             completion: @escaping (WCCommandResult) -> Void) {\n        DispatchQueue.global(qos: .userInitiated).async {\n            // Security/data-protection policy: do not spawn official\n            // uninstall/uninstall-path.  Those commands can delete the app\'s\n            // data and shared containers.  Rollback is overwrite-install only.\n            let message = "为保护应用数据，小鲸兼容不提供一键卸载（卸载会删除应用数据容器与共享容器）。如需卸载请在 TrollStore 中由您手动确认操作；小鲸的回滚仅通过覆盖安装原版本进行，不会删除数据。"\n            let result = WCCommandResult(\n                exitCode: WCInstallCommand.helperUnsupportedCommand,\n                stdout: "",\n                stderr: "uninstall is disabled by the WhaleCompat command allowlist",\n                humanMessage: message,\n                rawJSON: [\n                    "ok": false,\n                    "code": WCInstallCommand.helperUnsupportedCommand,\n                    "error": "uninstall disabled to protect application and shared containers",\n                    "bundleId": bundleId\n                ]\n            )\n            DispatchQueue.main.async { completion(result) }\n        }\n    }\n\n    public func listInstalledApps() -> [WCInstalledApp] {\n        // Core: mobile persona first.  LSApplicationManager private\n        // canLaunchApplicationType: / applicationProxiesFor Bundle identifiers.\n        let mobileApps = listInstalledAppsViaLSApplication()\n        if !mobileApps.isEmpty {\n            return mobileApps\n        }\n\n        guard let helper = findBundledHelperForListing() else {\n            return []\n        }\n\n        let args = ["list-installed"]\n        let result = runCommand(\n            executable: helper,\n            arguments: args,\n            rootPersona: false,\n            environment: nil,\n            timeout: 30,\n            onOutput: nil\n        )\n\n        if result.exitCode != 0 {\n            return []\n        }\n\n        guard let data = result.stdout.data(using: .utf8),\n              let array = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {\n            return []\n        }\n\n        return array.compactMap { dict in\n            let bundleId = (dict["bundleId"] as? String) ?? (dict["CFBundleIdentifier"] as? String) ?? ""\n            guard !bundleId.isEmpty else { return nil }\n            let name = (dict["name"] as? String) ?? (dict["CFBundleDisplayName"] as? String) ?? (dict["CFBundleName"] as? String) ?? bundleId\n            let version = (dict["version"] as? String) ?? (dict["CFBundleShortVersionString"] as? String) ?? ""\n            let build = (dict["build"] as? String) ?? (dict["CFBundleVersion"] as? String) ?? ""\n            let path = (dict["path"] as? String) ?? (dict["bundlePath"] as? String) ?? ""\n            let minOS = (dict["minOS"] as? String) ?? (dict["MinimumOSVersion"] as? String) ?? ""\n            let isTrollStore = (dict["isTrollStore"] as? Bool) ?? false\n            let isEncrypted = (dict["isEncrypted"] as? Bool) ?? false\n            let isSystem = (dict["isSystem"] as? Bool) ?? bundleId.hasPrefix("com.apple.")\n            let sizeBytes: Int64 = {\n                if let n = dict["sizeBytes"] as? NSNumber { return n.int64Value }\n                if let n = dict["sizeBytes"] as? Int64 { return n }\n                if let n = dict["sizeBytes"] as? Int { return Int64(n) }\n                return 0\n            }()\n            return WCInstalledApp(\n                bundleId: bundleId,\n                name: name,\n                version: version,\n                build: build,\n                path: path,\n                minOS: minOS,\n                isTrollStore: isTrollStore,\n                isEncrypted: isEncrypted,\n                isSystem: isSystem,\n                sizeBytes: sizeBytes\n            )\n        }\n    }\n\n    private func findBundledHelperForListing() -> String? {\n        return findBundledExecutable("install-helper")\n    }\n\n    private func listInstalledAppsViaLSApplication() -> [WCInstalledApp] {\n        guard let workspaceClass = NSClassFromString("LSApplicationWorkspace") as? NSObject.Type else {\n            return []\n        }\n        let defaultWorkspaceSel = NSSelectorFromString("defaultWorkspace")\n        guard workspaceClass.responds(to: defaultWorkspaceSel),\n              let workspace = workspaceClass.perform(defaultWorkspaceSel)?.takeUnretainedValue() as? NSObject else {\n            return []\n        }\n\n        // applicationProxiesForBundleIdentifiers: is expensive with nil; prefer\n        // installedApplications / allApplications on modern iOS.\n        var proxies: [NSObject] = []\n        for selectorName in ["allApplications", "installedApplications"] {\n            let sel = NSSelectorFromString(selectorName)\n            if workspace.responds(to: sel),\n               let result = workspace.perform(sel)?.takeUnretainedValue() as? [NSObject] {\n                proxies = result\n                break\n            }\n        }\n\n        return proxies.compactMap { proxy in\n            guard let bundleId = Self.stringValue(proxy, "bundleIdentifier"), !bundleId.isEmpty else {\n                return nil\n            }\n            let name = Self.stringValue(proxy, "localizedName") ?? bundleId\n            let version = Self.stringValue(proxy, "shortVersionString") ?? ""\n            let build = Self.stringValue(proxy, "bundleVersion") ?? ""\n            var path = ""\n            if proxy.responds(to: NSSelectorFromString("bundleURL")),\n               let url = proxy.perform(NSSelectorFromString("bundleURL"))?.takeUnretainedValue() as? URL {\n                path = url.path\n            }\n            let minOS = Self.stringValue(proxy, "minimumOSVersion") ?? ""\n            let appType = Self.stringValue(proxy, "applicationType") ?? ""\n            let isSystem = appType.lowercased() == "system"\n            let isTrollStore = path.contains("TrollStore") || bundleId == "com.opa334.TrollStore"\n            return WCInstalledApp(\n                bundleId: bundleId,\n                name: name,\n                version: version,\n                build: build,\n                path: path,\n                minOS: minOS,\n                isTrollStore: isTrollStore,\n                isEncrypted: false,\n                isSystem: isSystem,\n                sizeBytes: 0\n            )\n        }\n    }\n\n    // MARK: - Entitlements / Self-test support\n\n    private func selfTestEntitlements() -> [String: Any] {\n        guard let task = SecTaskCreateFromSelf(nil) else { return [:] }\n        let value = SecTaskCopyValuesForEntitlements(task, ["platform-application", "com.apple.private.security.no-sandbox", "com.apple.private.security.storage.AppBundles", "com.apple.private.security.storage.AppDataContainers"] as CFArray, nil)\n        return (value as? [String: Any]) ?? [:]\n    }\n\n    public func selfTestReport() -> WCSelfTestReport {\n        let hostOS = UIDevice.current.systemVersion\n        var sysinfo = utsname()\n        uname(&sysinfo)\n        let machine = withUnsafePointer(to: &sysinfo.machine) { ptr in\n            ptr.withMemoryRebound(to: CChar.self, capacity: Int(MemoryLayout.size(ofValue: sysinfo.machine))) { cstr in\n                String(cString: cstr)\n            }\n        }\n\n        var items: [WCSelfTestItem] = []\n\n        // Host OS: iOS 16-17.3 preferred for Encore, others direct-only or yellow.\n        if hostOS.hasPrefix("16.") || hostOS.hasPrefix("17.0") || hostOS.hasPrefix("17.1") || hostOS.hasPrefix("17.2") || hostOS.hasPrefix("17.3") {\n            items.append(WCSelfTestItem(id: "host-os", title: "宿主系统版本", level: "green", detail: "iOS \\(hostOS)（\\(machine)）适合 Encore 引擎区间。", fixHint: "无需处理。"))\n        } else {\n            items.append(WCSelfTestItem(id: "host-os", title: "宿主系统版本", level: "yellow", detail: "iOS \\(hostOS) 超出 Encore 首选区间，可尝试直注模式。", fixHint: "使用直注模式并关闭 Encore。"))\n        }\n\n        // TrollStore availability\n        let tsBundleId = "com.opa334.TrollStore"\n        var tsLevel = "yellow"\n        var tsDetail = "未确认官方 TrollStore Bundle ID，可能为魔改版本；安装可通过 URL Scheme 兜底。"\n        if UIApplication.shared.canOpenURL(URL(string: "trollstore://")!) {\n            tsLevel = "green"\n            tsDetail = "TrollStore URL Scheme 可用。"\n        } else if trollStoreVersion() != nil {\n            tsLevel = "green"\n            tsDetail = "检测到 TrollStore \\(trollStoreVersion() ?? "")。"\n        }\n        items.append(WCSelfTestItem(id: "trollstore", title: "TrollStore 环境", level: tsLevel, detail: tsDetail, fixHint: "如使用第三方魔改 TrollStore，安装失败时可改用分享导出 IPA。"))\n        _ = tsBundleId\n\n        let ent = selfTestEntitlements()\n        let requiredEnts = [\n            ("platform-application", "platform-application"),\n            ("com.apple.private.security.no-sandbox", "no-sandbox"),\n            ("com.apple.private.security.storage.AppBundles", "storage.AppBundles"),\n            ("com.apple.private.security.storage.AppDataContainers", "storage.AppDataContainers")\n        ]\n        for (key, label) in requiredEnts {\n            let has = (ent[key] as? Bool) ?? false\n            let level = has ? "green" : "yellow"\n            let detail = has ? "已具备 \\(label)。" : "当前为基线权限签名，未授予 \\(label)；转换不依赖该项，安装走 URL Scheme 兜底。"\n            items.append(WCSelfTestItem(id: "ent-\\(label)", title: "外壳权限：\\(label)", level: level, detail: detail, fixHint: has ? "无需处理。" : "无需补签私有权限，保持基线签名避免 lsd 181。"))\n        }\n\n        // Bundled helpers\n        let helpers = [\n            ("install-helper", true),\n            ("patch-helper", false),\n            ("ldid", false)\n        ]\n        for (name, required) in helpers {\n            let status = bundledExecutableStatus(name)\n            let levelOK = status.exists && status.executable\n            let level: String\n            if levelOK {\n                level = "green"\n            } else {\n                level = "yellow"\n            }\n            let detail = levelOK ? "可执行，最低系统版本 \\(status.minOS ?? "?")。" : "不可直接执行，App 会自动尝试私有目录暂存或回退内置签名/URL Scheme。"\n            items.append(WCSelfTestItem(id: name, title: "内置工具 \\(name)", level: level, detail: detail, fixHint: levelOK ? "无需处理。" : "若功能不可用请检查磁盘空间或改用分享导出。"))\n            _ = required\n        }\n\n        // Disk space: show 1 decimal place and warn under 5GB.\n        let attrs = try? FileManager.default.attributesOfFileSystem(forPath: NSHomeDirectory())\n        let freeBytes = (attrs?[.systemFreeSize] as? NSNumber)?.doubleValue ?? 0\n        let freeGB = freeBytes / (1024.0 * 1024.0 * 1024.0)\n        let diskLevel = freeGB >= 5.0 ? "green" : (freeGB >= 2.0 ? "yellow" : "red")\n        items.append(WCSelfTestItem(\n            id: "disk",\n            title: "可用磁盘空间",\n            level: diskLevel,\n            detail: String(format: "约 %.1f GB 可用", freeGB),\n            fixHint: freeGB >= 5.0 ? "空间充足。" : "请先清理出至少 5GB 可用空间，避免转换过程中空间不足。"\n        ))\n\n        let hasRed = items.contains { $0.level == "red" }\n        let overall = hasRed ? "red" : (items.contains { $0.level == "yellow" } ? "yellow" : "green")\n        return WCSelfTestReport(\n            hostOSVersion: hostOS,\n            deviceModel: machine,\n            trollStoreVersion: trollStoreVersion() ?? "",\n            items: items,\n            overallLevel: overall,\n            generatedAt: ISO8601DateFormatter().string(from: Date())\n        )\n    }\n\n    public func installViaURLSchemeOrHelper(ipaPath: String) async -> Bool {\n        let installedBefore = listInstalledApps()\n        _ = installedBefore\n        return await withCheckedContinuation { continuation in\n            installIPA(at: ipaPath, force: false) { result in\n                continuation.resume(returning: result.succeeded)\n            }\n        }\n    }\n\n    private func listInstalledApps() -> [WCInstalledApp] {\n        return listInstalledApps()\n    }\n\n    private static func stringValue(_ proxy: NSObject, _ key: String) -> String? {\n        let sel = NSSelectorFromString(key)\n        guard proxy.responds(to: sel) else { return nil }\n        return proxy.perform(sel)?.takeUnretainedValue() as? String\n    }\n}\n\nextension RootBridge {\n    public func verifyIPAFile(at path: String, expectedSHA256: String?) -> Bool {\n        guard let expected = expectedSHA256, !expected.isEmpty else { return false }\n        guard let actual = try? PureSHA256.hexOfFile(at: path) else { return false }\n        return actual.lowercased() == expected.lowercased()\n    }\n}\n' : missing public API: public func extractInstalledApp
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.083s
+
+FAILED (failures=1, skipped=1)
+make: *** [test] Error 1
