@@ -68,13 +68,24 @@ final class EnginePackManager: NSObject, ObservableObject {
     }
 
     private func scanUserEngines() {
-        guard let directories = try? FileManager.default.contentsOfDirectory(at: AppPaths.engines, includingPropertiesForKeys: [.isDirectoryKey]) else { return }
+        guard let directories = try? FileManager.default.contentsOfDirectory(at: AppPaths.engines, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles]) else { return }
+        var infos: [EnginePackInfo] = []
         for directory in directories where directory.lastPathComponent != ".DS_Store" {
             guard directory.hasDirectoryPath else { continue }
             if let info = makeInfo(from: directory, source: "用户导入", isBuiltin: false) {
-                packs.removeAll { $0.id == info.id }
-                packs.append(info)
+                infos.append(info)
             }
+        }
+        // 同 engineId 存在多个目录时，规范目录（encore-<版本>）后写入以覆盖旧时间戳副本。
+        infos.sort { lhs, rhs in
+            let lCanonical = lhs.path.hasSuffix("/" + lhs.engineId)
+            let rCanonical = rhs.path.hasSuffix("/" + rhs.engineId)
+            if lCanonical != rCanonical { return !lCanonical }
+            return lhs.installedAt < rhs.installedAt
+        }
+        for info in infos {
+            packs.removeAll { $0.id == info.id }
+            packs.append(info)
         }
         packs.sort { $0.installedAt > $1.installedAt }
     }
@@ -86,10 +97,15 @@ final class EnginePackManager: NSObject, ObservableObject {
               let manifest = try? JSONDecoder().decode(EnginePackManifest.self, from: data) else {
             return nil
         }
-        let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.fileSizeKey], options: [.skipsHiddenFiles])) ?? []
-        let total = files.reduce(Int64(0)) { sum, url in
-            let values = try? url.resourceValues(forKeys: [.fileSizeKey])
-            return sum + Int64(values?.fileSize ?? 0)
+        var total: Int64 = 0
+        var fileCount = 0
+        if let enumerator = FileManager.default.enumerator(at: directory, includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey], options: [.skipsHiddenFiles]) {
+            for case let fileURL as URL in enumerator {
+                guard let values = try? fileURL.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
+                      values.isRegularFile == true else { continue }
+                fileCount += 1
+                total += Int64(values.fileSize ?? 0)
+            }
         }
         let attributes = try? FileManager.default.attributesOfItem(atPath: directory.path)
         let date = attributes?[.creationDate] as? Date ?? Date()
@@ -106,7 +122,7 @@ final class EnginePackManager: NSObject, ObservableObject {
             path: directory.path,
             source: source,
             isBuiltin: isBuiltin,
-            fileCount: files.count,
+            fileCount: fileCount,
             totalBytes: total,
             shaOK: nil,
             installedAt: date,
@@ -400,12 +416,19 @@ final class EnginePackManager: NSObject, ObservableObject {
             try EnginePackLayoutMapper.materialize(from: extracted, to: target)
             let debSHA = (try? PureSHA256.hexOfFile(at: debURL.path)) ?? FileSecurity.sha256(of: debURL)
             try writeManifest(for: target, version: version, debSHA: debSHA)
-            let final = AppPaths.uniqueURL(
-                in: AppPaths.engines,
-                named: "\(engineID)-\(Int(Date().timeIntervalSince1970))"
-            )
-            try fileManager.moveItem(at: target, to: final)
-            return final
+            // 清理早期版本留下的 "<engineID>-<时间戳>" 残留目录（可能带坏清单），只删严格匹配数字后缀的同级目录。
+            let legacyPrefix = "\(engineID)-"
+            if let children = try? fileManager.contentsOfDirectory(atPath: AppPaths.engines.path) {
+                for childName in children {
+                    guard childName.hasPrefix(legacyPrefix) else { continue }
+                    let stamp = String(childName.dropFirst(legacyPrefix.count))
+                    guard !stamp.isEmpty, stamp.allSatisfy({ $0.isNumber }) else { continue }
+                    let stale = AppPaths.engines.appendingPathComponent(childName, isDirectory: true)
+                    guard SafePath.isWithin(enginesRoot, child: stale.standardizedFileURL.path) else { continue }
+                    try? fileManager.removeItem(at: stale)
+                }
+            }
+            return target
         } catch {
             try? fileManager.removeItem(at: target)
             throw error
@@ -473,10 +496,11 @@ final class EnginePackManager: NSObject, ObservableObject {
 
     nonisolated private static func writeManifest(for directory: URL, version: String, debSHA: String) throws {
         var files: [String: String] = [:]
-        let enumerator = FileManager.default.enumerator(at: directory, includingPropertiesForKeys: [.isDirectoryKey])
+        let rootURL = directory.resolvingSymlinksInPath().standardizedFileURL
+        let enumerator = FileManager.default.enumerator(at: rootURL, includingPropertiesForKeys: [.isDirectoryKey])
         while let url = enumerator?.nextObject() as? URL {
             guard let values = try? url.resourceValues(forKeys: [.isDirectoryKey]), values.isDirectory == false else { continue }
-            let relative = url.path.replacingOccurrences(of: directory.path + "/", with: "")
+            guard let relative = EnginePackManifestPaths.relativePath(of: url, under: rootURL) else { continue }
             files[relative] = try PureSHA256.hexOfFile(at: url.path)
         }
         let manifest: [String: Any] = [

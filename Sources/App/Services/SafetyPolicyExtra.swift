@@ -553,3 +553,22 @@ enum SafeVolumeCapacity {
         return best
     }
 }
+
+
+/// 引擎包 manifest 相对路径计算：两侧 URL 统一解析符号链接（iOS 上 /var 与 /private/var 易混用），
+/// 用 hasPrefix 判断并 dropFirst 剥前缀，绝不用全局 replacingOccurrences（避免残留 /private 拼出 /privatelibraries/...）。
+enum EnginePackManifestPaths {
+    static func relativePath(of fileURL: URL, under rootURL: URL) -> String? {
+        var rootPath = rootURL.resolvingSymlinksInPath().standardizedFileURL.path
+        while rootPath.count > 1 && rootPath.hasSuffix("/") {
+            rootPath = String(rootPath.dropLast())
+        }
+        let filePath = fileURL.resolvingSymlinksInPath().standardizedFileURL.path
+        let prefix = rootPath + "/"
+        guard filePath.hasPrefix(prefix) else { return nil }
+        let relative = String(filePath.dropFirst(prefix.count))
+        guard !relative.isEmpty, relative != "manifest.json", !relative.hasPrefix("/"),
+              AppSafetyPolicy.isSafeArchiveEntryName(relative) else { return nil }
+        return relative
+    }
+}

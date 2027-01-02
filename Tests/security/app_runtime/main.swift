@@ -439,3 +439,25 @@ check(SafeCoreKitMessages.blockMessage(code: 99, rawError: "x", bundleId: nil) =
 print("app_runtime tests: \(passed) assertions passed, \(failures) failed")
 if failures > 0 { exit(1) }
 exit(0)
+
+// MARK: - manifest 相对路径剥前缀回归测试（符号链接根路径场景）
+do {
+    let fm = FileManager.default
+    let tmpBase = fm.temporaryDirectory.appendingPathComponent("wc-rel-" + UUID().uuidString)
+    let realDir = tmpBase.appendingPathComponent("real", isDirectory: true)
+    let fileInLib = realDir.appendingPathComponent("libraries/test.dylib")
+    try fm.createDirectory(at: fileInLib.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try Data("abc".utf8).write(to: fileInLib)
+    let linkDir = tmpBase.appendingPathComponent("link")
+    try fm.createSymbolicLink(at: linkDir, withDestinationURL: realDir)
+    let r1 = EnginePackManifestPaths.relativePath(of: fileInLib, under: linkDir)
+    let r2 = EnginePackManifestPaths.relativePath(of: fileInLib.resolvingSymlinksInPath(), under: linkDir)
+    let r3 = EnginePackManifestPaths.relativePath(of: linkDir.appendingPathComponent("libraries/test.dylib"), under: realDir)
+    check(r1 == "libraries/test.dylib", "manifest relativePath mismatch r1=\(String(describing: r1))")
+    check(r2 == "libraries/test.dylib", "manifest relativePath mismatch r2=\(String(describing: r2))")
+    check(r3 == "libraries/test.dylib", "manifest relativePath mismatch r3=\(String(describing: r3))")
+    check(EnginePackManifestPaths.relativePath(of: realDir.appendingPathComponent("manifest.json"), under: realDir) == nil, "manifest.json 自身不应入 files")
+    check(EnginePackManifestPaths.relativePath(of: tmpBase.appendingPathComponent("outside.txt"), under: realDir) == nil, "包外路径不应生成相对路径")
+} catch {
+    check(false, "manifest 相对路径测试抛出异常: \(error)")
+}
