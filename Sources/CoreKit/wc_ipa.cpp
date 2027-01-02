@@ -426,6 +426,10 @@ Json run_conversion(const ConvertOptions& opt){
     // the volume).  On Apple/iOS builds the test bypass is compiled out.
     uint64_t inputBytes=file_size(input);
     int64_t freeRaw=disk_free_bytes(work);
+    // ObjC++ bridge supplies iOS volumeAvailableCapacityForImportantUsage (includes purgeable space);
+    // take max so sandbox statvfs under-reporting never produces a false Code 28 (keep freeRaw<0 fallback).
+    int64_t appFreeRaw=(int64_t)plan.integer64("appAvailableDiskBytes",0);
+    if(freeRaw>=0 && appFreeRaw>freeRaw) freeRaw=appFreeRaw;
     uint64_t totalBytes=disk_total_bytes(work);
     string diskErr;
     bool diskOk=(freeRaw<0) ||

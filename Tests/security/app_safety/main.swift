@@ -46,9 +46,9 @@ check(!AppSafetyPolicy.shouldAutoRecoverFrom178(exitCode: 171, isRecoveryAttempt
 let GiB: UInt64 = 1024 * 1024 * 1024
 let MiB: UInt64 = 1024 * 1024
 check(AppSafetyPolicy.safetyReserveBytes(totalVolumeBytes: 64 * GiB) == 8 * GiB, "64GiB disk floor is 8GiB")
-check(AppSafetyPolicy.safetyReserveBytes(totalVolumeBytes: 256 * GiB) == 25 * GiB + 614 * MiB + 22 * 1024 * 1024 || AppSafetyPolicy.safetyReserveBytes(totalVolumeBytes: 256 * GiB) == 256 * GiB / 10, "256GiB floor is 10%")
+check(AppSafetyPolicy.safetyReserveBytes(totalVolumeBytes: 256 * GiB) == 8 * GiB, "256GiB floor stays fixed at 8GiB")
 if let b = AppSafetyPolicy.conversionDiskBudget(inputBytes: 10 * MiB, totalVolumeBytes: 128 * GiB) {
-    check(b.safetyReserveBytes == 128 * GiB / 10, "conversion budget reserve 12.8GiB for 128GiB volume")
+    check(b.safetyReserveBytes == 8 * GiB, "conversion budget reserve fixed 8GiB for 128GiB volume")
     check(b.requiredFreeBytes == b.peakNeedBytes + b.safetyReserveBytes, "required free = peak + floor")
     check(AppSafetyPolicy.hasSufficientConversionSpace(inputBytes: 10 * MiB, freeBytes: b.requiredFreeBytes, totalVolumeBytes: 128 * GiB), "exact boundary enough")
     check(!AppSafetyPolicy.hasSufficientConversionSpace(inputBytes: 10 * MiB, freeBytes: b.requiredFreeBytes - 1, totalVolumeBytes: 128 * GiB), "one byte below rejected")

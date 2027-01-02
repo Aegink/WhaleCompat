@@ -28,13 +28,15 @@ func expectThrow(_ label: String, _ body: () throws -> Void) {
 // MARK: - 最小 tar 构造器（USTAR 风格 512 字节头）
 
 enum TarType {
-    static let regular: UInt8 = 0
-    static let symlink: UInt8 = 2
-    static let hardlink: UInt8 = 1
-    static let charDevice: UInt8 = 3
-    static let blockDevice: UInt8 = 4
-    static let fifo: UInt8 = 6
-    static let directory: UInt8 = 5
+    // 真实 POSIX tar typeflag 为 ASCII 编码字节（'0'=48, '1'=49, '2'=50, '5'=53 等），不再误用十进制数字。
+    static let regular: UInt8 = 48
+    static let regularNull: UInt8 = 0
+    static let symlink: UInt8 = 50
+    static let hardlink: UInt8 = 49
+    static let charDevice: UInt8 = 51
+    static let blockDevice: UInt8 = 52
+    static let fifo: UInt8 = 54
+    static let directory: UInt8 = 53
 }
 
 struct TarEntry {
@@ -149,6 +151,14 @@ expectThrow("绝对路径条目解析后校验抛错") {
 }
 expectThrow(".. 穿越条目抛错") {
     let data = makeTar([TarEntry(name: "../evil", type: TarType.regular)])
+    try SafeTarExtractor.validateEntry(try parsedHeader(data))
+}
+expectThrow("十进制 5（非 ASCII '5' 的控制字节）目录类型拒绝") {
+    let data = makeTar([TarEntry(name: "wrong-dir/", type: 5)])
+    try SafeTarExtractor.validateEntry(try parsedHeader(data))
+}
+expectThrow("十进制 2（非 ASCII '2' 的控制字节）软链类型拒绝") {
+    let data = makeTar([TarEntry(name: "wrong-link", type: 2, link: "a")])
     try SafeTarExtractor.validateEntry(try parsedHeader(data))
 }
 expectThrow("hardlink 类型拒绝") {
@@ -325,7 +335,7 @@ check(!huge.ok, "整数溢出输入安全失败")
 
 let bigTotal: UInt64 = 1_000_000_000_000 // ~1TB
 let reserveBig = AppSafetyPolicy.safetyReserveBytes(totalVolumeBytes: bigTotal)
-check(reserveBig == bigTotal / 10, "大卷采用总容量 1/10 底线")
+check(reserveBig == AppSafetyPolicy.minimumSafetyReserveBytes, "大卷仍采用固定 8GiB 安全底线")
 
 // MARK: - 6. 178 恢复决策 / 171 弹窗 / 分身判定
 

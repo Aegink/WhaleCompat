@@ -455,11 +455,9 @@ static void test_disk(){
     // 64GiB volume: 10%=6.4GiB < 8GiB -> floor 8GiB.
     CHECK(check_disk_budget_with_reserve(0,8*GiB+peak0,64ULL*GiB,&err));
     CHECK(!check_disk_budget_with_reserve(0,7*GiB+peak0,64ULL*GiB,&err));
-    // 128GiB volume: 10%=12.8GiB wins (13,743,895,347 bytes, integer floor).
-    uint64_t floor128=128ULL*GiB/10;
-    CHECK(floor128==13743895347ULL);
-    CHECK(check_disk_budget_with_reserve(0,floor128+peak0,128ULL*GiB,&err));
-    CHECK(!check_disk_budget_with_reserve(0,8*GiB+peak0,128ULL*GiB,&err));
+    // 128GiB volume: fixed 8GiB floor (no 10% expansion to 12.8GiB).
+    CHECK(check_disk_budget_with_reserve(0,8*GiB+peak0,128ULL*GiB,&err));
+    CHECK(!check_disk_budget_with_reserve(0,8*GiB+peak0-1,128ULL*GiB,&err));
     // Overflowing input.
     CHECK(!check_disk_budget_with_reserve(UINT64_MAX,1ULL<<60,1ULL<<60,&err));
 }

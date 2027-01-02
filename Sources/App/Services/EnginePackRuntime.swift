@@ -330,8 +330,8 @@ final class EnginePackManager: NSObject, ObservableObject {
 
     nonisolated private static func extractDebToEngineWork(_ debURL: URL, currentVersion: String) throws -> URL {
         // 解包前预留至少 250MB 可用空间，避免在低剩余空间设备上写坏半成品目录。
-        let freeBytes = (try? FileManager.default.attributesOfFileSystem(forPath: NSHomeDirectory()))?[.systemFreeSize] as? NSNumber
-        if let free = freeBytes?.int64Value, free < 250 * 1_048_576 {
+        let freeBytes = SafeVolumeCapacity.availableFreeBytes(forPath: NSHomeDirectory())
+        if freeBytes < 250 * 1_048_576 {
             throw WhaleError("剩余磁盘空间不足 250 MB，无法安全解包引擎。请先清理设备存储空间后重试。")
         }
 

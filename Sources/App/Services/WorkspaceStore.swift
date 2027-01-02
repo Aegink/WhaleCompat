@@ -312,10 +312,10 @@ final class WorkspaceStore: ObservableObject {
         return number.uint64Value
     }
 
-    /// 卷容量信息（systemFreeSize / systemSize），用于安全磁盘预算。
+    /// 卷容量信息（含可清除空间的真实可用容量 / systemSize），用于安全磁盘预算。
     private func volumeInfo(for path: String) -> (free: UInt64, total: UInt64)? {
+        let free = SafeVolumeCapacity.availableFreeBytes(forPath: path)
         guard let attributes = try? FileManager.default.attributesOfFileSystem(forPath: path),
-              let free = (attributes[.systemFreeSize] as? NSNumber)?.uint64Value,
               let total = (attributes[.systemSize] as? NSNumber)?.uint64Value,
               total > 0 else { return nil }
         return (free, total)

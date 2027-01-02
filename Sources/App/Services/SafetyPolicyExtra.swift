@@ -64,7 +64,7 @@ struct ConversionDiskDecision: Equatable {
 }
 
 enum SafeDiskPolicy {
-    /// 转换前磁盘预检：峰值 = input*4 + 512MiB，外加硬底线 max(8GiB, 总容量/10)。
+    /// 转换前磁盘预检：峰值 = input*4 + 512MiB，外加固定硬底线 8 GiB。
     /// 空间不足时返回可直接展示的中文提示（温柔提示清理，说明 178/存储耗尽风险）。
     static func conversionDecision(
         inputBytes: UInt64,
@@ -265,7 +265,8 @@ enum SafeTarError: Error, Equatable, LocalizedError {
         case .unsafeSymlinkTarget(let target):
             return "tar 符号链接目标越界或为绝对路径，已拒绝创建：\(target)"
         case .unsupportedTypeFlag(let flag):
-            return "tar 包含不支持的特殊条目类型（\(flag)，硬链接/设备/管道等），已拒绝解包。"
+            let asciiPart: String = (flag >= 0x20 && flag < 0x7F) ? "（字符 '" + (String(bytes: [flag], encoding: .ascii) ?? "?") + "'）" : ""
+            return "tar 包含不支持的特殊条目类型（字节 \(flag)\(asciiPart)，硬链接/设备/管道等），已拒绝解包。"
         case .extractionBomb(let bytes, let limit):
             return "解压输出超过安全上限（\(AppSafetyPolicy.formatByteSize(bytes)) / \(AppSafetyPolicy.formatByteSize(limit))），疑似解压炸弹，已中止。"
         case .pathEscapesRoot(let path):
@@ -292,6 +293,14 @@ struct SafeTarHeader: Equatable {
 
 enum SafeTarExtractor {
     static let blockSize = 512
+
+    // POSIX tar typeflag 存储的是 ASCII 编码字节，不是十进制数字：
+    // '0'=48(普通文件)、'1'=49(硬链接)、'2'=50(符号链接)、'5'=53(目录)、'7'=55(连续文件)，另有旧式 NUL(0)。
+    static let flagRegularNull: UInt8 = 0
+    static let flagRegular: UInt8 = 48
+    static let flagSymlink: UInt8 = 50
+    static let flagDirectory: UInt8 = 53
+    static let flagContiguous: UInt8 = 55
 
     /// 累计解压字节上限：至少 512MiB，或归档数据本身的 4 倍（防小 tar 大空洞）。
     static func extractionLimit(tarDataCount: Int) -> UInt64 {
@@ -368,21 +377,22 @@ enum SafeTarExtractor {
         }
 
         switch header.typeFlag {
-        case 0, 48, 7, 5:
-            // 普通文件（0/48）、连续文件（7）、目录（5）。
+        case flagRegularNull, flagRegular, flagContiguous, flagDirectory:
+            // 普通文件（ASCII '0'=48 / NUL=0）、连续文件（ASCII '7'=55）、目录（ASCII '5'=53）。
             break
-        case 2:
+        case flagSymlink:
+            // 符号链接（ASCII '2'=50）
             guard AppSafetyPolicy.isSafeArchiveSymlinkTarget(
                 header.linkName,
                 entryName: header.fullName
             ) else {
                 throw SafeTarError.unsafeSymlinkTarget(header.linkName)
             }
-        case 1:
-            // hardlink：deb 正常不需要，且可能被用来引用包外路径，一律拒绝。
-            throw SafeTarError.unsupportedTypeFlag(1)
+        case 49:
+            // hardlink（ASCII '1'=49）：deb 正常不需要，且可能被用来引用包外路径，一律拒绝。
+            throw SafeTarError.unsupportedTypeFlag(header.typeFlag)
         default:
-            // 3 字符设备、4 块设备、6 FIFO 等特殊类型。
+            // 字符设备（'3'=51）、块设备（'4'=52）、FIFO（'6'=54）等特殊类型。
             throw SafeTarError.unsupportedTypeFlag(header.typeFlag)
         }
     }
@@ -468,7 +478,7 @@ enum SafeTarExtractor {
             }
 
             switch header.typeFlag {
-            case 5:
+            case flagDirectory:
                 try ensureRealParent(for: target, root: root, fileManager: fileManager)
                 if !fileManager.fileExists(atPath: target.path) {
                     try fileManager.createDirectory(
@@ -478,11 +488,11 @@ enum SafeTarExtractor {
                     )
                 }
 
-            case 2:
+            case flagSymlink:
                 // 延迟到第二阶段；记录时再次确认目标仍在根内（链接目标词法校验已通过）。
                 pendingSymlinks.append((target: target, link: header.linkName, name: header.fullName))
 
-            case 0, 48, 7:
+            case flagRegularNull, flagRegular, flagContiguous:
                 try ensureRealParent(for: target, root: root, fileManager: fileManager)
                 try removeExistingFileOrLink(at: target, fileManager: fileManager)
 
@@ -495,7 +505,7 @@ enum SafeTarExtractor {
                 try content.write(to: target, options: .atomic)
 
             default:
-                // validateEntry 已对 1/3/4/6 等抛出；这里兜底。
+                // validateEntry 已对 '1'(硬链接)/'3'(字符设备)/'4'(块设备)/'6'(FIFO) 等抛出；这里兜底。
                 throw SafeTarError.unsupportedTypeFlag(header.typeFlag)
             }
         }
@@ -511,5 +521,35 @@ enum SafeTarExtractor {
                 withDestinationPath: item.link
             )
         }
+    }
+}
+
+
+/// iOS 可用磁盘空间读取口径：`systemFreeSize`（statfs f_bavail，不含系统可清除缓存）在 iOS 17 沙箱下
+/// 常严重低估（例如实际约 15GB 可用却只报 2.2GB）；取它与系统「重要用途可用容量 / 可用容量」的最大值，
+/// 与「设置 → iPhone 储存空间」口径对齐，避免误判空间不足。
+enum SafeVolumeCapacity {
+    static func availableFreeBytes(forPath path: String) -> UInt64 {
+        var best: UInt64 = 0
+        if let attrs = try? FileManager.default.attributesOfFileSystem(forPath: path),
+           let free = (attrs[.systemFreeSize] as? NSNumber)?.uint64Value {
+            best = max(best, free)
+        }
+        let url = URL(fileURLWithPath: path)
+        var keys: Set<URLResourceKey> = [.volumeAvailableCapacityKey]
+        #if canImport(Darwin)
+        keys.insert(.volumeAvailableCapacityForImportantUsageKey)
+        #endif
+        if let values = try? url.resourceValues(forKeys: keys) {
+            #if canImport(Darwin)
+            if let imp = values.volumeAvailableCapacityForImportantUsage, imp > 0 {
+                best = max(best, UInt64(imp))
+            }
+            #endif
+            if let cap = values.volumeAvailableCapacity, cap > 0 {
+                best = max(best, UInt64(cap))
+            }
+        }
+        return best
     }
 }
