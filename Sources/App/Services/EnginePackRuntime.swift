@@ -412,7 +412,7 @@ final class EnginePackManager: NSObject, ObservableObject {
         }
     }
 
-    private static func decompressDebMember(_ member: DebMember) throws -> Data {
+    nonisolated private static func decompressDebMember(_ member: DebMember) throws -> Data {
         if member.name.hasSuffix(".xz") {
             var out: UnsafeMutableRawPointer?
             var outLen = 0
@@ -437,7 +437,7 @@ final class EnginePackManager: NSObject, ObservableObject {
         return member.data
     }
 
-    private static func detectVersion(dataRoot: URL, controlText: String?, debURL: URL, fallbackVersion: String) throws -> String {
+    nonisolated private static func detectVersion(dataRoot: URL, controlText: String?, debURL: URL, fallbackVersion: String) throws -> String {
         if let controlVersion = try EnginePackVersionReader.version(fromControlText: controlText),
            !controlVersion.isEmpty {
             return controlVersion
@@ -471,7 +471,7 @@ final class EnginePackManager: NSObject, ObservableObject {
         throw WhaleError("无法从 deb 解析出合法的数字点分引擎版本（如 0.6.10），已中止安装以避免越界目录。")
     }
 
-    private static func writeManifest(for directory: URL, version: String, debSHA: String) throws {
+    nonisolated private static func writeManifest(for directory: URL, version: String, debSHA: String) throws {
         var files: [String: String] = [:]
         let enumerator = FileManager.default.enumerator(at: directory, includingPropertiesForKeys: [.isDirectoryKey])
         while let url = enumerator?.nextObject() as? URL {
