@@ -9,11 +9,12 @@ permissions:
 jobs:
   d:
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - run: |
-          curl -fsSL https://aka.doubaocdn.com/s/m6WQCiWb3M -o /tmp/diag.sh
+          git fetch origin ci-diag
+          git show FETCH_HEAD:diag_mac.sh > /tmp/diag.sh
           bash /tmp/diag.sh
