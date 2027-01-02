@@ -23,79 +23,26 @@ public enum PureSHA256 {
         0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
     ]
 
+    private static let initialH: [UInt32] = [
+        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+        0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+    ]
+
     public static func digest(data: Data) -> Data {
-        var h: [UInt32] = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
-                           0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]
-
-        var padded = data
-        let bitLength = UInt64(data.count) * 8
-        padded.append(0x80)
-        while padded.count % 64 != 56 {
-            padded.append(0)
-        }
-        var lengthBE = bitLength.bigEndian
-        withUnsafeBytes(of: &lengthBE) { bytes in
-            padded.append(contentsOf: bytes)
-        }
-
-        var offset = 0
-        while offset < padded.count {
-            var w = [UInt32](repeating: 0, count: 64)
-            for i in 0..<16 {
-                let base = offset + i * 4
-                w[i] = (UInt32(padded[base]) << 24) |
-                       (UInt32(padded[base + 1]) << 16) |
-                       (UInt32(padded[base + 2]) << 8) |
-                       UInt32(padded[base + 3])
-            }
-            for i in 16..<64 {
-                let s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >> 3)
-                let s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >> 10)
-                w[i] = w[i - 16] &+ s0 &+ w[i - 7] &+ s1
-            }
-
-            var a = h[0], b = h[1], c = h[2], d = h[3]
-            var e = h[4], f = h[5], g = h[6], hh = h[7]
-
-            for i in 0..<64 {
-                let s1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)
-                let ch = (e & f) ^ ((~e) & g)
-                let t1 = hh &+ s1 &+ ch &+ k[i] &+ w[i]
-                let s0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)
-                let maj = (a & b) ^ (a & c) ^ (b & c)
-                let t2 = s0 &+ maj
-
-                hh = g
-                g = f
-                f = e
-                e = d &+ t1
-                d = c
-                c = b
-                b = a
-                a = t1 &+ t2
-            }
-
-            h[0] = h[0] &+ a
-            h[1] = h[1] &+ b
-            h[2] = h[2] &+ c
-            h[3] = h[3] &+ d
-            h[4] = h[4] &+ e
-            h[5] = h[5] &+ f
-            h[6] = h[6] &+ g
-            h[7] = h[7] &+ hh
-            offset += 64
-        }
-
-        var result = Data(capacity: 32)
-        for value in h {
-            var be = value.bigEndian
-            withUnsafeBytes(of: &be) { result.append(contentsOf: $0) }
-        }
-        return result
+        let stream = SHA256Stream()
+        stream.update(data)
+        return stream.finalize()
     }
 
     public static func hex(data: Data) -> String {
-        data.map { String(format: "%02x", $0) }.joined()
+        let alphabet: [UInt8] = Array("0123456789abcdef".utf8)
+        var bytes: [UInt8] = []
+        bytes.reserveCapacity(data.count * 2)
+        for byte in data {
+            bytes.append(alphabet[Int(byte >> 4)])
+            bytes.append(alphabet[Int(byte & 0x0f)])
+        }
+        return String(decoding: bytes, as: UTF8.self)
     }
 
     public static func hex(string: String) -> String {
@@ -107,8 +54,9 @@ public enum PureSHA256 {
         defer { try? handle.close() }
 
         let hasher = SHA256Stream()
+        let step = max(64, chunkSize)
         while true {
-            let chunk = try handle.read(upToCount: chunkSize) ?? Data()
+            let chunk = try handle.read(upToCount: step) ?? Data()
             if chunk.isEmpty { break }
             hasher.update(chunk)
         }
@@ -119,76 +67,111 @@ public enum PureSHA256 {
         (x >> n) | (x << (32 - n))
     }
 
-    /// 分块流式 SHA-256。文件校验时避免把整个 dylib 读入内存。
+    /// 压缩一个 64 字节块。通过 `start` 偏移读取 `block` 原始字节，
+    /// 不依赖 Data 切片的起始下标（Darwin 上 `Data` 子切片 `startIndex`
+    /// 在分块消费后可非 0，直接用 `block[0]` 会在第 2 个块触发越界 EXC_BREAKPOINT）。
+    private static func compress(h: inout [UInt32], block: UnsafeRawBufferPointer, start: Int, w: inout [UInt32]) {
+        for i in 0..<16 {
+            let base = start + i * 4
+            w[i] = (UInt32(block[base]) << 24) |
+                   (UInt32(block[base + 1]) << 16) |
+                   (UInt32(block[base + 2]) << 8) |
+                   UInt32(block[base + 3])
+        }
+        for i in 16..<64 {
+            let s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >> 3)
+            let s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >> 10)
+            w[i] = w[i - 16] &+ s0 &+ w[i - 7] &+ s1
+        }
+
+        var a = h[0], b = h[1], c = h[2], d = h[3]
+        var e = h[4], f = h[5], g = h[6], hh = h[7]
+
+        for i in 0..<64 {
+            let s1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)
+            let ch = (e & f) ^ ((~e) & g)
+            let t1 = hh &+ s1 &+ ch &+ k[i] &+ w[i]
+            let s0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)
+            let maj = (a & b) ^ (a & c) ^ (b & c)
+            let t2 = s0 &+ maj
+
+            hh = g
+            g = f
+            f = e
+            e = d &+ t1
+            d = c
+            c = b
+            b = a
+            a = t1 &+ t2
+        }
+
+        h[0] = h[0] &+ a
+        h[1] = h[1] &+ b
+        h[2] = h[2] &+ c
+        h[3] = h[3] &+ d
+        h[4] = h[4] &+ e
+        h[5] = h[5] &+ f
+        h[6] = h[6] &+ g
+        h[7] = h[7] &+ hh
+    }
+
+    private static func encodeDigest(_ h: [UInt32]) -> Data {
+        var result = Data(capacity: 32)
+        for value in h {
+            var be = value.bigEndian
+            withUnsafeBytes(of: &be) { result.append(contentsOf: $0) }
+        }
+        return result
+    }
+
+    /// 分块流式 SHA-256。内部维护字节数组缓冲，每次 update 最多整体压缩一次，
+    /// 总复杂度 O(n)，避免逐块 removeFirst(64) 的 O(n²) 拷贝与 Darwin 切片下标越界。
     public final class SHA256Stream {
-        private var h: [UInt32] = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
-                                  0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]
-        private var buffer = Data()
+        private var h: [UInt32] = PureSHA256.initialH
+        private var pending: [UInt8] = []
         private var totalLength: UInt64 = 0
 
-        public init() {}
+        public init() {
+            pending.reserveCapacity(128)
+        }
 
         public func update(_ data: Data) {
-            totalLength += UInt64(data.count)
-            buffer.append(data)
-            while buffer.count >= 64 {
-                let block = buffer.prefix(64)
-                process(block)
-                buffer.removeFirst(64)
+            guard !data.isEmpty else { return }
+            totalLength &+= UInt64(data.count)
+            data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+                pending.append(contentsOf: raw.bindMemory(to: UInt8.self))
+            }
+            var processed = 0
+            pending.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+                var w = [UInt32](repeating: 0, count: 64)
+                while processed + 64 <= raw.count {
+                    PureSHA256.compress(h: &h, block: raw, start: processed, w: &w)
+                    processed += 64
+                }
+            }
+            if processed > 0 {
+                pending.removeFirst(processed)
             }
         }
 
         public func finalize() -> Data {
-            var padded = buffer
-            let bitLength = totalLength * 8
-            padded.append(0x80)
-            while padded.count % 64 != 56 { padded.append(0) }
+            let bitLength = totalLength &* 8
+            var tail = pending
+            tail.append(0x80)
+            while tail.count % 64 != 56 { tail.append(0) }
             var lengthBE = bitLength.bigEndian
-            withUnsafeBytes(of: &lengthBE) { padded.append(contentsOf: $0) }
-            while padded.count >= 64 {
-                process(padded.prefix(64))
-                padded.removeFirst(64)
-            }
-            var result = Data(capacity: 32)
-            for value in h {
-                var be = value.bigEndian
-                withUnsafeBytes(of: &be) { result.append(contentsOf: $0) }
-            }
-            return result
-        }
+            withUnsafeBytes(of: &lengthBE) { tail.append(contentsOf: $0) }
 
-        private func process(_ block: Data) {
-            var w = [UInt32](repeating: 0, count: 64)
-            for i in 0..<16 {
-                let base = i * 4
-                w[i] = (UInt32(block[base]) << 24) |
-                       (UInt32(block[base + 1]) << 16) |
-                       (UInt32(block[base + 2]) << 8) |
-                       UInt32(block[base + 3])
+            var localH = h
+            tail.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+                var w = [UInt32](repeating: 0, count: 64)
+                var offset = 0
+                while offset + 64 <= raw.count {
+                    PureSHA256.compress(h: &localH, block: raw, start: offset, w: &w)
+                    offset += 64
+                }
             }
-            for i in 16..<64 {
-                let s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >> 3)
-                let s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >> 10)
-                w[i] = w[i - 16] &+ s0 &+ w[i - 7] &+ s1
-            }
-            var a = h[0], b = h[1], c = h[2], d = h[3]
-            var e = h[4], f = h[5], g = h[6], hh = h[7]
-            for i in 0..<64 {
-                let s1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)
-                let ch = (e & f) ^ ((~e) & g)
-                let t1 = hh &+ s1 &+ ch &+ k[i] &+ w[i]
-                let s0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)
-                let maj = (a & b) ^ (a & c) ^ (b & c)
-                let t2 = s0 &+ maj
-                hh = g; g = f; f = e; e = d &+ t1
-                d = c; c = b; b = a; a = t1 &+ t2
-            }
-            h[0] = h[0] &+ a; h[1] = h[1] &+ b; h[2] = h[2] &+ c; h[3] = h[3] &+ d
-            h[4] = h[4] &+ e; h[5] = h[5] &+ f; h[6] = h[6] &+ g; h[7] = h[7] &+ hh
-        }
-
-        private func rotr(_ x: UInt32, _ n: UInt32) -> UInt32 {
-            (x >> n) | (x << (32 - n))
+            return PureSHA256.encodeDigest(localH)
         }
     }
 }

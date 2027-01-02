@@ -615,6 +615,52 @@ let systemHash = systemOutput.split(separator: " ").first.map(String.init) ?? ""
 let computedFileHash = (try? PureSHA256.hexOfFile(at: dylibFile.path)) ?? ""
 checkEqual("matches sha256sum", computedFileHash, systemHash)
 
+// SHA-256 regression: multi-block, odd chunk splits, non-zero-startIndex Data slices,
+// and multi-megabyte hexOfFile (Darwin Data prefix slice startIndex != 0 trap guard).
+checkEqual(
+    "sha 2-block NIST vector",
+    PureSHA256.hex(string: "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"),
+    "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
+)
+let shaBoundarySizes = [0, 1, 55, 56, 57, 63, 64, 65, 119, 120, 127, 128, 129, 1000, 65537]
+for size in shaBoundarySizes {
+    let bytes = (0..<size).map { UInt8(($0 * 37 + 11) % 251) }
+    let source = Data(bytes)
+    let oneShot = PureSHA256.hex(data: PureSHA256.digest(data: source))
+    for step in [1, 7, 63, 64, 65, 511] {
+        let stream = PureSHA256.SHA256Stream()
+        var pos = 0
+        while pos < source.count {
+            let end = min(source.count, pos + step)
+            // Slice via range subscript so slice bounds start at `pos` (non-zero startIndex).
+            let lo = source.startIndex + pos
+            let hi = source.startIndex + end
+            stream.update(source[lo..<hi])
+            pos = end
+        }
+        checkEqual("sha stream size=\(size) step=\(step)", PureSHA256.hex(data: stream.finalize()), oneShot)
+    }
+}
+let largeSize = 3 * 1_048_576 + 137
+let largeData = Data((0..<largeSize).map { UInt8(($0 * 13 + 29) % 256) })
+let largeURL = temporaryDirectory().appendingPathComponent("sha256-large.bin")
+try largeData.write(to: largeURL)
+let largeOneShot = PureSHA256.hex(data: PureSHA256.digest(data: largeData))
+let largeFileHash = (try? PureSHA256.hexOfFile(at: largeURL.path)) ?? ""
+checkEqual("sha multi-MB hexOfFile default chunk", largeFileHash, largeOneShot)
+let largeSmallChunkHash = (try? PureSHA256.hexOfFile(at: largeURL.path, chunkSize: 65537)) ?? ""
+checkEqual("sha multi-MB hexOfFile odd chunk", largeSmallChunkHash, largeOneShot)
+let largeProc = Process()
+largeProc.executableURL = URL(fileURLWithPath: hasSha256sum ? "/usr/bin/sha256sum" : "/usr/bin/shasum")
+largeProc.arguments = hasSha256sum ? [largeURL.path] : ["-a", "256", largeURL.path]
+let largePipe = Pipe()
+largeProc.standardOutput = largePipe
+try largeProc.run()
+largeProc.waitUntilExit()
+let largeSystemOut = String(data: largePipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+let largeSystemHash = largeSystemOut.split(separator: " ").first.map(String.init) ?? ""
+checkEqual("sha multi-MB matches system sha256", largeFileHash, largeSystemHash)
+
 // MARK: - 10. History and archive persistence
 
 let historyURL = temporaryDirectory().appendingPathComponent("history.json")
