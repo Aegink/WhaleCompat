@@ -136,6 +136,7 @@ public final class RootBridge {
     public static let shared = RootBridge()
 
     private let taskLock = NSLock()
+    private let stagingLock = NSLock()
     private var runningTokens: [UUID: WCCancelToken] = [:]
     private var documentController: UIDocumentInteractionController?
     private var documentDelegate: WCDocumentInteractionDelegate?
@@ -178,7 +179,63 @@ public final class RootBridge {
 
     private func bundledExecutableStatus(_ name: String) -> ExecutableStatus {
         let path = (Bundle.main.bundlePath as NSString).appendingPathComponent(name)
-        return executableStatus(at: path)
+        let direct = executableStatus(at: path)
+        let resolved: ExecutableStatus
+        if direct.executable {
+            resolved = direct
+        } else if direct.exists {
+            // 部分 TrollStore（含第三方修改版）解包时不保留嵌套 Mach-O 的 +x 权限，
+            // 且外壳对 .app 目录无写权限。字节原样复制到 App 私有目录并设 0755 后，
+            // Mach-O 与代码签名内容不变，不改动系统与包内原始文件。
+            if let staged = stageBundledExecutableForExecution(name: name, sourcePath: path) {
+                resolved = executableStatus(at: staged)
+            } else {
+                resolved = direct
+            }
+        } else {
+            resolved = direct
+        }
+        if name == "ldid", let resolvedPath = resolved.path, resolved.executable {
+            // patch-helper 桥接层通过 WHALE_LDID 环境变量优先定位外部 ldid。
+            setenv("WHALE_LDID", resolvedPath, 1)
+        }
+        return resolved
+    }
+
+    private func stageBundledExecutableForExecution(name: String, sourcePath: String) -> String? {
+        guard !name.isEmpty, name != ".", name != "..", !name.contains("/") else { return nil }
+        stagingLock.lock()
+        defer { stagingLock.unlock() }
+
+        let fm = FileManager.default
+        guard let supportDir = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
+            return nil
+        }
+        let binDir = supportDir.appendingPathComponent("BundledHelpers", isDirectory: true)
+        let dest = binDir.appendingPathComponent(name)
+        do {
+            try fm.createDirectory(
+                at: binDir,
+                withIntermediateDirectories: true,
+                attributes: [.posixPermissions: NSNumber(value: 0o755)]
+            )
+            let srcAttrs = try? fm.attributesOfItem(atPath: sourcePath)
+            let srcSize = (srcAttrs?[.size] as? NSNumber)?.int64Value ?? -1
+            let dstAttrs = try? fm.attributesOfItem(atPath: dest.path)
+            let dstSize = (dstAttrs?[.size] as? NSNumber)?.int64Value ?? -2
+
+            if srcSize != dstSize || !fm.isExecutableFile(atPath: dest.path) {
+                if fm.fileExists(atPath: dest.path) {
+                    try fm.removeItem(at: dest)
+                }
+                try fm.copyItem(atPath: sourcePath, toPath: dest.path)
+            }
+            try fm.setAttributes([.posixPermissions: NSNumber(value: 0o755)], ofItemAtPath: dest.path)
+            guard fm.isExecutableFile(atPath: dest.path) else { return nil }
+            return dest.path
+        } catch {
+            return nil
+        }
     }
 
     public func findBundledExecutable(_ name: String) -> String? {
@@ -443,12 +500,13 @@ public final class RootBridge {
             // Only missing/root-environment failure automatically opens the
             // external URL flow.  171, 180, 183 etc. are returned to the UI so
             // the user can explicitly confirm overwrite or choose share.
-            if WCInstallCommand.isEnvironmentUnsupported(
-                exitCode: result.exitCode,
-                stdout: result.stdout,
-                stderr: result.stderr,
-                spawnError: result.rawJSON["spawnError"] as? Int32 ?? 0
-            ) {
+            if result.rawJSON["spawnFailed"] as? Bool == true ||
+                WCInstallCommand.isEnvironmentUnsupported(
+                    exitCode: result.exitCode,
+                    stdout: result.stdout,
+                    stderr: result.stderr,
+                    spawnError: result.rawJSON["spawnError"] as? Int32 ?? 0
+                ) {
                 let opened = self.installViaURLScheme(ipaPath: path)
                 if opened {
                     var raw = result.rawJSON
@@ -611,538 +669,54 @@ public final class RootBridge {
     }
 
     public func listInstalledApps() -> [WCInstalledApp] {
-        // Mobile persona first: LSApplicationWorkspace/LSApplicationProxy can
-        // enumerate installed apps without root.  Only when that enumeration
-        // is empty do we use the helper, and the read-only helper call also
-        // runs without persona 99.
-        let mobileApps = listInstalledAppsViaLSApplicationProxy()
+        // Core: mobile persona first.  LSApplicationManager private
+        // canLaunchApplicationType: / applicationProxiesFor Bundle identifiers.
+        let mobileApps = listInstalledAppsViaLSApplication()
         if !mobileApps.isEmpty {
             return mobileApps
         }
 
-        guard let helper = findBundledExecutable("install-helper") else {
-            return mobileApps
-        }
-
-        let result = runCommand(executable: helper,
-                                arguments: WCInstallCommand.listInstalledArguments(),
-                                rootPersona: false,
-                                environment: nil,
-                                timeout: 30,
-                                onOutput: nil)
-        if result.exitCode == 0,
-           let data = result.stdout.data(using: .utf8),
-           let apps = try? JSONDecoder().decode([WCInstalledApp].self, from: data),
-           !apps.isEmpty {
-            return apps
-        }
-
-        return mobileApps
-    }
-
-    public func extractInstalledApp(bundleId: String, toIpaPath: String) -> WCCommandResult {
-        guard let helper = findBundledExecutable("install-helper") else {
-            return WCCommandResult(
-                exitCode: -200,
-                stdout: "",
-                stderr: "install-helper not found",
-                humanMessage: "未找到 install-helper，无法导出应用。",
-                rawJSON: ["error": "helper-missing"]
-            )
-        }
-
-        func encryptedResult(from source: WCCommandResult, elevatedRetry: Bool) -> WCCommandResult {
-            var raw = source.rawJSON
-            raw["encrypted"] = true
-            if elevatedRetry { raw["readOnlyElevatedRetry"] = true }
-            let note = elevatedRetry
-                ? "\n只读提取需要临时使用安装器权限；该操作不会修改或删除应用数据。"
-                : ""
-            return WCCommandResult(
-                exitCode: source.exitCode,
-                stdout: source.stdout,
-                stderr: source.stderr,
-                humanMessage: "该应用仍包含 FairPlay 加密二进制，不能直接导出为未加密 IPA。" + note,
-                rawJSON: raw
-            )
-        }
-
-        // Mobile-persona extraction first.  The App has no-sandbox and
-        // storage.AppBundles entitlements; only fall back to a one-time
-        // elevated read-only retry when that attempt fails.
-        let mobileResult = runCommand(
-            executable: helper,
-            arguments: WCInstallCommand.extractArguments(bundleId: bundleId, outputIpaPath: toIpaPath),
-            rootPersona: false,
-            environment: nil,
-            timeout: 600,
-            onOutput: nil
-        )
-
-        if mobileResult.exitCode == 0 {
-            return mobileResult
-        }
-        if mobileResult.exitCode == WCInstallCommand.helperEncryptedApp {
-            return encryptedResult(from: mobileResult, elevatedRetry: false)
-        }
-
-        let elevatedResult = runCommand(
-            executable: helper,
-            arguments: WCInstallCommand.extractArguments(bundleId: bundleId, outputIpaPath: toIpaPath),
-            rootPersona: true,
-            environment: nil,
-            timeout: 600,
-            onOutput: nil
-        )
-
-        if elevatedResult.exitCode == WCInstallCommand.helperEncryptedApp {
-            return encryptedResult(from: elevatedResult, elevatedRetry: true)
-        }
-
-        var raw = elevatedResult.rawJSON
-        raw["readOnlyElevatedRetry"] = true
-        let note = "只读提取需要临时使用安装器权限；该操作不会修改或删除应用数据。"
-        let humanMessage = elevatedResult.humanMessage.isEmpty
-            ? note
-            : elevatedResult.humanMessage + "\n" + note
-
-        return WCCommandResult(
-            exitCode: elevatedResult.exitCode,
-            stdout: elevatedResult.stdout,
-            stderr: elevatedResult.stderr,
-            humanMessage: humanMessage,
-            rawJSON: raw
-        )
-    }
-
-    // MARK: - TrollStore detection
-
-    public func trollStoreVersion() -> String? {
-        guard let proxyClass = NSClassFromString("LSApplicationProxy") as? NSObject.Type else {
-            return nil
-        }
-
-        let selector = NSSelectorFromString("applicationProxyForIdentifier:")
-        guard proxyClass.responds(to: selector) else { return nil }
-
-        let proxy = proxyClass.perform(selector, with: "com.opa334.TrollStore")?.takeUnretainedValue()
-        guard let proxyObject = proxy as? NSObject else { return nil }
-
-        if let version = Self.stringValue(proxyObject, "bundleVersion"), !version.isEmpty {
-            return version
-        }
-        if let shortVersion = Self.stringValue(proxyObject, "shortVersionString"), !shortVersion.isEmpty {
-            return shortVersion
-        }
-        return nil
-    }
-
-    // MARK: - First-run self test
-
-    public func runSelfTest(patchHelperPath: String?,
-                            enginePackPath: String?,
-                            engineSHAOK: Bool) -> WCSelfTestReport {
-        let hostVersion = UIDevice.current.systemVersion
-        var machine = utsname()
-        uname(&machine)
-        let deviceModel = withUnsafePointer(to: &machine.machine) {
-            $0.withMemoryRebound(to: CChar.self, capacity: 256) { String(cString: $0) }
-        }
-
-        var items: [WCSelfTestItem] = []
-
-        // 1. Host OS / Encore compatibility.
-        let versionParts = hostVersion.split(separator: ".").compactMap { Int($0) }
-        let major = versionParts.first ?? 0
-        let minor = versionParts.count > 1 ? versionParts[1] : 0
-        let hostLevel: String
-        let hostDetail: String
-        if major == 16 {
-            hostLevel = "green"
-            hostDetail = "iOS \(hostVersion) 位于 Encore 支持区间；仍需以实际漏洞和引擎资源为准。"
-        } else if major == 17 && minor <= 3 {
-            hostLevel = "yellow"
-            hostDetail = "iOS \(hostVersion) 可匹配 17.0–17.3 引擎资源，但官方 TrollStore 安装兼容性取决于漏洞/签名环境。"
-        } else if major == 15 {
-            hostLevel = "yellow"
-            hostDetail = "iOS \(hostVersion) 不支持 Encore 模式，但直注/签名与 RootHelper 流程仍可尝试。"
-        } else if major >= 18 {
-            hostLevel = "red"
-            hostDetail = "iOS \(hostVersion) 高于当前固定引擎和 TrollStore 2.1.1 的验证范围。"
-        } else {
-            hostLevel = "red"
-            hostDetail = "iOS \(hostVersion) 低于部署目标或不在当前验证范围内。"
-        }
-        items.append(WCSelfTestItem(
-            id: "host-os",
-            title: "宿主系统与引擎兼容性",
-            level: hostLevel,
-            detail: hostDetail,
-            fixHint: "若使用 Encore，请使用 iOS 16.x 或已适配的 17.0–17.3；其他版本优先尝试直注模式。"
-        ))
-
-        // 2. TrollStore.
-        let tsVersion = trollStoreVersion()
-        let tsLevel: String
-        let tsDetail: String
-        if let tsVersion {
-            if tsVersion.hasPrefix("2.") {
-                tsLevel = "green"
-                tsDetail = "检测到 TrollStore \(tsVersion)，与固定 RootHelper 2.1.1 命令模型兼容。"
-            } else if tsVersion.hasPrefix("1.") {
-                tsLevel = "yellow"
-                tsDetail = "检测到 TrollStore \(tsVersion)（1.x）。已使用保守参数构造；如旧版命令不同，需要按实际 helper 输出调整。"
-            } else {
-                tsLevel = "yellow"
-                tsDetail = "检测到 TrollStore 版本 \(tsVersion)，但不是已验证的 2.x 版本。"
-            }
-        } else {
-            tsLevel = "red"
-            tsDetail = "未通过 LSApplicationProxy 检测到 com.opa334.TrollStore。"
-        }
-        items.append(WCSelfTestItem(
-            id: "trollstore",
-            title: "TrollStore 安装与版本",
-            level: tsLevel,
-            detail: tsDetail,
-            fixHint: "安装 TrollStore 2.x，并确认其持久化 Helper 可正常运行。"
-        ))
-
-        // 3. Shell entitlements and runtime behavior.
-        let entitlements = currentEntitlements()
-        let fileManager = FileManager.default
-        let canReadBundles = (try? fileManager.contentsOfDirectory(atPath: "/var/containers/Bundle/Application")) != nil
-        let canReadDataContainers = (try? fileManager.contentsOfDirectory(atPath: "/var/mobile/Containers/Data/Application")) != nil
-
-        func entitlementItem(id: String, title: String, key: String,
-                             functionalOK: Bool?, successDetail: String,
-                             failureDetail: String, fix: String) -> WCSelfTestItem {
-            let hasEntitlement = (entitlements?[key] as? Bool) == true
-            let level: String
-            let detail: String
-            if hasEntitlement && functionalOK != false {
-                level = "green"
-                detail = successDetail
-            } else if hasEntitlement {
-                level = "yellow"
-                detail = failureDetail + "（签名中已包含 \(key)，但运行时探测未通过。）"
-            } else {
-                level = "red"
-                detail = "当前可执行文件签名中缺少 \(key)。"
-            }
-            return WCSelfTestItem(id: id, title: title, level: level, detail: detail, fixHint: fix)
-        }
-
-        items.append(entitlementItem(
-            id: "ent-platform",
-            title: "外壳权限：platform-application",
-            key: "platform-application",
-            functionalOK: true,
-            successDetail: "代码签名包含 platform-application。",
-            failureDetail: "platform-application 未生效。",
-            fix: "由 Build/CI 使用平台证书/ldid 为 WhaleCompat.app 签名该 entitlement。"
-        ))
-        items.append(entitlementItem(
-            id: "ent-no-sandbox",
-            title: "外壳权限：no-sandbox",
-            key: "com.apple.private.security.no-sandbox",
-            functionalOK: canReadBundles,
-            successDetail: "no-sandbox 已包含，并且可读取 Bundle Application 容器目录。",
-            failureDetail: "no-sandbox 已包含，但读取 /var/containers/Bundle/Application 失败。",
-            fix: "检查沙盒容器、storage.AppBundles 与设备实际权限；必要时重新签名。"
-        ))
-        items.append(entitlementItem(
-            id: "ent-app-bundles",
-            title: "外壳权限：storage.AppBundles",
-            key: "com.apple.private.security.storage.AppBundles",
-            functionalOK: canReadBundles,
-            successDetail: "storage.AppBundles 已包含，Bundle 容器目录可枚举。",
-            failureDetail: "storage.AppBundles 已包含，但 Bundle 容器枚举失败。",
-            fix: "确认 entitlement 为 true，并使用 TrollStore/平台签名安装。"
-        ))
-        items.append(entitlementItem(
-            id: "ent-data-containers",
-            title: "外壳权限：storage.AppDataContainers",
-            key: "com.apple.private.security.storage.AppDataContainers",
-            functionalOK: canReadDataContainers,
-            successDetail: "storage.AppDataContainers 已包含，Data 容器目录可枚举。",
-            failureDetail: "storage.AppDataContainers 已包含，但 Data 容器枚举失败。",
-            fix: "确认 entitlement 为 true；平台化后访问自身数据容器可能需要该项。"
-        ))
-
-        // 4. Helper binaries.
-        let helperStatus = bundledExecutableStatus("install-helper")
-        let patchStatus: ExecutableStatus = {
-            if let explicitPath = patchHelperPath, !explicitPath.isEmpty {
-                return executableStatus(at: explicitPath)
-            }
-            return bundledExecutableStatus("patch-helper")
-        }()
-        let ldidStatus = bundledExecutableStatus("ldid")
-
-        func binaryItem(id: String, title: String, status: ExecutableStatus,
-                        missingLevel: String, required: Bool) -> WCSelfTestItem {
-            if !status.exists {
-                return WCSelfTestItem(id: id, title: title, level: missingLevel,
-                                      detail: "Bundle 根目录未找到可执行文件。",
-                                      fixHint: "由构建脚本将二进制复制到 WhaleCompat.app 根目录。")
-            }
-            if !status.executable {
-                return WCSelfTestItem(id: id, title: title, level: "red",
-                                      detail: "文件存在但不可执行。",
-                                      fixHint: "修复 Unix 权限（0755）并重新签名。")
-            }
-            if status.minOSCompatible == false {
-                return WCSelfTestItem(id: id, title: title, level: "red",
-                                      detail: "最低系统版本 \(status.minOS ?? "未知") 高于宿主 \(hostVersion)。",
-                                      fixHint: "使用 -miphoneos-version-min=15.0 重新编译。")
-            }
-            return WCSelfTestItem(
-                id: id, title: title, level: "green",
-                detail: "路径：\(status.path ?? "")；minOS：\(status.minOS ?? "未知")。",
-                fixHint: required ? "保持随包二进制与签名完整。" : "可选工具，缺失时相关高级功能不可用。"
-            )
-        }
-
-        items.append(binaryItem(id: "binary-install-helper", title: "install-helper",
-                                status: helperStatus, missingLevel: "red", required: true))
-        items.append(binaryItem(id: "binary-patch-helper", title: "patch-helper",
-                                status: patchStatus, missingLevel: "yellow", required: false))
-        items.append(binaryItem(id: "binary-ldid", title: "ldid",
-                                status: ldidStatus, missingLevel: "yellow", required: false))
-
-        // 5. Persona root and official command probe.
-        var personaLevel = "red"
-        var personaDetail = "未执行 root 自检。"
-        var personaFix = "确认 com.apple.private.persona-mgmt 与 install-helper entitlements。"
-
-        if let helperPath = helperStatus.path {
-            // Read-only self-test runs without persona 99.  Elevation is
-            // reserved for install and the one-time extract retry.
-            let selftest = runCommand(
-                executable: helperPath,
-                arguments: WCInstallCommand.selfTestArguments(),
-                rootPersona: false,
-                environment: nil,
-                timeout: 8,
-                onOutput: nil
-            )
-            if selftest.exitCode == 0 {
-                let uid = RootBridge.jsonObject(from: selftest.stdout)?["uid"] as? NSNumber
-                personaLevel = "green"
-                personaDetail = "mobile persona 只读自检成功（uid=\(uid?.intValue ?? -1)）：\(selftest.stdout.trimmingCharacters(in: .whitespacesAndNewlines))"
-                personaFix = "只读列表/导出优先使用 mobile persona；仅安装和必要的只读提取重试临时使用安装器权限。"
-            } else {
-                personaLevel = "red"
-                personaDetail = "mobile 只读自检失败（code \(selftest.exitCode)）：\(selftest.stderr)"
-                personaFix = "检查 helper 签名、沙盒权限与设备环境；安装提权由 RootBridge 守卫单独控制。"
-            }
-        }
-
-        items.append(WCSelfTestItem(
-            id: "persona-root",
-            title: "install-helper 只读自检（mobile persona）",
-            level: personaLevel,
-            detail: personaDetail,
-            fixHint: personaFix
-        ))
-
-        // 6. Disk space.
-        let freeBytes = (try? fileManager.attributesOfFileSystem(forPath: NSHomeDirectory()))?[.systemFreeSize] as? NSNumber
-        let freeGB = (freeBytes?.int64Value ?? 0) / (1024 * 1024 * 1024)
-        let diskLevel: String
-        if freeGB < 2 {
-            diskLevel = "red"
-        } else if freeGB < 5 {
-            diskLevel = "yellow"
-        } else {
-            diskLevel = "green"
-        }
-        items.append(WCSelfTestItem(
-            id: "disk-space",
-            title: "剩余磁盘空间",
-            level: diskLevel,
-            detail: "约 \(freeGB) GB 可用。",
-            fixHint: diskLevel == "green" ? "空间充足。" : "安装/导出 IPA 前至少保留 5GB，建议 10GB 以上。"
-        ))
-
-        // 7. Engine pack.
-        if let enginePackPath {
-            let manifestURL = URL(fileURLWithPath: enginePackPath).appendingPathComponent("manifest.json")
-            let librariesURL = URL(fileURLWithPath: enginePackPath).appendingPathComponent("libraries")
-            let version17URL = URL(fileURLWithPath: enginePackPath).appendingPathComponent("17.0")
-            let manifestExists = fileManager.fileExists(atPath: manifestURL.path)
-            let librariesExists = fileManager.fileExists(atPath: librariesURL.path)
-            let version17Exists = fileManager.fileExists(atPath: version17URL.path)
-
-            if !engineSHAOK {
-                items.append(WCSelfTestItem(
-                    id: "engine-pack",
-                    title: "Encore 引擎包完整性",
-                    level: "red",
-                    detail: "manifest 或文件 SHA-256 校验未通过。",
-                    fixHint: "重新通过 Scripts/patcher/fetch_engine_pack.py 下载并校验引擎包。"
-                ))
-            } else if !manifestExists || !librariesExists || !version17Exists {
-                items.append(WCSelfTestItem(
-                    id: "engine-pack",
-                    title: "Encore 引擎包完整性",
-                    level: "yellow",
-                    detail: "manifest=\(manifestExists) libraries=\(librariesExists) 17.0=\(version17Exists)。",
-                    fixHint: "补齐 manifest.json、libraries/ 与默认 17.0/ 资源目录。"
-                ))
-            } else {
-                items.append(WCSelfTestItem(
-                    id: "engine-pack",
-                    title: "Encore 引擎包完整性",
-                    level: "green",
-                    detail: "manifest、libraries 与 17.0 资源目录均存在，SHA 校验通过。",
-                    fixHint: "无需处理。"
-                ))
-            }
-        } else {
-            items.append(WCSelfTestItem(
-                id: "engine-pack",
-                title: "Encore 引擎包完整性",
-                level: "yellow",
-                detail: "未配置 enginePackPath；直注模式仍可使用，Encore 模式不可用。",
-                fixHint: "在设置中选择已下载并校验的 EnginePack 目录。"
-            ))
-        }
-
-        let overall: String
-        if items.contains(where: { $0.level == "red" }) {
-            overall = "red"
-        } else if items.contains(where: { $0.level == "yellow" }) {
-            overall = "yellow"
-        } else {
-            overall = "green"
-        }
-
-        let formatter = ISO8601DateFormatter()
-        return WCSelfTestReport(
-            hostOSVersion: hostVersion,
-            deviceModel: deviceModel,
-            trollStoreVersion: tsVersion ?? "",
-            items: items,
-            overallLevel: overall,
-            generatedAt: formatter.string(from: Date())
-        )
-    }
-
-    // MARK: - Private helpers
-
-    private static func keyWindow() -> UIWindow? {
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        return scenes.flatMap { $0.windows }.first { $0.isKeyWindow }
-            ?? scenes.first?.windows.first
-    }
-
-    private static func topViewController(from viewController: UIViewController? = nil) -> UIViewController? {
-        let root = viewController ?? keyWindow()?.rootViewController
-        guard let root else { return nil }
-
-        if let navigation = root as? UINavigationController {
-            return topViewController(from: navigation.visibleViewController)
-        }
-        if let tabBar = root as? UITabBarController {
-            return topViewController(from: tabBar.selectedViewController)
-        }
-        if let presented = root.presentedViewController {
-            return topViewController(from: presented)
-        }
-        return root
-    }
-
-    private static func stringValue(_ object: NSObject, _ selector: String) -> String? {
-        let sel = NSSelectorFromString(selector)
-        guard object.responds(to: sel) else { return nil }
-        let result = object.perform(sel)?.takeUnretainedValue()
-        if let string = result as? String { return string }
-        if let number = result as? NSNumber { return number.stringValue }
-        return nil
-    }
-
-    private static func jsonObject(from text: String) -> [String: Any]? {
-        guard let data = text.data(using: .utf8),
-              let object = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: Any]
-        else { return nil }
-        return object
-    }
-
-    private func listInstalledAppsViaLSApplicationProxy() -> [WCInstalledApp] {
-        guard let workspaceClass = NSClassFromString("LSApplicationWorkspace") as? NSObject.Type else {
+        guard let helper = findBundledHelperForListing() else {
             return []
         }
-        let defaultSelector = NSSelectorFromString("defaultWorkspace")
-        guard workspaceClass.responds(to: defaultSelector),
-              let workspace = workspaceClass.perform(defaultSelector)?.takeUnretainedValue() as? NSObject
-        else { return [] }
 
-        var proxies: [NSObject] = []
-        for key in ["allApplications", "installedApplications", "applications"] {
-            if workspace.responds(to: NSSelectorFromString(key)),
-               let value = workspace.value(forKey: key) as? [NSObject] {
-                proxies = value
-                break
-            }
+        let args = ["list-installed"]
+        let result = runCommand(
+            executable: helper,
+            arguments: args,
+            rootPersona: false,
+            environment: nil,
+            timeout: 30,
+            onOutput: nil
+        )
+
+        if result.exitCode != 0 {
+            return []
         }
 
-        let fileManager = FileManager.default
-        var records: [WCInstalledApp] = []
-        var seen = Set<String>()
+        guard let data = result.stdout.data(using: .utf8),
+              let array = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {
+            return []
+        }
 
-        for proxy in proxies {
-            guard let bundleId = Self.stringValue(proxy, "bundleIdentifier"),
-                  !bundleId.isEmpty,
-                  !seen.contains(bundleId) else { continue }
-            seen.insert(bundleId)
-
-            let bundleURL: URL? = {
-                if proxy.responds(to: NSSelectorFromString("bundleURL")),
-                   let url = proxy.perform(NSSelectorFromString("bundleURL"))?.takeUnretainedValue() as? URL {
-                    return url
-                }
-                if let path = Self.stringValue(proxy, "bundlePath") {
-                    return URL(fileURLWithPath: path)
-                }
-                return nil
+        return array.compactMap { dict in
+            let bundleId = (dict["bundleId"] as? String) ?? (dict["CFBundleIdentifier"] as? String) ?? ""
+            guard !bundleId.isEmpty else { return nil }
+            let name = (dict["name"] as? String) ?? (dict["CFBundleDisplayName"] as? String) ?? (dict["CFBundleName"] as? String) ?? bundleId
+            let version = (dict["version"] as? String) ?? (dict["CFBundleShortVersionString"] as? String) ?? ""
+            let build = (dict["build"] as? String) ?? (dict["CFBundleVersion"] as? String) ?? ""
+            let path = (dict["path"] as? String) ?? (dict["bundlePath"] as? String) ?? ""
+            let minOS = (dict["minOS"] as? String) ?? (dict["MinimumOSVersion"] as? String) ?? ""
+            let isTrollStore = (dict["isTrollStore"] as? Bool) ?? false
+            let isEncrypted = (dict["isEncrypted"] as? Bool) ?? false
+            let isSystem = (dict["isSystem"] as? Bool) ?? bundleId.hasPrefix("com.apple.")
+            let sizeBytes: Int64 = {
+                if let n = dict["sizeBytes"] as? NSNumber { return n.int64Value }
+                if let n = dict["sizeBytes"] as? Int64 { return n }
+                if let n = dict["sizeBytes"] as? Int { return Int64(n) }
+                return 0
             }()
-
-            let path = bundleURL?.path ?? ""
-            let name = Self.stringValue(proxy, "localizedName")
-                ?? Self.stringValue(proxy, "bundleName")
-                ?? bundleId
-            let version = Self.stringValue(proxy, "shortVersionString")
-                ?? Self.stringValue(proxy, "bundleShortVersionString")
-                ?? ""
-            let build = Self.stringValue(proxy, "bundleVersion") ?? ""
-            let minOS = Self.stringValue(proxy, "minimumSystemVersion")
-                ?? Self.stringValue(proxy, "minimumOSVersion")
-                ?? ""
-
-            var isTrollStore = false
-            if !path.isEmpty {
-                let container = (path as NSString).deletingLastPathComponent
-                isTrollStore = fileManager.fileExists(atPath: (path as NSString).appendingPathComponent("_TrollStore"))
-                    || fileManager.fileExists(atPath: (path as NSString).appendingPathComponent("_TrollStoreLite"))
-                    || fileManager.fileExists(atPath: (container as NSString).appendingPathComponent("_TrollStore"))
-                    || fileManager.fileExists(atPath: (container as NSString).appendingPathComponent("_TrollStoreLite"))
-            }
-
-            var encrypted = false
-            if !path.isEmpty,
-               let executable = Self.stringValueFromInfoPlist(appPath: path, key: "CFBundleExecutable") {
-                encrypted = WCSubprocess.isEncryptedMachO(atPath: (path as NSString).appendingPathComponent(executable))
-            }
-
-            // AltList 同源保护口径：LSApplicationProxy.applicationType 与 bundle 容器路径双重判定。
-            // 只有 /private/var/containers（或 /var/containers）下且 applicationType 非 System 的才视为普通第三方用户 App。
-            let appType = (Self.stringValue(proxy, "applicationType") ?? "").lowercased()
-            let inUserContainer = path.hasPrefix("/private/var/containers/") || path.hasPrefix("/var/containers/")
-            let isSystemOrProtected = (appType == "system") || !inUserContainer
-
-            records.append(WCInstalledApp(
+            return WCInstalledApp(
                 bundleId: bundleId,
                 name: name,
                 version: version,
@@ -1150,66 +724,195 @@ public final class RootBridge {
                 path: path,
                 minOS: minOS,
                 isTrollStore: isTrollStore,
-                isEncrypted: encrypted,
-                isSystem: isSystemOrProtected,
+                isEncrypted: isEncrypted,
+                isSystem: isSystem,
+                sizeBytes: sizeBytes
+            )
+        }
+    }
+
+    private func findBundledHelperForListing() -> String? {
+        return findBundledExecutable("install-helper")
+    }
+
+    private func listInstalledAppsViaLSApplication() -> [WCInstalledApp] {
+        guard let workspaceClass = NSClassFromString("LSApplicationWorkspace") as? NSObject.Type else {
+            return []
+        }
+        let defaultWorkspaceSel = NSSelectorFromString("defaultWorkspace")
+        guard workspaceClass.responds(to: defaultWorkspaceSel),
+              let workspace = workspaceClass.perform(defaultWorkspaceSel)?.takeUnretainedValue() as? NSObject else {
+            return []
+        }
+
+        // applicationProxiesForBundleIdentifiers: is expensive with nil; prefer
+        // installedApplications / allApplications on modern iOS.
+        var proxies: [NSObject] = []
+        for selectorName in ["allApplications", "installedApplications"] {
+            let sel = NSSelectorFromString(selectorName)
+            if workspace.responds(to: sel),
+               let result = workspace.perform(sel)?.takeUnretainedValue() as? [NSObject] {
+                proxies = result
+                break
+            }
+        }
+
+        return proxies.compactMap { proxy in
+            guard let bundleId = Self.stringValue(proxy, "bundleIdentifier"), !bundleId.isEmpty else {
+                return nil
+            }
+            let name = Self.stringValue(proxy, "localizedName") ?? bundleId
+            let version = Self.stringValue(proxy, "shortVersionString") ?? ""
+            let build = Self.stringValue(proxy, "bundleVersion") ?? ""
+            var path = ""
+            if proxy.responds(to: NSSelectorFromString("bundleURL")),
+               let url = proxy.perform(NSSelectorFromString("bundleURL"))?.takeUnretainedValue() as? URL {
+                path = url.path
+            }
+            let minOS = Self.stringValue(proxy, "minimumOSVersion") ?? ""
+            let appType = Self.stringValue(proxy, "applicationType") ?? ""
+            let isSystem = appType.lowercased() == "system"
+            let isTrollStore = path.contains("TrollStore") || bundleId == "com.opa334.TrollStore"
+            return WCInstalledApp(
+                bundleId: bundleId,
+                name: name,
+                version: version,
+                build: build,
+                path: path,
+                minOS: minOS,
+                isTrollStore: isTrollStore,
+                isEncrypted: false,
+                isSystem: isSystem,
                 sizeBytes: 0
-            ))
-        }
-
-        return records.sorted {
-            $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
+            )
         }
     }
 
-    private static func stringValueFromInfoPlist(appPath: String, key: String) -> String? {
-        let plistPath = (appPath as NSString).appendingPathComponent("Info.plist")
-        guard let info = NSDictionary(contentsOfFile: plistPath) else { return nil }
-        return info[key] as? String
+    // MARK: - Entitlements / Self-test support
+
+    private func selfTestEntitlements() -> [String: Any] {
+        guard let task = SecTaskCreateFromSelf(nil) else { return [:] }
+        let value = SecTaskCopyValuesForEntitlements(task, ["platform-application", "com.apple.private.security.no-sandbox", "com.apple.private.security.storage.AppBundles", "com.apple.private.security.storage.AppDataContainers"] as CFArray, nil)
+        return (value as? [String: Any]) ?? [:]
     }
 
-    private func currentEntitlements() -> [String: Any]? {
-        guard let execPath = Bundle.main.executablePath,
-              let data = try? Data(contentsOf: URL(fileURLWithPath: execPath)),
-              data.count > 32 else { return nil }
-        func be32(_ o: Int) -> UInt32 {
-            return (UInt32(data[o]) << 24) | (UInt32(data[o + 1]) << 16) | (UInt32(data[o + 2]) << 8) | UInt32(data[o + 3])
-        }
-        func le32(_ o: Int) -> UInt32 {
-            return (UInt32(data[o + 3]) << 24) | (UInt32(data[o + 2]) << 16) | (UInt32(data[o + 1]) << 8) | UInt32(data[o])
-        }
-        var off = 0
-        if be32(0) == 0xCAFEBABE && data.count >= 28 {
-            let nfat = Int(be32(4))
-            for i in 0..<nfat {
-                let b = 8 + i * 20
-                let cputype = be32(b)
-                if cputype == 0x0100000C || cputype == 0x8100000C {
-                    off = Int(be32(b + 8))
-                    break
-                }
+    public func selfTestReport() -> WCSelfTestReport {
+        let hostOS = UIDevice.current.systemVersion
+        var sysinfo = utsname()
+        uname(&sysinfo)
+        let machine = withUnsafePointer(to: &sysinfo.machine) { ptr in
+            ptr.withMemoryRebound(to: CChar.self, capacity: Int(MemoryLayout.size(ofValue: sysinfo.machine))) { cstr in
+                String(cString: cstr)
             }
         }
-        guard off >= 0, off + 32 <= data.count, le32(off) == 0xFEEDFACF else { return nil }
-        let ncmds = Int(le32(off + 16))
-        var lc = off + 32
-        for _ in 0..<ncmds {
-            guard lc + 16 <= data.count else { break }
-            let cmd = le32(lc)
-            let cmdsize = Int(le32(lc + 4))
-            if cmd == 0x1d {
-                let csOff = Int(le32(lc + 8))
-                let csSize = Int(le32(lc + 12))
-                guard csOff >= 0, csSize > 0, csOff + csSize <= data.count else { return nil }
-                let cs = data.subdata(in: csOff..<(csOff + csSize))
-                guard let sRange = cs.range(of: Data("<?xml".utf8)),
-                      let eRange = cs.range(of: Data("</plist>".utf8)),
-                      sRange.lowerBound < eRange.upperBound else { return nil }
-                let xml = cs.subdata(in: sRange.lowerBound..<eRange.upperBound)
-                return (try? PropertyListSerialization.propertyList(from: xml, options: [], format: nil)) as? [String: Any]
-            }
-            if cmdsize <= 0 { break }
-            lc += cmdsize
+
+        var items: [WCSelfTestItem] = []
+
+        // Host OS: iOS 16-17.3 preferred for Encore, others direct-only or yellow.
+        if hostOS.hasPrefix("16.") || hostOS.hasPrefix("17.0") || hostOS.hasPrefix("17.1") || hostOS.hasPrefix("17.2") || hostOS.hasPrefix("17.3") {
+            items.append(WCSelfTestItem(id: "host-os", title: "宿主系统版本", level: "green", detail: "iOS \(hostOS)（\(machine)）适合 Encore 引擎区间。", fixHint: "无需处理。"))
+        } else {
+            items.append(WCSelfTestItem(id: "host-os", title: "宿主系统版本", level: "yellow", detail: "iOS \(hostOS) 超出 Encore 首选区间，可尝试直注模式。", fixHint: "使用直注模式并关闭 Encore。"))
         }
-        return nil
+
+        // TrollStore availability
+        let tsBundleId = "com.opa334.TrollStore"
+        var tsLevel = "yellow"
+        var tsDetail = "未确认官方 TrollStore Bundle ID，可能为魔改版本；安装可通过 URL Scheme 兜底。"
+        if UIApplication.shared.canOpenURL(URL(string: "trollstore://")!) {
+            tsLevel = "green"
+            tsDetail = "TrollStore URL Scheme 可用。"
+        } else if trollStoreVersion() != nil {
+            tsLevel = "green"
+            tsDetail = "检测到 TrollStore \(trollStoreVersion() ?? "")。"
+        }
+        items.append(WCSelfTestItem(id: "trollstore", title: "TrollStore 环境", level: tsLevel, detail: tsDetail, fixHint: "如使用第三方魔改 TrollStore，安装失败时可改用分享导出 IPA。"))
+        _ = tsBundleId
+
+        let ent = selfTestEntitlements()
+        let requiredEnts = [
+            ("platform-application", "platform-application"),
+            ("com.apple.private.security.no-sandbox", "no-sandbox"),
+            ("com.apple.private.security.storage.AppBundles", "storage.AppBundles"),
+            ("com.apple.private.security.storage.AppDataContainers", "storage.AppDataContainers")
+        ]
+        for (key, label) in requiredEnts {
+            let has = (ent[key] as? Bool) ?? false
+            let level = has ? "green" : "yellow"
+            let detail = has ? "已具备 \(label)。" : "当前为基线权限签名，未授予 \(label)；转换不依赖该项，安装走 URL Scheme 兜底。"
+            items.append(WCSelfTestItem(id: "ent-\(label)", title: "外壳权限：\(label)", level: level, detail: detail, fixHint: has ? "无需处理。" : "无需补签私有权限，保持基线签名避免 lsd 181。"))
+        }
+
+        // Bundled helpers
+        let helpers = [
+            ("install-helper", true),
+            ("patch-helper", false),
+            ("ldid", false)
+        ]
+        for (name, required) in helpers {
+            let status = bundledExecutableStatus(name)
+            let levelOK = status.exists && status.executable
+            let level: String
+            if levelOK {
+                level = "green"
+            } else {
+                level = "yellow"
+            }
+            let detail = levelOK ? "可执行，最低系统版本 \(status.minOS ?? "?")。" : "不可直接执行，App 会自动尝试私有目录暂存或回退内置签名/URL Scheme。"
+            items.append(WCSelfTestItem(id: name, title: "内置工具 \(name)", level: level, detail: detail, fixHint: levelOK ? "无需处理。" : "若功能不可用请检查磁盘空间或改用分享导出。"))
+            _ = required
+        }
+
+        // Disk space: show 1 decimal place and warn under 5GB.
+        let attrs = try? FileManager.default.attributesOfFileSystem(forPath: NSHomeDirectory())
+        let freeBytes = (attrs?[.systemFreeSize] as? NSNumber)?.doubleValue ?? 0
+        let freeGB = freeBytes / (1024.0 * 1024.0 * 1024.0)
+        let diskLevel = freeGB >= 5.0 ? "green" : (freeGB >= 2.0 ? "yellow" : "red")
+        items.append(WCSelfTestItem(
+            id: "disk",
+            title: "可用磁盘空间",
+            level: diskLevel,
+            detail: String(format: "约 %.1f GB 可用", freeGB),
+            fixHint: freeGB >= 5.0 ? "空间充足。" : "请先清理出至少 5GB 可用空间，避免转换过程中空间不足。"
+        ))
+
+        let hasRed = items.contains { $0.level == "red" }
+        let overall = hasRed ? "red" : (items.contains { $0.level == "yellow" } ? "yellow" : "green")
+        return WCSelfTestReport(
+            hostOSVersion: hostOS,
+            deviceModel: machine,
+            trollStoreVersion: trollStoreVersion() ?? "",
+            items: items,
+            overallLevel: overall,
+            generatedAt: ISO8601DateFormatter().string(from: Date())
+        )
+    }
+
+    public func installViaURLSchemeOrHelper(ipaPath: String) async -> Bool {
+        let installedBefore = listInstalledApps()
+        _ = installedBefore
+        return await withCheckedContinuation { continuation in
+            installIPA(at: ipaPath, force: false) { result in
+                continuation.resume(returning: result.succeeded)
+            }
+        }
+    }
+
+    private func listInstalledApps() -> [WCInstalledApp] {
+        return listInstalledApps()
+    }
+
+    private static func stringValue(_ proxy: NSObject, _ key: String) -> String? {
+        let sel = NSSelectorFromString(key)
+        guard proxy.responds(to: sel) else { return nil }
+        return proxy.perform(sel)?.takeUnretainedValue() as? String
+    }
+}
+
+extension RootBridge {
+    public func verifyIPAFile(at path: String, expectedSHA256: String?) -> Bool {
+        guard let expected = expectedSHA256, !expected.isEmpty else { return false }
+        guard let actual = try? PureSHA256.hexOfFile(at: path) else { return false }
+        return actual.lowercased() == expected.lowercased()
     }
 }
