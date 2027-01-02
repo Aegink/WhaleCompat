@@ -1,0 +1,162 @@
+BUILD_RC=65
+Xcode 16.4
+Build version 16F6
+--- ERRORS ---
+1739-    private var resumeData: Data?
+1740-                ^
+1741:/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift:347:27: error: call to main actor-isolated static method 'decompressDebMember' in a synchronous nonisolated context
+1742-        let tarData = try decompressDebMember(dataMember)
+1743-                          ^
+1744-/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift:415:25: note: calls to static method 'decompressDebMember' from outside of its actor context are implicitly asynchronous
+1745-    private static func decompressDebMember(_ member: DebMember) throws -> Data {
+1746-                        ^
+1747:/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift:355:38: error: call to main actor-isolated static method 'decompressDebMember' in a synchronous nonisolated context
+1748-            let controlTarData = try decompressDebMember(controlMember)
+1749-                                     ^
+1750-/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift:415:25: note: calls to static method 'decompressDebMember' from outside of its actor context are implicitly asynchronous
+1751-    private static func decompressDebMember(_ member: DebMember) throws -> Data {
+1752-                        ^
+1753:/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift:363:35: error: call to main actor-isolated static method 'detectVersion(dataRoot:controlText:debURL:fallbackVersion:)' in a synchronous nonisolated context
+1754-        let detectedVersion = try detectVersion(dataRoot: extracted, controlText: controlText, debURL: debURL, fallbackVersion: currentVersion)
+1755-                                  ^
+1756-/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift:440:25: note: calls to static method 'detectVersion(dataRoot:controlText:debURL:fallbackVersion:)' from outside of its actor context are implicitly asynchronous
+1757-    private static func detectVersion(dataRoot: URL, controlText: String?, debURL: URL, fallbackVersion: String) throws -> String {
+1758-                        ^
+1759:/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift:402:17: error: call to main actor-isolated static method 'writeManifest(for:version:debSHA:)' in a synchronous nonisolated context
+1760-            try writeManifest(for: target, version: version, debSHA: debSHA)
+1761-                ^
+1762-/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift:474:25: note: calls to static method 'writeManifest(for:version:debSHA:)' from outside of its actor context are implicitly asynchronous
+1763-    private static func writeManifest(for directory: URL, version: String, debSHA: String) throws {
+1764-                        ^
+1765-/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/WorkspaceStore.swift:63:19: warning: value 'item' was defined but never used; consider replacing with boolean test
+--
+1776-
+1777-note: Disabling previews because SWIFT_VERSION is set and SWIFT_OPTIMIZATION_LEVEL=-O, expected -Onone (in target 'WhaleCompat' from project 'WhaleCompat')
+1778:** BUILD FAILED **
+1779-
+1780-
+1781-The following build commands failed:
+1782-	SwiftCompile normal arm64 Compiling\ AppModels.swift,\ AppState.swift,\ AppSupport.swift,\ ConversionCoordinator.swift,\ DiagnosticsService.swift,\ EnginePackRuntime.swift,\ SafetyPolicy.swift,\ SafetyPolicyExtra.swift,\ SimpleZip.swift,\ WorkspaceStore.swift,\ HistoryDiagnosticsView.swift,\ InstalledAppsView.swift,\ PluginLibraryView.swift,\ PluginPickerSheet.swift,\ RootTabView.swift,\ SettingsView.swift,\ WorkspaceDetailView.swift,\ WorkspacesView.swift,\ WhaleCompatApp.swift,\ CompatibilityArchive.swift,\ CrashIPSAnalyzer.swift,\ EnginePackManifest.swift,\ HistoryStore.swift,\ Models.swift,\ RecommendationEngine.swift,\ SHA256.swift,\ TaskStateMachine.swift,\ InstallCommandLogic.swift,\ RootBridge.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/AppState.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/AppSupport.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/DiagnosticsService.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/SafetyPolicy.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/SafetyPolicyExtra.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/SimpleZip.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/WorkspaceStore.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/HistoryDiagnosticsView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/InstalledAppsView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/PluginLibraryView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/PluginPickerSheet.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/RootTabView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/SettingsView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/WorkspaceDetailView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/WorkspacesView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/WhaleCompatApp.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/CompatibilityArchive.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/CrashIPSAnalyzer.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/EnginePackManifest.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/HistoryStore.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/Models.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/RecommendationEngine.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/SHA256.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/TaskStateMachine.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/InstallCommandLogic.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/RootBridge.swift /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources/GeneratedAssetSymbols.swift /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/PrecompiledHeaders/WhaleCompat-Bridging-Header.pch (in target 'WhaleCompat' from project 'WhaleCompat')
+1783-	CompileSwift normal arm64 (in target 'WhaleCompat' from project 'WhaleCompat')
+1784-	Building project WhaleCompat with scheme WhaleCompat and configuration Release
+--- TAIL ---
+            DispatchQueue.main.async { self.advance(task, to: "PACKAGE_READY") }
+                                                    ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift:162:13: note: class 'TaskViewModel' does not conform to the 'Sendable' protocol
+final class TaskViewModel: Identifiable, ObservableObject {
+            ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:302:17: warning: capture of 'task' with non-sendable type 'TaskViewModel' in a '@Sendable' closure
+                task.resultIPAPath = outputPath
+                ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift:162:13: note: class 'TaskViewModel' does not conform to the 'Sendable' protocol
+final class TaskViewModel: Identifiable, ObservableObject {
+            ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:309:31: warning: capture of 'item' with non-sendable type 'WorkspaceItem' in a '@Sendable' closure
+                var updated = item
+                              ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift:27:8: note: consider making struct 'WorkspaceItem' conform to the 'Sendable' protocol
+struct WorkspaceItem: Identifiable, Codable {
+       ^
+                                           , Sendable
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:313:39: warning: capture of 'completedPlan' with non-sendable type 'CompatibilityPlan' in a '@Sendable' closure
+                updated.pendingPlan = completedPlan
+                                      ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/Models.swift:459:15: note: consider making struct 'CompatibilityPlan' conform to the 'Sendable' protocol
+public struct CompatibilityPlan: Codable, Equatable {
+              ^
+                                                   , Sendable
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:340:21: warning: capture of 'task' with non-sendable type 'TaskViewModel' in a '@Sendable' closure
+                    task.appendFallback("自动切换备选方案 \(attemptIndex + 1)：\(step.title)")
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift:162:13: note: class 'TaskViewModel' does not conform to the 'Sendable' protocol
+final class TaskViewModel: Identifiable, ObservableObject {
+            ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:340:91: warning: capture of 'step' with non-sendable type 'FallbackStep' in a '@Sendable' closure
+                    task.appendFallback("自动切换备选方案 \(attemptIndex + 1)：\(step.title)")
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/Models.swift:447:15: note: consider making struct 'FallbackStep' conform to the 'Sendable' protocol
+public struct FallbackStep: Codable, Equatable {
+              ^
+                                              , Sendable
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:346:48: warning: capture of 'task' with non-sendable type 'TaskViewModel' in a '@Sendable' closure
+                    DispatchQueue.main.async { task.activePlan = nextPlan }
+                                               ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift:162:13: note: class 'TaskViewModel' does not conform to the 'Sendable' protocol
+final class TaskViewModel: Identifiable, ObservableObject {
+            ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:346:66: warning: capture of 'nextPlan' with non-sendable type 'CompatibilityPlan' in a '@Sendable' closure
+                    DispatchQueue.main.async { task.activePlan = nextPlan }
+                                                                 ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/Models.swift:459:15: note: consider making struct 'CompatibilityPlan' conform to the 'Sendable' protocol
+public struct CompatibilityPlan: Codable, Equatable {
+              ^
+                                                   , Sendable
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:610:21: warning: capture of 'task' with non-sendable type 'TaskViewModel' in a '@Sendable' closure
+                    task.errorMessage = message
+                    ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift:162:13: note: class 'TaskViewModel' does not conform to the 'Sendable' protocol
+final class TaskViewModel: Identifiable, ObservableObject {
+            ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:616:35: warning: capture of 'workspace' with non-sendable type 'WorkspaceItem' in a '@Sendable' closure
+                    var updated = workspace
+                                  ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift:27:8: note: consider making struct 'WorkspaceItem' conform to the 'Sendable' protocol
+struct WorkspaceItem: Identifiable, Codable {
+       ^
+                                           , Sendable
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift:644:52: warning: capture of 'plan' with non-sendable type 'CompatibilityPlan?' in a '@Sendable' closure
+                                compatibilityPlan: plan,
+                                                   ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/Models.swift:459:15: note: consider making struct 'CompatibilityPlan' conform to the 'Sendable' protocol
+public struct CompatibilityPlan: Codable, Equatable {
+              ^
+                                                   , Sendable
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift:252:19: warning: main actor-isolated property 'resumeData' can not be mutated from a Sendable closure; this is an error in the Swift 6 language mode
+            self?.resumeData = data
+                  ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift:21:17: note: mutation of this property is only permitted within the actor
+    private var resumeData: Data?
+                ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift:347:27: error: call to main actor-isolated static method 'decompressDebMember' in a synchronous nonisolated context
+        let tarData = try decompressDebMember(dataMember)
+                          ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift:415:25: note: calls to static method 'decompressDebMember' from outside of its actor context are implicitly asynchronous
+    private static func decompressDebMember(_ member: DebMember) throws -> Data {
+                        ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift:355:38: error: call to main actor-isolated static method 'decompressDebMember' in a synchronous nonisolated context
+            let controlTarData = try decompressDebMember(controlMember)
+                                     ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift:415:25: note: calls to static method 'decompressDebMember' from outside of its actor context are implicitly asynchronous
+    private static func decompressDebMember(_ member: DebMember) throws -> Data {
+                        ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift:363:35: error: call to main actor-isolated static method 'detectVersion(dataRoot:controlText:debURL:fallbackVersion:)' in a synchronous nonisolated context
+        let detectedVersion = try detectVersion(dataRoot: extracted, controlText: controlText, debURL: debURL, fallbackVersion: currentVersion)
+                                  ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift:440:25: note: calls to static method 'detectVersion(dataRoot:controlText:debURL:fallbackVersion:)' from outside of its actor context are implicitly asynchronous
+    private static func detectVersion(dataRoot: URL, controlText: String?, debURL: URL, fallbackVersion: String) throws -> String {
+                        ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift:402:17: error: call to main actor-isolated static method 'writeManifest(for:version:debSHA:)' in a synchronous nonisolated context
+            try writeManifest(for: target, version: version, debSHA: debSHA)
+                ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift:474:25: note: calls to static method 'writeManifest(for:version:debSHA:)' from outside of its actor context are implicitly asynchronous
+    private static func writeManifest(for directory: URL, version: String, debSHA: String) throws {
+                        ^
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/WorkspaceStore.swift:63:19: warning: value 'item' was defined but never used; consider replacing with boolean test
+        guard let item = workspace(id: id) else { return }
+              ~~~~^~~~~~~
+                                           != nil
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/WorkspaceStore.swift:121:17: warning: initialization of immutable value 'previousMode' was never used; consider replacing with assignment to '_' or removing it
+            let previousMode = existing.pendingPlan?.mode
+            ~~~~^~~~~~~~~~~~
+            _
+/Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/WorkspaceDetailView.swift:95:10: warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead.
+        .onChange(of: coordinator.pendingForceTaskID) { pendingID in
+         ^
+
+note: Disabling previews because SWIFT_VERSION is set and SWIFT_OPTIMIZATION_LEVEL=-O, expected -Onone (in target 'WhaleCompat' from project 'WhaleCompat')
+** BUILD FAILED **
+
+
+The following build commands failed:
+	SwiftCompile normal arm64 Compiling\ AppModels.swift,\ AppState.swift,\ AppSupport.swift,\ ConversionCoordinator.swift,\ DiagnosticsService.swift,\ EnginePackRuntime.swift,\ SafetyPolicy.swift,\ SafetyPolicyExtra.swift,\ SimpleZip.swift,\ WorkspaceStore.swift,\ HistoryDiagnosticsView.swift,\ InstalledAppsView.swift,\ PluginLibraryView.swift,\ PluginPickerSheet.swift,\ RootTabView.swift,\ SettingsView.swift,\ WorkspaceDetailView.swift,\ WorkspacesView.swift,\ WhaleCompatApp.swift,\ CompatibilityArchive.swift,\ CrashIPSAnalyzer.swift,\ EnginePackManifest.swift,\ HistoryStore.swift,\ Models.swift,\ RecommendationEngine.swift,\ SHA256.swift,\ TaskStateMachine.swift,\ InstallCommandLogic.swift,\ RootBridge.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Models/AppModels.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/AppState.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/AppSupport.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/ConversionCoordinator.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/DiagnosticsService.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/EnginePackRuntime.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/SafetyPolicy.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/SafetyPolicyExtra.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/SimpleZip.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Services/WorkspaceStore.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/HistoryDiagnosticsView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/InstalledAppsView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/PluginLibraryView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/PluginPickerSheet.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/RootTabView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/SettingsView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/WorkspaceDetailView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/Views/WorkspacesView.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/App/WhaleCompatApp.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/CompatibilityArchive.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/CrashIPSAnalyzer.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/EnginePackManifest.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/HistoryStore.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/Models.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/RecommendationEngine.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/SHA256.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/Engine/TaskStateMachine.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/InstallCommandLogic.swift /Users/runner/work/WhaleCompat/WhaleCompat/Sources/RootBridge/RootBridge.swift /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/WhaleCompat.build/Release-iphoneos/WhaleCompat.build/DerivedSources/GeneratedAssetSymbols.swift /Users/runner/work/WhaleCompat/WhaleCompat/build/DerivedData/Build/Intermediates.noindex/PrecompiledHeaders/WhaleCompat-Bridging-Header.pch (in target 'WhaleCompat' from project 'WhaleCompat')
+	CompileSwift normal arm64 (in target 'WhaleCompat' from project 'WhaleCompat')
+	Building project WhaleCompat with scheme WhaleCompat and configuration Release
+(3 failures)
