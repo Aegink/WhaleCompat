@@ -139,6 +139,14 @@ static NSDictionary *WCRunCString(char *s) {
     opt.workDir = workDir.UTF8String ?: "";
     opt.outputIPA = outputIPA.UTF8String ?: "";
     opt.plan = *parsed;
+    if (workDir.length > 0) {
+        NSURL *workURL = [NSURL fileURLWithPath:workDir isDirectory:YES];
+        NSDictionary *vals = [workURL resourceValuesForKeys:@[NSURLVolumeAvailableCapacityForImportantUsageKey] error:nil];
+        NSNumber *impCap = vals[NSURLVolumeAvailableCapacityForImportantUsageKey];
+        if ([impCap isKindOfClass:[NSNumber class]] && impCap.longLongValue > 0) {
+            opt.plan.set("appAvailableDiskBytes", Json((int64_t)impCap.longLongValue));
+        }
+    }
     opt.progress = fn;
     opt.cancel = &g_whale_mm_cancel;
     Json r = run_conversion(opt);

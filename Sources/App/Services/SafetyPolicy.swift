@@ -93,12 +93,13 @@ enum AppSafetyPolicy {
 
     // MARK: - 磁盘安全底线（与 CoreKit check_disk_budget_with_reserve 对齐）
 
-    /// 硬安全底线 = max(8 GiB, 卷总容量 10%)。
+    /// 硬安全底线固定为 8 GiB（不再叠加卷总容量 10%，避免 256GB 机型被要求剩余 25.6GB 才允许转换/安装）。
     static func safetyReserveBytes(totalVolumeBytes: UInt64) -> UInt64 {
-        return max(minimumSafetyReserveBytes, totalVolumeBytes / 10)
+        _ = totalVolumeBytes
+        return minimumSafetyReserveBytes
     }
 
-    /// 转换磁盘预算：峰值估算 = input * 4 + 512 MiB，再加上硬安全底线。
+    /// 转换磁盘预算：峰值估算 = input * 4 + 512 MiB，再加固定 8 GiB 硬安全底线。
     static func conversionDiskBudget(inputBytes: UInt64, totalVolumeBytes: UInt64) -> DiskBudget? {
         let extra: UInt64 = 512 * mebibyte
         guard inputBytes <= (UInt64.max - extra) / 4 else { return nil }

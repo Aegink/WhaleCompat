@@ -372,10 +372,11 @@ bool check_disk_budget_with_reserve(uint64_t inputBytes, uint64_t freeBytes,
         return false;
     }
     peakNeed=inputBytes*4 + 512ULL*kMiB;
-    // safetyReserve = max(8GiB, total/10); totalBytes==0 (unknown) -> 8GiB.
-    uint64_t tenPct = totalBytes/10;
+    // Fixed 8GiB safety floor (totalBytes kept in signature for API compatibility; 10% of a
+    // 256GB volume is ~25.6GB, which falsely blocks phones with >14GB free).
+    (void)totalBytes;
     uint64_t eightGiB = uint64_t(8)*kGiB;
-    uint64_t safetyReserve = std::max(eightGiB, tenPct);
+    uint64_t safetyReserve = eightGiB;
     uint64_t required=0;
     if(peakNeed > UINT64_MAX - safetyReserve) {
         if(errMsg) *errMsg="磁盘峰值需求计算溢出";
@@ -387,7 +388,7 @@ bool check_disk_budget_with_reserve(uint64_t inputBytes, uint64_t freeBytes,
         *errMsg="磁盘空间不足：转换峰值约需 "+human_bytes(peakNeed)+
                  "，安全底线 "+human_bytes(safetyReserve)+
                  "，当前可用 "+human_bytes(freeBytes)+
-                 "（至少保留 8GiB 或卷总容量 10%）。请清理缓存/旧产物后再转换。";
+                 "（至少保留 8GiB 安全底线）。请清理缓存/旧产物后再转换。";
     }
     return false;
 }

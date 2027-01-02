@@ -179,6 +179,11 @@ public final class RootBridge {
 
     private func bundledExecutableStatus(_ name: String) -> ExecutableStatus {
         let path = (Bundle.main.bundlePath as NSString).appendingPathComponent(name)
+        // 魔改 TrollStore 有时把嵌套 helper 的权限位解成 0644。若文件属当前用户（mobile），
+        // POSIX chmod 只需文件属主权限（不要求父目录可写），且不改动 Mach-O 字节与代码签名。
+        if FileManager.default.fileExists(atPath: path) {
+            try? FileManager.default.setAttributes([.posixPermissions: NSNumber(value: Int32(0o755))], ofItemAtPath: path)
+        }
         let direct = executableStatus(at: path)
         let resolved: ExecutableStatus
         if direct.executable {
@@ -380,8 +385,8 @@ public final class RootBridge {
         }
 
         func volumeSpace(_ dirPath: String) -> (free: UInt64, total: UInt64)? {
+            let free = SafeVolumeCapacity.availableFreeBytes(forPath: dirPath)
             guard let attrs = try? fm.attributesOfFileSystem(forPath: dirPath),
-                  let free = (attrs[.systemFreeSize] as? NSNumber)?.uint64Value,
                   let total = (attrs[.systemSize] as? NSNumber)?.uint64Value,
                   total > 0 else { return nil }
             return (free, total)
@@ -983,8 +988,8 @@ public final class RootBridge {
             }
             if !status.executable {
                 return WCSelfTestItem(id: id, title: title, level: "yellow",
-                                      detail: "文件存在但当前环境不可直接执行（已尝试私有目录 0755 暂存仍不可用）。安装将回退 TrollStore URL Scheme，转换签名使用内置签名器。",
-                                      fixHint: "如未使用 TrollStore 安装，可导出转换后的 IPA 后手动安装。")
+                                      detail: "魔改 TrollStore 解包未保留该工具的可执行权限（已尝试原地与私有目录恢复 0755）。直注转换与内置签名器不受影响。",
+                                      fixHint: "安装自动走巨魔 URL Scheme，无需给外壳加私有权限。")
             }
             if status.minOSCompatible == false {
                 return WCSelfTestItem(id: id, title: title, level: "red",
@@ -1007,10 +1012,10 @@ public final class RootBridge {
 
         // 5. Persona root and official command probe.
         var personaLevel = "yellow"
-        var personaDetail = "未执行安装器自检（外壳为基线沙箱权限）。安装将优先尝试 TrollStore URL Scheme。"
-        var personaFix = "无需为此给外壳补签私有权限（私有权限会导致 181/Code=35）；安装后如需直装可再检查环境。"
+        var personaDetail = "基线签名下跳过特权直装自检，安装走巨魔 URL Scheme。"
+        var personaFix = "无需处理，切勿给外壳补签私有权限（会触发 181/Code=35）。"
 
-        if let helperPath = helperStatus.path {
+        if helperStatus.executable, let helperPath = helperStatus.path {
             // Read-only self-test runs without persona 99.  Elevation is
             // reserved for install and the one-time extract retry.
             let selftest = runCommand(
@@ -1042,8 +1047,8 @@ public final class RootBridge {
         ))
 
         // 6. Disk space.
-        let freeBytes = (try? fileManager.attributesOfFileSystem(forPath: NSHomeDirectory()))?[.systemFreeSize] as? NSNumber
-        let freeGBValue = Double(freeBytes?.int64Value ?? 0) / 1_073_741_824.0
+        let freeBytes = SafeVolumeCapacity.availableFreeBytes(forPath: NSHomeDirectory())
+        let freeGBValue = Double(freeBytes) / 1_000_000_000.0
         let diskLevel: String
         if freeGBValue < 2 {
             diskLevel = "red"
@@ -1056,7 +1061,7 @@ public final class RootBridge {
             id: "disk-space",
             title: "剩余磁盘空间",
             level: diskLevel,
-            detail: String(format: "约 %.1f GB 可用。", freeGBValue),
+            detail: String(format: "约 %.1f GB 可用（与系统储存空间口径一致）。", freeGBValue),
             fixHint: diskLevel == "green" ? "空间充足。" : "转换 IPA 会占用多份解压副本；请先清理出至少 5GB（建议 10GB）可用空间再批量转换。"
         ))
 
