@@ -461,3 +461,14 @@ do {
 } catch {
     check(false, "manifest 相对路径测试抛出异常: \(error)")
 }
+
+// MARK: - 引擎校验结果汇总回归测试（空 errors/warnings 不得误判失败）
+let sumOK = EnginePackValidationSummary.summarize(valid: true, errors: [], warnings: [], checkedFiles: 64)
+check(sumOK.passed, "空错误列表时 valid=true 应判定通过")
+check(sumOK.message.contains("64"), "通过摘要应包含已核对文件数")
+let sumWarn = EnginePackValidationSummary.summarize(valid: true, errors: [], warnings: ["轻微提示"], checkedFiles: 10)
+check(sumWarn.passed && sumWarn.message.contains("轻微提示"), "仅有 warning 不应判失败且应展示提示")
+let sumBad = EnginePackValidationSummary.summarize(valid: false, errors: ["SHA-256 不匹配：libraries/x"], warnings: [], checkedFiles: 1)
+check(!sumBad.passed && sumBad.message.contains("SHA-256 不匹配"), "真实错误应判失败并展示原因")
+let sumIgnoreEmpty = EnginePackValidationSummary.summarize(valid: true, errors: ["  ", ""], warnings: [""], checkedFiles: 3)
+check(sumIgnoreEmpty.passed, "空白占位字符串不应误判为错误")

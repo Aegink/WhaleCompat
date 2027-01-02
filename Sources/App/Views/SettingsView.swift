@@ -14,10 +14,18 @@ final class SelfTestManager: ObservableObject {
         isRunning = true
         Task.detached {
             let patchHelper = RootBridge.shared.findBundledExecutable("patch-helper")
+            // 自检在后台线程直接对当前引擎跑一次真实逐文件 SHA-256 校验，避免使用 nil 初始状态或过期缓存误报红。
+            var measuredSHAOK = false
+            if let enginePath {
+                let manifestPath = URL(fileURLWithPath: enginePath).appendingPathComponent("manifest.json").path
+                if FileManager.default.fileExists(atPath: manifestPath) {
+                    measuredSHAOK = EnginePackValidator.validate(manifestPath: manifestPath, helperApiVersion: 1).valid
+                }
+            }
             let result = RootBridge.shared.runSelfTest(
                 patchHelperPath: patchHelper,
                 enginePackPath: enginePath,
-                engineSHAOK: engineSHAOK
+                engineSHAOK: measuredSHAOK
             )
             await MainActor.run {
                 self.report = result
@@ -187,10 +195,10 @@ struct SettingsView: View {
                     LabeledRow(title: "Helper", value: active.helperText)
                     LabeledRow(title: "路径", value: active.path, copyable: true)
                     LabeledRow(title: "SHA 校验", value: active.shaOK == true ? "通过" : active.shaOK == false ? "未通过" : "尚未校验")
-                    HStack {
+                    VStack(alignment: .leading, spacing: 6) {
                         SecondaryButton("立即校验完整性") { engineManager.verifyActiveEngine() }
-                        if let message = engineManager.validationMessage {
-                            Text(message).font(.caption2).foregroundColor(.secondary)
+                        if let message = engineManager.validationMessage, !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            Text(message).font(.caption).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }

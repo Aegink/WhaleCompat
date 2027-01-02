@@ -572,3 +572,27 @@ enum EnginePackManifestPaths {
         return relative
     }
 }
+
+
+/// 引擎包校验结果汇总（纯函数）：替代原 Mirror 字符串探测，避免空数组被转成空字符串而误判失败。
+enum EnginePackValidationSummary {
+    static func summarize(valid: Bool, errors: [String], warnings: [String], checkedFiles: Int) -> (passed: Bool, message: String) {
+        let cleanErrors = errors.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        let cleanWarnings = warnings.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        let passed = valid && cleanErrors.isEmpty
+        if passed {
+            let base = "引擎完整性校验通过（已核对 \(checkedFiles) 个文件）。"
+            if cleanWarnings.isEmpty { return (true, base) }
+            return (true, "\(base)\n提示：" + cleanWarnings.prefix(5).joined(separator: "\n提示："))
+        }
+        if cleanErrors.isEmpty {
+            return (false, "引擎校验未通过，请重新导入官方 deb。")
+        }
+        let shown = Array(cleanErrors.prefix(6))
+        var message = shown.joined(separator: "\n")
+        if cleanErrors.count > shown.count {
+            message += "\n…共 \(cleanErrors.count) 个问题"
+        }
+        return (false, message)
+    }
+}

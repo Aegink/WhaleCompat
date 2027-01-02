@@ -69,10 +69,17 @@ final class EnginePackManager: NSObject, ObservableObject {
 
     private func scanUserEngines() {
         guard let directories = try? FileManager.default.contentsOfDirectory(at: AppPaths.engines, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles]) else { return }
+        var priorSHAOK: [String: Bool] = [:]
+        for item in packs where item.shaOK != nil {
+            priorSHAOK[item.id] = item.shaOK!
+        }
         var infos: [EnginePackInfo] = []
         for directory in directories where directory.lastPathComponent != ".DS_Store" {
             guard directory.hasDirectoryPath else { continue }
-            if let info = makeInfo(from: directory, source: "用户导入", isBuiltin: false) {
+            if var info = makeInfo(from: directory, source: "用户导入", isBuiltin: false) {
+                if let knownSHA = priorSHAOK[info.id] {
+                    info.shaOK = knownSHA
+                }
                 infos.append(info)
             }
         }
@@ -155,7 +162,7 @@ final class EnginePackManager: NSObject, ObservableObject {
         }
         let manifestPath = URL(fileURLWithPath: pack.path).appendingPathComponent("manifest.json").path
         let result = EnginePackValidator.validate(manifestPath: manifestPath, helperApiVersion: 1)
-        let summary = EngineValidationReflection.summary(result)
+        let summary = EnginePackValidationSummary.summarize(valid: result.valid, errors: result.errors, warnings: result.warnings, checkedFiles: result.checkedFiles)
         if let index = packs.firstIndex(where: { $0.id == pack.id }) {
             packs[index].shaOK = summary.passed
         }
@@ -335,6 +342,7 @@ final class EnginePackManager: NSObject, ObservableObject {
             if let info = packs.first(where: { $0.path == packURL.path }) {
                 setActive(info.id)
             }
+            self.verifyActiveEngine()
         }
     }
 
@@ -548,6 +556,7 @@ extension EnginePackManager: URLSessionDownloadDelegate {
                     downloadStage = "引擎包校验、解包与导入完成。"
                     scanUserEngines()
                     if let info = packs.first(where: { $0.path == packURL.path }) { setActive(info.id) }
+                    verifyActiveEngine()
                     completeDownload(with: .success(packURL))
                 } catch {
                     // verifyFile 在大小/SHA 不匹配时会主动删除文件；据此识别“传输损坏/截断”并自动重下，
