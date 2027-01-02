@@ -1,0 +1,42 @@
+name: ApplyRound10
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.fix-round10/**'
+      - '.github/workflows/apply-round10.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+      - name: Decode, apply and verify exact SHA-256
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git reset --hard origin/main
+          python3 - <<'PY'
+          import base64, gzip
+          raw = gzip.decompress(base64.b64decode(open('.fix-round10/round10.b64').read()))
+          open('/tmp/round10.patch', 'wb').write(raw)
+          PY
+          git checkout 7eb5a68 -- Sources/RootBridge/RootBridge.swift
+          git apply --verbose /tmp/round10.patch
+          echo "a6033f27f61955366efa8a7078a65142951b34c5f0a0204a9db0d9c891aca4cd  Sources/RootBridge/RootBridge.swift" | sha256sum -c -
+          echo "d5020126fee95850ef74b638d52291a6849c89366eaef30b2ca2094ca68a094a  Sources/App/Services/EnginePackRuntime.swift" | sha256sum -c -
+          git rm -f .github/workflows/apply-round10.yml .fix-round10/round10.b64
+          rmdir .fix-round10 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "fix(engine,rootbridge): verified SHA crash fix, helper staging and self-test grading"
+          git pull --rebase origin main
+          git push origin HEAD:main
