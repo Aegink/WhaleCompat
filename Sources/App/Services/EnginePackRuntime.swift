@@ -230,6 +230,7 @@ final class EnginePackManager: NSObject, ObservableObject {
     }
 
     private func startDownload(url: URL) async {
+        downloadTask?.cancel()
         await MainActor.run {
             downloadStage = resumeData == nil ? "正在下载引擎 deb…" : "正在断点续传…"
         }
@@ -309,7 +310,7 @@ final class EnginePackManager: NSObject, ObservableObject {
             try? FileManager.default.removeItem(at: destination)
             throw WhaleError("SHA-256 不匹配，已删除并拒绝导入：\(sha)")
         }
-        let packURL = try await extractDebToEngine(destination)
+        let packURL = try await extractDebToEngineAsync(destination, requestedVersion: currentVersion)
         await MainActor.run {
             self.isDownloading = false
             self.downloadProgress = 1
@@ -321,7 +322,19 @@ final class EnginePackManager: NSObject, ObservableObject {
         }
     }
 
-    private func extractDebToEngine(_ debURL: URL) async throws -> URL {
+    nonisolated private func extractDebToEngineAsync(_ debURL: URL, requestedVersion: String) async throws -> URL {
+        try await Task.detached(priority: .userInitiated) {
+            try EnginePackManager.extractDebToEngineWork(debURL, currentVersion: requestedVersion)
+        }.value
+    }
+
+    nonisolated private static func extractDebToEngineWork(_ debURL: URL, currentVersion: String) throws -> URL {
+        // 解包前预留至少 250MB 可用空间，避免在低剩余空间设备上写坏半成品目录。
+        let freeBytes = (try? FileManager.default.attributesOfFileSystem(forPath: NSHomeDirectory()))?[.systemFreeSize] as? NSNumber
+        if let free = freeBytes?.int64Value, free < 250 * 1_048_576 {
+            throw WhaleError("剩余磁盘空间不足 250 MB，无法安全解包引擎。请先清理设备存储空间后重试。")
+        }
+
         let work = AppPaths.temp.appendingPathComponent("deb-\(UUID().uuidString)", isDirectory: true)
         AppPaths.ensure(work)
         // 解包工作目录只在本函数内使用，退出时无条件清理（失败也不残留）。
@@ -346,10 +359,12 @@ final class EnginePackManager: NSObject, ObservableObject {
             controlText = EnginePackVersionReader.controlText(in: controlRoot)
         }
 
-        // 显式传入的版本也必须安全；否则回退到 control/文件名解析（解析器内部会校验并在非法时 throw）。
-        let detectedVersion = try detectVersion(dataRoot: extracted, controlText: controlText, debURL: debURL)
+        // 优先使用 deb control 内真实版本号，避免用上次下载的 currentVersion 误标本地导入的其他版本 deb。
+        let detectedVersion = try detectVersion(dataRoot: extracted, controlText: controlText, debURL: debURL, fallbackVersion: currentVersion)
         let version: String
-        if !currentVersion.isEmpty, AppSafetyPolicy.isSafeEngineVersion(currentVersion) {
+        if AppSafetyPolicy.isSafeEngineVersion(detectedVersion), !detectedVersion.isEmpty {
+            version = detectedVersion
+        } else if !currentVersion.isEmpty, AppSafetyPolicy.isSafeEngineVersion(currentVersion) {
             version = currentVersion
         } else {
             version = detectedVersion
@@ -381,18 +396,23 @@ final class EnginePackManager: NSObject, ObservableObject {
             try fileManager.moveItem(at: target, to: backup)
         }
         AppPaths.ensure(target)
-        try EnginePackLayoutMapper.materialize(from: extracted, to: target)
-        let debSHA = (try? PureSHA256.hexOfFile(at: debURL.path)) ?? FileSecurity.sha256(of: debURL)
-        try writeManifest(for: target, version: version, debSHA: debSHA)
-        let final = AppPaths.uniqueURL(
-            in: AppPaths.engines,
-            named: "\(engineID)-\(Int(Date().timeIntervalSince1970))"
-        )
-        try fileManager.moveItem(at: target, to: final)
-        return final
+        do {
+            try EnginePackLayoutMapper.materialize(from: extracted, to: target)
+            let debSHA = (try? PureSHA256.hexOfFile(at: debURL.path)) ?? FileSecurity.sha256(of: debURL)
+            try writeManifest(for: target, version: version, debSHA: debSHA)
+            let final = AppPaths.uniqueURL(
+                in: AppPaths.engines,
+                named: "\(engineID)-\(Int(Date().timeIntervalSince1970))"
+            )
+            try fileManager.moveItem(at: target, to: final)
+            return final
+        } catch {
+            try? fileManager.removeItem(at: target)
+            throw error
+        }
     }
 
-    private func decompressDebMember(_ member: DebMember) throws -> Data {
+    private static func decompressDebMember(_ member: DebMember) throws -> Data {
         if member.name.hasSuffix(".xz") {
             var out: UnsafeMutableRawPointer?
             var outLen = 0
@@ -417,7 +437,7 @@ final class EnginePackManager: NSObject, ObservableObject {
         return member.data
     }
 
-    private func detectVersion(dataRoot: URL, controlText: String?, debURL: URL) throws -> String {
+    private static func detectVersion(dataRoot: URL, controlText: String?, debURL: URL, fallbackVersion: String) throws -> String {
         if let controlVersion = try EnginePackVersionReader.version(fromControlText: controlText),
            !controlVersion.isEmpty {
             return controlVersion
@@ -445,13 +465,13 @@ final class EnginePackManager: NSObject, ObservableObject {
             }
         }
         // 兜底只允许安全版本；"latest" 等选择器不能作为引擎目录名。
-        if AppSafetyPolicy.isSafeEngineVersion(currentVersion) {
-            return currentVersion
+        if AppSafetyPolicy.isSafeEngineVersion(fallbackVersion) {
+            return fallbackVersion
         }
         throw WhaleError("无法从 deb 解析出合法的数字点分引擎版本（如 0.6.10），已中止安装以避免越界目录。")
     }
 
-    private func writeManifest(for directory: URL, version: String, debSHA: String) throws {
+    private static func writeManifest(for directory: URL, version: String, debSHA: String) throws {
         var files: [String: String] = [:]
         let enumerator = FileManager.default.enumerator(at: directory, includingPropertiesForKeys: [.isDirectoryKey])
         while let url = enumerator?.nextObject() as? URL {
@@ -497,7 +517,7 @@ extension EnginePackManager: URLSessionDownloadDelegate {
                     )
                     downloadProgress = 1
                     downloadStage = "SHA-256 校验通过，正在解包并生成引擎清单…"
-                    let packURL = try await extractDebToEngine(destination)
+                    let packURL = try await extractDebToEngineAsync(destination, requestedVersion: currentVersion)
                     // 解包成功后删除下载到缓存的临时 deb（失败分支已在 catch 中清理）。
                     try? FileManager.default.removeItem(at: destination)
                     isDownloading = false
@@ -506,8 +526,18 @@ extension EnginePackManager: URLSessionDownloadDelegate {
                     if let info = packs.first(where: { $0.path == packURL.path }) { setActive(info.id) }
                     completeDownload(with: .success(packURL))
                 } catch {
+                    // verifyFile 在大小/SHA 不匹配时会主动删除文件；据此识别“传输损坏/截断”并自动重下，
+                    // 解包或磁盘空间类失败不盲目重下，直接给出真实错误。
+                    let rejectedByVerifier = !FileManager.default.fileExists(atPath: destination.path)
                     try? FileManager.default.removeItem(at: destination)
-                    await finishDownloadFailure(error)
+                    if rejectedByVerifier, retryCount < 3, let url = currentDebURL {
+                        retryCount += 1
+                        downloadProgress = 0
+                        downloadStage = "下载文件大小或哈希校验未通过，正在第 \(retryCount) 次重新下载…"
+                        await startDownload(url: url)
+                    } else {
+                        await finishDownloadFailure(error)
+                    }
                 }
             }
         } catch {
@@ -875,7 +905,7 @@ enum EnginePackageSecurity {
                 currentValue += line.trimmingCharacters(in: .whitespaces)
             } else if let colon = line.firstIndex(of: ":") {
                 if let key = currentKey { result[key] = currentValue }
-                currentKey = String(line[..<colon]).trimmingCharacters(in: .whitespaces)
+                currentKey = String(line[..\u003ccolon]).trimmingCharacters(in: .whitespaces)
                 currentValue = String(line[line.index(after: colon)...]).trimmingCharacters(in: .whitespaces)
             }
         }
